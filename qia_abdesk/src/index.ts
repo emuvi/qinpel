@@ -6,6 +6,7 @@ import { ModuleBAS } from "./module-bas";
 import { ModuleCMD } from "./module-cmd";
 import { ModuleDIR } from "./module-dir";
 import { ModuleGIZ } from "./module-giz";
+import { ModuleMIG } from "./module-mig";
 import { ModuleREG } from "./module-reg";
 import { ModuleUTL } from "./module-utl";
 import { ModuleWAY } from "./module-way";
@@ -24,6 +25,7 @@ class AbDesk extends QinPanel {
                 case Modules.CMD: new ModuleCMD().install(this); break;
                 case Modules.DIR: new ModuleDIR().install(this); break;
                 case Modules.GIZ: new ModuleGIZ().install(this); break;
+                case Modules.MIG: new ModuleMIG().install(this); break;
                 case Modules.REG: new ModuleREG().install(this); break;
                 case Modules.UTL: new ModuleUTL().install(this); break;
                 case Modules.WAY: new ModuleWAY().install(this); break;

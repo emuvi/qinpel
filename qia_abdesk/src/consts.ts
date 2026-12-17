@@ -5,6 +5,7 @@ export enum Modules {
     CMD = "CMD",
     DIR = "DIR",
     GIZ = "GIZ",
+    MIG = "MIG",
     REG = "REG",
     UTL = "UTL",
     WAY = "WAY"

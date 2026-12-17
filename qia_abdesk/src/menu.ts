@@ -9,6 +9,7 @@ export class Menu extends QinColumn {
     private _buttonCMD = new QinButton({label: new QinLabel("CMD")});
     private _buttonDIR = new QinButton({label: new QinLabel("DIR")});
     private _buttonGIZ = new QinButton({label: new QinLabel("GIZ")});
+    private _buttonMIG = new QinButton({label: new QinLabel("MIG")});
     private _buttonREG = new QinButton({label: new QinLabel("REG")});
     private _buttonUTL = new QinButton({label: new QinLabel("UTL")});
     private _buttonWAY = new QinButton({label: new QinLabel("WAY")});
@@ -29,6 +30,9 @@ export class Menu extends QinColumn {
             .install(this);
         this._buttonGIZ
             .addActionMain(_ => qinWindow.newFrame("AbDesk GIZ", "abdesk", {Module: Modules.GIZ}))
+            .install(this);
+        this._buttonMIG
+            .addActionMain(_ => qinWindow.newFrame("AbDesk MIG", "abdesk", {Module: Modules.MIG}))
             .install(this);
         this._buttonREG
             .addActionMain(_ => qinWindow.newFrame("AbDesk REG", "abdesk", {Module: Modules.REG}))
