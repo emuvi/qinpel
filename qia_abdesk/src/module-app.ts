@@ -35,7 +35,7 @@ class ListAPP extends QinColumn {
     private actList() {
         this.qinpel.talk.app.list()
             .then((res) => this._resultText.value = res.join("\n"))
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000001)"))
+            .catch((err) => this.qinpel.frame.showError(err, "ae4a9aaa-c44f-4fc1-985e-93838e1f2119"))
     }
 }
 
@@ -60,7 +60,7 @@ class ManifestAPP extends QinColumn {
     private actManifest() {
         this.qinpel.talk.app.manifest(this._nameChars.value)
             .then((res) => this._resultText.value = JSON.stringify(res))
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000002)"))
+            .catch((err) => this.qinpel.frame.showError(err, "c25f4630-3280-470a-bc57-631f4636a437"))
     }
 }
 
@@ -88,6 +88,6 @@ class AssetAPP extends QinColumn {
     private actAsset() {
         this.qinpel.talk.app.asset<string>(this._nameChars.value, this._assetChars.value)
             .then((res) => this._resultText.value = res)
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000002)"))
+            .catch((err) => this.qinpel.frame.showError(err, "33f64b39-e40e-412e-94bb-36eb04c75c54"))
     }
 }

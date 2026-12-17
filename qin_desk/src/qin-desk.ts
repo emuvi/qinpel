@@ -40,7 +40,7 @@ export class QinDesk {
                 if (err.response?.status === 403) {
                     this.qinpel.window.exit();
                 }
-                this.qinpel.frame.statusError(err, "{qin_desk}(ErrCode-000002)");
+                this.qinpel.frame.statusError(err, "ea887106-4c92-4757-b735-4836ca867ce4");
             });
     }
 
@@ -64,7 +64,7 @@ export class QinDesk {
                     );
                 })
                 .catch((err) => {
-                    this.qinpel.frame.statusError(err, "{qin_desk}(ErrCode-000001)");
+                    this.qinpel.frame.statusError(err, "8c529cf0-cc96-4af7-a3c5-8f0c65f75f3d");
                 });
         }
     }
@@ -77,7 +77,7 @@ export class QinDesk {
             this.qinpel.talk.bas
             .list()
             .then((bases) => this.addQinBases(bases))
-            .catch((err) => this.qinpel.frame.statusError(err, "{qin_desk}(ErrCode-000006)"));
+            .catch((err) => this.qinpel.frame.statusError(err, "8b4a7be0-ec47-4027-9a2d-98cd4c57c8a9"));
         }
     }
 

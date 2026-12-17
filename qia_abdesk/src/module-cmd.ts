@@ -37,7 +37,7 @@ class ListCMD extends QinColumn {
     private actList() {
         this.qinpel.talk.cmd.list()
                 .then((res) => this._resultText.value = res.join("\n"))
-                .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000003)"))
+                .catch((err) => this.qinpel.frame.showError(err, "f56ecc8e-a0dc-44c6-8d26-90b43ad5883f"))
     }
 
 }
@@ -87,7 +87,7 @@ class RunCMD extends QinColumn {
         const execute = this.getExecute();
         this.qinpel.talk.cmd.run(execute)
                 .then((token) => this._resultText.appendLine(token + "\n" + JSON.stringify(execute)))
-                .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000004)"))
+                .catch((err) => this.qinpel.frame.showError(err, "2e13dbef-79d6-4acf-a60e-1916cffaecfe"))
     }
 
 }

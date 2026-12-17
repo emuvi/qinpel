@@ -22,6 +22,6 @@ export class ModuleBAS extends Module {
     private actList() {
         this.qinpel.talk.bas.list()
             .then((res) => this._resultText.value = res.join("\n"))
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000001)"))
+            .catch((err) => this.qinpel.frame.showError(err, "4ed5037b-5ec0-45d8-8d95-6655b88b2ae0"))
     }
 }

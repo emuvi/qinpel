@@ -217,7 +217,7 @@ export class AdRegister extends QinColumn {
         let action = () => {
             this.tryConfirm().then(() => {
                 if (!this.hasRowSelected() || !this._selectedValues) {
-                    this.qinpel.frame.showError("You must select a row before show the details of " + detailTitle, "{qia_admister}(ErrCode-000015)");
+                    this.qinpel.frame.showError("You must select a row before show the details of " + detailTitle, "a52c091e-54e9-4454-8196-fe857cbc23c7");
                     return;
                 }
                 let detailFilters: Filter[] = [];
@@ -271,7 +271,7 @@ export class AdRegister extends QinColumn {
         this.qinpel.frame.addOnFocusGain(() => {
             if (this._regMode == AdRegMode.NOTICE) {
                 this.tryRefresh().catch((err) =>
-                    this.qinpel.frame.showError(err, "{qia_admister}(ErrCode-000017)")
+                    this.qinpel.frame.showError(err, "ce9e843a-9dfc-40e1-ba27-f8d7eeffe5c8")
                 );
             }
         });
@@ -289,7 +289,7 @@ export class AdRegister extends QinColumn {
         for (const fixed of this._expect.fixedList) {
             const field = this.model.getFieldByName(fixed.name);
             if (!field) {
-                this.qinpel.frame.showError("Could not set the fixed value for field " + fixed.name + ".", "{qia_admister}(ErrCode-000019)");
+                this.qinpel.frame.showError("Could not set the fixed value for field " + fixed.name + ".", "1523465b-1cfe-4948-96a7-ad2d81a68a78");
                 continue;
             }
             field.fixedValue = fixed.data;
@@ -322,7 +322,7 @@ export class AdRegister extends QinColumn {
                         );
                         frame.putWaiter((res) => {
                             if (!this.regModeEditable) {
-                                this.qinpel.frame.showError("You should not receive a related register on a not editable mode.", "{qia_admister}(ErrCode-000014)");
+                                this.qinpel.frame.showError("You should not receive a related register on a not editable mode.", "860c3d17-8d6c-4065-b36f-28f84e89ce45");
                                 return;
                             }
                             if (!this._enableJoins) {
@@ -416,7 +416,7 @@ export class AdRegister extends QinColumn {
                     }
                 }
             })
-            .catch((err) => this.displayError(err, "{qia_admister}(ErrCode-000013)"));
+            .catch((err) => this.displayError(err, "ecfbe2c3-c370-4efa-82e0-017e0e7c88d7"));
     }
 
     private applyPermissions() {
@@ -439,7 +439,7 @@ export class AdRegister extends QinColumn {
                 }
                 this.finish();
             })
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_admister}(ErrCode-000016)"));
+            .catch((err) => this.qinpel.frame.showError(err, "99c8113d-721a-42ae-aff7-9895a46a97b8"));
     }
 
     private initShortcuts() {
@@ -561,7 +561,7 @@ export class AdRegister extends QinColumn {
     public tryTurnNotice(): Promise<AdRegTurningNotice> {
         return new Promise<AdRegTurningNotice>((resolve, reject) => {
             if (!this.isRowSelectedValid()) {
-                reject({ message: "There's no valid row selected to notice.", origin: "{qia_admister}(ErrCode-000023)" });
+                reject({ message: "There's no valid row selected to notice.", origin: "33133f19-caf8-40f7-b8ee-0bdaab362246" });
                 return;
             }
             this.tryTurnMode(AdRegMode.NOTICE)
@@ -620,7 +620,7 @@ export class AdRegister extends QinColumn {
     public tryTurnMutate(): Promise<AdRegTurningMutate> {
         return new Promise<AdRegTurningMutate>((resolve, reject) => {
             if (!this.isRowSelectedValid()) {
-                reject({ message: "There's no valid row selected to mutate.", origin: "{qia_admister}(ErrCode-000024)" });
+                reject({ message: "There's no valid row selected to mutate.", origin: "8bb0004f-8059-49cd-8675-be6d2a5ea7a8" });
                 return;
             }
             this.tryTurnMode(AdRegMode.MUTATE)
@@ -709,7 +709,7 @@ export class AdRegister extends QinColumn {
                     .then((res) => resolve(res))
                     .catch((err) => reject(err));
             } else {
-                reject({ message: "There's no selected register to refresh.", origin: "{qia_admister}(ErrCode-000025)" });
+                reject({ message: "There's no selected register to refresh.", origin: "a3724a0e-26fe-46bb-a427-b607e34e1d13" });
             }
         });
     }
@@ -734,7 +734,7 @@ export class AdRegister extends QinColumn {
                     .then((res) => resolve(res))
                     .catch((err) => reject(err));
             } else {
-                reject({ message: "Can not move the selected row", origin: "{qia_admister}(ErrCode-000026)" });
+                reject({ message: "Can not move the selected row", origin: "39b7942e-66bc-4ba6-9c2f-5f7ba7ca0a61" });
             }
         });
     }
@@ -749,7 +749,7 @@ export class AdRegister extends QinColumn {
                     .then((res) => resolve(res))
                     .catch((err) => reject(err));
             } else {
-                reject({ message: "Can not move the selected row", origin: "{qia_admister}(ErrCode-000027)" });
+                reject({ message: "Can not move the selected row", origin: "138b49a0-3215-49aa-9618-1760eaa1c6c4" });
             }
         });
     }
@@ -764,7 +764,7 @@ export class AdRegister extends QinColumn {
                     .then((res) => resolve(res))
                     .catch((err) => reject(err));
             } else {
-                reject({ message: "Can not move the selected row", origin: "{qia_admister}(ErrCode-000028)" });
+                reject({ message: "Can not move the selected row", origin: "2ea5adf3-3b2e-4b5f-a3ef-0d378897ba5b" });
             }
         });
     }
@@ -778,7 +778,7 @@ export class AdRegister extends QinColumn {
                     .then((res) => resolve(res))
                     .catch((err) => reject(err));
             } else {
-                reject({ message: "Can not move the selected row", origin: "{qia_admister}(ErrCode-000029)" });
+                reject({ message: "Can not move the selected row", origin: "322a96dc-c065-492d-9de5-fa011eb12e25" });
             }
         });
     }
@@ -840,7 +840,7 @@ export class AdRegister extends QinColumn {
                 .update()
                 .then((res) => {
                     this.focusFirstField();
-                    this.displayInfo(AdApprise.UPDATED_REGISTER, "{qia_admister}(ErrCode-000010)");
+                    this.displayInfo(AdApprise.UPDATED_REGISTER, "607faff1-8fdd-4391-8816-e178f86cef8a");
                     let values = res.map((valued) => valued.data);
                     this._table.setLine(this._selectedRow, values);
                     this.tryTurnMode(AdRegMode.NOTICE);
@@ -873,7 +873,7 @@ export class AdRegister extends QinColumn {
     public tryDelete(): Promise<AdRegTurningDelete> {
         return new Promise<AdRegTurningDelete>((resolve, reject) => {
             if (!this.hasRowSelected()) {
-                reject({ message: "No selected row to delete", origin: "{qia_admister}(ErrCode-000022)" });
+                reject({ message: "No selected row to delete", origin: "d59e16e9-54c0-4042-b6d6-da1dc0d379e6" });
                 return;
             }
             this.qinpel.frame

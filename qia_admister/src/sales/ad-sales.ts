@@ -28,7 +28,7 @@ export class AdSales extends AdRegister {
     private _qinEnviar = new QinButton({ label: new QinLabel("Enviar") });
     private _actEnviar: QinAction = (_) => {
         if (!this.hasSelectedNoticed()) {
-            this.qinpel.frame.showError("You must have a selected sales to send.", "{qia_ad_sales}(ErrCode-000003)");
+            this.qinpel.frame.showError("You must have a selected sales to send.", "b0b17413-10db-478d-9ffb-f20c1cc55f5c");
             return;
         }
         const codigo = this.model.getFieldByName("codigo").value;
@@ -49,15 +49,15 @@ export class AdSales extends AdRegister {
                     .then((results) => {
                         this.tryRefresh();
                         if (results.hasOut) {
-                            this.qinpel.frame.showInfo(results.outLines, "{qia_ad_sales}(ErrCode-000005)");
+                            this.qinpel.frame.showInfo(results.outLines, "cb9d00e5-cb46-47b9-8815-620564b46953");
                         }
                         if (results.hasErr) {
-                            this.qinpel.frame.showError(results.errLines, "{qia_ad_sales}(ErrCode-000004)");
+                            this.qinpel.frame.showError(results.errLines, "7ced579f-5656-49ed-bb59-cafa366d9cdc");
                         }
                     })
-                    .catch((err) => this.qinpel.frame.showError(err, "{qia_ad_sales}(ErrCode-000002)"));
+                    .catch((err) => this.qinpel.frame.showError(err, "520f9640-1b1e-412b-bfdd-84efa1109377"));
             })
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_ad_sales}(ErrCode-000001)"));
+            .catch((err) => this.qinpel.frame.showError(err, "dd121db0-ac27-4352-bac7-a94e3c3bb99d"));
     };
 
     public constructor(module: AdModule, expect: AdExpect) {

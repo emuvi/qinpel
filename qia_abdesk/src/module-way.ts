@@ -96,14 +96,14 @@ class SetupWAY extends QinColumn {
         this.qinpel.talk.way
             .getSetup()
             .then(setup => this.viewSetup(setup))
-            .catch(err => this.qinpel.frame.showError(err, '{qia_abdesk}(ErrCode-000021)'));
+            .catch(err => this.qinpel.frame.showError(err, '3134a467-58de-472d-b5c4-ec6190644179'));
     }    
 
     private actSet() {
         this.qinpel.talk.way
             .setSetup(this.makeSetup())
-            .then(res => this.qinpel.frame.showInfo(res, '{qia_abdesk}(ErrCode-000022)'))
-            .catch(err => this.qinpel.frame.showError(err, '{qia_abdesk}(ErrCode-000023)'));
+            .then(res => this.qinpel.frame.showInfo(res, 'da81b373-dd76-424e-b30a-fa93d08b8fe0'))
+            .catch(err => this.qinpel.frame.showError(err, '3582a95a-62f7-4069-a23f-5994f61ab8e2'));
     }
 
     private viewSetup(setup: Setup) {
@@ -179,14 +179,14 @@ class BasesWAY extends QinColumn {
         this.qinpel.talk.way
             .getBases()
             .then(bases => this._basesList.value = bases)
-            .catch(err => this.qinpel.frame.showError(err, '{qia_abdesk}(ErrCode-000024)'));
+            .catch(err => this.qinpel.frame.showError(err, 'cfc7457b-3861-4931-a1a3-e8dbdb09bdf7'));
     }    
 
     private actSet() {
         this.qinpel.talk.way
             .setBases(this._basesList.value)
-            .then(res => this.qinpel.frame.showInfo(res, '{qia_abdesk}(ErrCode-000025)'))
-            .catch(err => this.qinpel.frame.showError(err, '{qia_abdesk}(ErrCode-000026)'));
+            .then(res => this.qinpel.frame.showInfo(res, 'aa976dae-b8ef-4520-93cd-5c2d45ca1db4'))
+            .catch(err => this.qinpel.frame.showError(err, '9ad4b211-e2e8-4e83-9f1c-8f47e8e8e9f1'));
     }
 
 }
@@ -411,14 +411,14 @@ class UsersWAY extends QinColumn {
         this.qinpel.talk.way
             .getUsers()
             .then(users => this._usersList.value = users)
-            .catch(err => this.qinpel.frame.showError(err, '{qia_abdesk}(ErrCode-000027)'));
+            .catch(err => this.qinpel.frame.showError(err, '321786fc-423f-48cc-a0e1-574039316d72'));
     }
 
     private actSet() {
         this.qinpel.talk.way
             .setUsers(this._usersList.value)
-            .then(res => this.qinpel.frame.showInfo(res, '{qia_abdesk}(ErrCode-000028)'))
-            .catch(err => this.qinpel.frame.showError(err, '{qia_abdesk}(ErrCode-000029)'));
+            .then(res => this.qinpel.frame.showInfo(res, 'fa57e13d-66d4-4bca-9771-4021c0c53024'))
+            .catch(err => this.qinpel.frame.showError(err, '316dfb0f-1f7d-4f51-bcaa-0e66e62cb98d'));
     }
 
 }
@@ -526,14 +526,14 @@ class GroupsWAY extends QinColumn {
         this.qinpel.talk.way
             .getGroups()
             .then(groups => this._groupsList.value = groups)
-            .catch(err => this.qinpel.frame.showError(err, '{qia_abdesk}(ErrCode-000030)'));
+            .catch(err => this.qinpel.frame.showError(err, 'b7eb9856-cc76-4a3a-a6d3-71d32ee14111'));
     }
 
     private actSet() {
         this.qinpel.talk.way
             .setGroups(this._groupsList.value)
-            .then(res => this.qinpel.frame.showInfo(res, '{qia_abdesk}(ErrCode-000031)'))
-            .catch(err => this.qinpel.frame.showError(err, '{qia_abdesk}(ErrCode-000032)'));
+            .then(res => this.qinpel.frame.showInfo(res, '4d2ff8d4-c309-46a1-9b6b-32a37407c855'))
+            .catch(err => this.qinpel.frame.showError(err, '23d4930c-5b32-4d67-9168-e779b4552598'));
     }
 
 }

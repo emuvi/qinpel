@@ -32,8 +32,8 @@ interface MigContext {
     getBase(): string;
     getStatus(): MigStatusRes | null;
     refreshAll(): Promise<void>;
-    notifyInfo(message: string, code: string): void;
-    notifyError(err: any, code: string): void;
+    notifyInfo(message: string, origin: string): void;
+    notifyError(err: any, origin: string): void;
     openRepairFor(version: string): void;
     openMaintenanceForUnlock(force: boolean): void;
     showValidationResult(val: MigValidateRes): void;
@@ -278,14 +278,14 @@ export class ModuleMIG extends Module implements MigContext {
         return this._currentStatus;
     }
 
-    public notifyInfo(message: string, code: string): void {
-        this.qinpel.frame.statusInfo(message, code);
+    public notifyInfo(message: string, origin: string): void {
+        this.qinpel.frame.statusInfo(message, origin);
     }
 
-    public notifyError(err: any, code: string): void {
-        const msg = this.qinpel.talk.mig.aux.formatError(err, code);
-        this.qinpel.frame.statusError(msg, code);
-        this.qinpel.frame.showError(msg, code);
+    public notifyError(err: any, origin: string): void {
+        const msg = this.qinpel.talk.mig.aux.formatError(err, origin);
+        this.qinpel.frame.statusError(msg, origin);
+        this.qinpel.frame.showError(msg, origin);
     }
 
     public openRepairFor(version: string): void {
@@ -330,7 +330,7 @@ export class ModuleMIG extends Module implements MigContext {
             this._baseCombo.value = this._currentBase;
             await this.refreshAll();
         } catch (err) {
-            this.notifyError(err, "{qia_abdesk.mig}(ErrCode-000101)");
+            this.notifyError(err, "ef1c408c-4159-4370-b6ae-efb845b9fa47");
         }
     }
 
@@ -357,7 +357,7 @@ export class ModuleMIG extends Module implements MigContext {
                 this._historyTab.clear();
             }
         } catch (err) {
-            this.notifyError(err, "{qia_abdesk.mig}(ErrCode-000102)");
+            this.notifyError(err, "4cb77025-1e6a-41d3-82d2-757cc7bea711");
         }
     }
 
@@ -391,10 +391,10 @@ export class ModuleMIG extends Module implements MigContext {
                 `Created: [${(res.createdTables || []).join(", ")}], ` +
                 `Existing: [${(res.existingTables || []).join(", ")}]`;
             this.notifyInfo(msg, "{qia_abdesk.mig}");
-            this.qinpel.frame.showInfo(msg, "{qia_abdesk.mig}");
+            this.qinpel.frame.showInfo(msg, "8ee65079-43d2-486b-ae69-22c2c3ce00f3");
             await this.refreshAll();
         } catch (err) {
-            this.notifyError(err, "{qia_abdesk.mig}(ErrCode-000103)");
+            this.notifyError(err, "fe95e76b-f7fa-4a1f-9488-c3c031d9c280");
         }
     }
 
@@ -408,9 +408,9 @@ export class ModuleMIG extends Module implements MigContext {
             const msg = val.valid
                 ? `Validation passed on '${val.base}' (${val.checkedCount} definitions checked).`
                 : `Validation found ${val.issues.length} issue(s) on '${val.base}'.`;
-            this.notifyInfo(msg, "{qia_abdesk.mig}");
+            this.notifyInfo(msg, "cac92fc5-b577-4062-beed-60c7c15a121d");
         } catch (err) {
-            this.notifyError(err, "{qia_abdesk.mig}(ErrCode-000104)");
+            this.notifyError(err, "d941ffb0-2159-43db-8d61-a669ec4cb71b");
         }
     }
 }
@@ -596,10 +596,10 @@ class StatusMIG extends QinColumn {
                 val.valid
                     ? `Validation passed on '${val.base}'.`
                     : `Validation found ${val.issues.length} issue(s) on '${val.base}'.`,
-                "{qia_abdesk.mig}"
+                "ac012a4a-98cc-4cb6-b0bf-178649dcaf8b"
             );
         } catch (err) {
-            this._ctx.notifyError(err, "{qia_abdesk.mig}(ErrCode-000105)");
+            this._ctx.notifyError(err, "9dc2eb73-2035-4c52-88d6-6a2bb591bed8");
         }
     }
 }
@@ -683,7 +683,7 @@ class DefinitionsMIG extends QinColumn {
                 this.showDefinition(this._rows[0]);
             }
         } catch (err) {
-            this._ctx.notifyError(err, "{qia_abdesk.mig}(ErrCode-000106)");
+            this._ctx.notifyError(err, "0d63780d-1359-44ff-921a-91e18763deab");
         }
     }
 
@@ -862,11 +862,11 @@ class RegisterMIG extends QinScroll {
                 res.alreadyExisted
                     ? `Migration '${res.version}' already registered with identical checksum.`
                     : `Registered migration '${res.version}' (${res.name}).`,
-                "{qia_abdesk.mig}"
+                "584f1157-be32-49ef-82bd-06690125c89f"
             );
             await this._ctx.refreshAll();
         } catch (err) {
-            this._ctx.notifyError(err, "{qia_abdesk.mig}(ErrCode-000107)");
+            this._ctx.notifyError(err, "e57e473e-378c-45d9-a269-d8a2e42e14b3");
         }
     }
 }
@@ -1082,7 +1082,7 @@ class ExecuteMIG extends QinColumn {
             this._outputText.value = this.formatPlan(plan);
             this._ctx.notifyInfo(`Planned UPGRADE: ${plan.items.length} migration(s).`, "{qia_abdesk.mig}");
         } catch (err) {
-            this._ctx.notifyError(err, "{qia_abdesk.mig}(ErrCode-000108)");
+            this._ctx.notifyError(err, "4ae28b36-5be7-4298-8e72-d04f1b96f188");
         }
     }
 
@@ -1113,7 +1113,7 @@ class ExecuteMIG extends QinColumn {
             );
             await this._ctx.refreshAll();
         } catch (err) {
-            this._ctx.notifyError(err, "{qia_abdesk.mig}(ErrCode-000109)");
+            this._ctx.notifyError(err, "60ebf396-4f05-4da6-bf65-ea220824bb70");
             await this._ctx.refreshAll();
         }
     }
@@ -1132,7 +1132,7 @@ class ExecuteMIG extends QinColumn {
             this._outputText.value = this.formatPlan(plan);
             this._ctx.notifyInfo(`Planned DOWNGRADE: ${plan.items.length} migration(s).`, "{qia_abdesk.mig}");
         } catch (err) {
-            this._ctx.notifyError(err, "{qia_abdesk.mig}(ErrCode-000110)");
+            this._ctx.notifyError(err, "1d1a7c2c-e04a-4044-8c07-1212137e4816");
         }
     }
 
@@ -1166,7 +1166,7 @@ class ExecuteMIG extends QinColumn {
             );
             await this._ctx.refreshAll();
         } catch (err) {
-            this._ctx.notifyError(err, "{qia_abdesk.mig}(ErrCode-000111)");
+            this._ctx.notifyError(err, "110aa9da-bbd4-4d9b-b45b-da232534f036");
             await this._ctx.refreshAll();
         }
     }
@@ -1351,7 +1351,7 @@ class HistoryMIG extends QinColumn {
                 this.showEntry(this._rows[0]);
             }
         } catch (err) {
-            this._ctx.notifyError(err, "{qia_abdesk.mig}(ErrCode-000112)");
+            this._ctx.notifyError(err, "e1a3c54e-25f1-4833-86d0-41378c62b16e");
         }
     }
 
@@ -1477,10 +1477,10 @@ class MaintenanceMIG extends QinScroll {
             );
             const res = await this.qinpel.talk.mig.baseline(req);
             this._resultText.value = JSON.stringify(res, null, 2);
-            this._ctx.notifyInfo(`Baseline ${res.status}: [${(res.versions || []).join(", ")}]`, "{qia_abdesk.mig}");
+            this._ctx.notifyInfo(`Baseline ${res.status}: [${(res.versions || []).join(", ")}]`, "a83eefef-6987-4cc4-9909-c9986feaeaaa");
             await this._ctx.refreshAll();
         } catch (err) {
-            this._ctx.notifyError(err, "{qia_abdesk.mig}(ErrCode-000113)");
+            this._ctx.notifyError(err, "6590ed9a-0d4e-4dfd-ae5f-e0b3a94a9b9f");
         }
     }
 
@@ -1500,10 +1500,10 @@ class MaintenanceMIG extends QinScroll {
             const req = this.qinpel.talk.mig.aux.newRepairReq(base, version, action, reason);
             const res = await this.qinpel.talk.mig.repair(req);
             this._resultText.value = JSON.stringify(res, null, 2);
-            this._ctx.notifyInfo(`Repair ${res.status} on '${version}'`, "{qia_abdesk.mig}");
+            this._ctx.notifyInfo(`Repair ${res.status} on '${version}'`, "60ba417b-3562-4913-b8a3-fed74cf35b8b");
             await this._ctx.refreshAll();
         } catch (err) {
-            this._ctx.notifyError(err, "{qia_abdesk.mig}(ErrCode-000114)");
+            this._ctx.notifyError(err, "c789876f-1a7b-4f22-a9e7-e7f4eee1b0d2");
         }
     }
 
@@ -1529,11 +1529,11 @@ class MaintenanceMIG extends QinScroll {
             this._resultText.value = JSON.stringify(res, null, 2);
             this._ctx.notifyInfo(
                 res.unlocked ? `Lock released (runId=${res.runId || "-"}).` : "No active lock found.",
-                "{qia_abdesk.mig}"
+                "79c693af-cb81-42bc-b582-dbbd03f56a80"
             );
             await this._ctx.refreshAll();
         } catch (err) {
-            this._ctx.notifyError(err, "{qia_abdesk.mig}(ErrCode-000115)");
+            this._ctx.notifyError(err, "dedba5b3-9147-468b-ad82-81f1776e911b");
         }
     }
 }
@@ -1625,7 +1625,7 @@ class EnsureMIG extends QinColumn {
             }
             return parsed as Array<MigScriptItem>;
         } catch (err) {
-            this._ctx.notifyError(err, "{qia_abdesk.mig}(ErrCode-000116)");
+            this._ctx.notifyError(err, "6c6ab784-a453-408c-b59a-5e6a50fbe152");
             return null;
         }
     }
@@ -1642,10 +1642,10 @@ class EnsureMIG extends QinColumn {
         try {
             const res = await this.qinpel.talk.mig.aux.registerMany(base, scripts);
             this._resultText.value = JSON.stringify(res, null, 2);
-            this._ctx.notifyInfo(`Registered ${res.length} script(s) on '${base}'.`, "{qia_abdesk.mig}");
+            this._ctx.notifyInfo(`Registered ${res.length} script(s) on '${base}'.`, "a9913e19-dca7-4612-9e77-6258f21961a8");
             await this._ctx.refreshAll();
         } catch (err) {
-            this._ctx.notifyError(err, "{qia_abdesk.mig}(ErrCode-000117)");
+            this._ctx.notifyError(err, "695bfbce-4109-4bda-8275-1435209b1261");
         }
     }
 
@@ -1679,11 +1679,11 @@ class EnsureMIG extends QinColumn {
             this._resultText.value = JSON.stringify(res, null, 2);
             this._ctx.notifyInfo(
                 `Ensure finished on '${res.base}' (state=${res.status.state}).`,
-                "{qia_abdesk.mig}"
+                "4a30fc3e-198a-401c-8f1d-2b728d52c15c"
             );
             await this._ctx.refreshAll();
         } catch (err) {
-            this._ctx.notifyError(err, "{qia_abdesk.mig}(ErrCode-000118)");
+            this._ctx.notifyError(err, "86676cc9-5388-4dfd-9c14-1ee05cf7d6e3");
             await this._ctx.refreshAll();
         }
     }

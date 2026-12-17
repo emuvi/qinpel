@@ -85,13 +85,13 @@ export class QinFileView extends QinEdit<string[]> {
                     if (itemRoot !== dataFolder) {
                         this.qinpel.frame.statusError(
                             `The item '${itemPath}' is not on the root '${dataFolder}'.`,
-                            "{qin_case}(ErrCode-000001)"
+                            "656bb7a2-6b7a-488c-a02b-33210a084be0"
                         );
                     } else {
                         if (!this.select(itemName)) {
                             this.qinpel.frame.statusError(
                                 `Does not have the item '${itemName}' on the folder '${dataFolder}'`,
-                                "{qin_case}(ErrCode-000002)"
+                                "eae6058a-6e72-4e9b-8ac7-4e4ffc75b8ed"
                             );
                         }
                     }
@@ -171,7 +171,7 @@ export class QinFileView extends QinEdit<string[]> {
                 }
                 this.sendOnLoaded(onLoaded);
             })
-            .catch((err) => this.qinpel.frame.statusError(err, "{qin_case}(ErrCode-000003)"));
+            .catch((err) => this.qinpel.frame.statusError(err, "7e31032b-776f-4197-a95e-b8270b4c2615"));
     }
 
     public reload(onLoaded?: OnFileViewLoaded) {

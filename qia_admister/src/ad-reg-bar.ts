@@ -85,17 +85,17 @@ export class AdRegBar extends QinLine {
         this._qinMode.install(this);
         this._qinInsert.addActionMain((_) =>
             this._reg.tryTurnInsert().catch((err) => {
-                this._reg.displayError(err, "{qia_admister}(ErrCode-000003)");
+                this._reg.displayError(err, "7c1f5fe5-3d40-442e-ab50-2e25d5f95bd2");
             })
         );
         this._qinSearch.addActionMain((_) =>
             this._reg.tryTurnSearch().catch((err) => {
-                this._reg.displayError(err, "{qia_admister}(ErrCode-000004)");
+                this._reg.displayError(err, "8ab985d9-c6d1-4a43-aa94-eb9ea3d35152");
             })
         );
         this._qinNotice.addActionMain((_) =>
             this._reg.tryTurnNotice().catch((err) => {
-                this._reg.displayError(err, "{qia_admister}(ErrCode-000005)");
+                this._reg.displayError(err, "4238b3e7-09cb-44f0-a919-5883616428f1");
             })
         );
         this._reg.addListener({
@@ -128,14 +128,14 @@ export class AdRegBar extends QinLine {
         this._qinMutate.addActionMain((_) =>
             this._reg
                 .tryTurnMutate()
-                .catch((err) => this._reg.displayError(err, "{qia_admister}(ErrCode-000012)"))
+                .catch((err) => this._reg.displayError(err, "4628dcdc-80b3-46c1-b2fa-66e07af59ea7"))
         );
         this._qinConfirm.install(this);
         this._qinConfirm.styleAsPadding(7);
         this._qinConfirm.addActionMain((_) =>
             this._reg
                 .tryConfirm()
-                .catch((err) => this._reg.displayError(err, "{qia_admister}(ErrCode-000007)"))
+                .catch((err) => this._reg.displayError(err, "b1943c7f-3be3-40ab-ae26-0182e633c183"))
         );
         this._qinCancel.install(this);
         this._qinCancel.styleAsPadding(7);
@@ -145,8 +145,8 @@ export class AdRegBar extends QinLine {
         this._qinDelete.addActionMain((_) =>
             this._reg
                 .tryDelete()
-                .then((_) => this.qinpel.frame.showInfo(AdApprise.DELETED_REGISTER, "{qia_admister}(ErrCode-000011)"))
-                .catch((err) => this._reg.displayError(err, "{qia_admister}(ErrCode-000006)"))
+                .then((_) => this.qinpel.frame.showInfo(AdApprise.DELETED_REGISTER, "c83bcaa8-dc05-43e0-8420-30b861a8c2aa"))
+                .catch((err) => this._reg.displayError(err, "d4278d7f-64fb-497b-952e-fe9aaf4f6733"))
         );
     }
 

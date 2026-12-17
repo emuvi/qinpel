@@ -73,7 +73,7 @@ export function adMenuStartUp(menuItemList: AdMenuItem[]): QinBase {
                 if (menuItem.action) {
                     return new menuItem.action(menuItem.module, expect);
                 } else {
-                    throw { message: "No menu action defined", origin: "{qia_admister}(ErrCode-000030)" };
+                    throw { message: "No menu action defined", origin: "4a17f767-3290-45fa-bf2a-beae574d9154" };
                 }
             }
         }

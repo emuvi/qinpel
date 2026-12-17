@@ -66,7 +66,7 @@ export class AdSalesItems extends AdRegister {
                     this.model.getFieldByName("tabela").defaultValue = res;
                     this.prepare();
                 })
-                .catch((err) => this.qinpel.frame.showError(err, "{qia_ad_sales}(ErrCode-000007)"));
+                .catch((err) => this.qinpel.frame.showError(err, "c4dd6997-f6e2-47fa-9f99-62299442a3c5"));
         } else {
             this.prepare();
         }
@@ -127,7 +127,7 @@ export class AdSalesItems extends AdRegister {
                     this.model.getFieldByName("preco").value = res;
                     this._updateValues(null);
                 })
-                .catch((err) => this.qinpel.frame.showError(err, "{qia_ad_sales}(ErrCode-000006)"));
+                .catch((err) => this.qinpel.frame.showError(err, "d858b714-d86f-49b8-b08f-54feebcd86f1"));
         }
         this._productPriorValue = produto;
         this._tablePriorValue = tabela;

@@ -31,7 +31,7 @@ export class AdRegLoader {
             AdRegCalls.select(query)
                 .then((rows) => {
                     if (rows.length == 0) {
-                        this._reg.displayInfo(AdApprise.NO_RESULTS_FOUND, "{qia_admister}(ErrCode-000018)");
+                        this._reg.displayInfo(AdApprise.NO_RESULTS_FOUND, "c66bad36-8d33-4a59-9708-42344150f389");
                     } else {
                         this._reg.refreshSelected(rows[0]);
                     }
@@ -51,7 +51,7 @@ export class AdRegLoader {
                         .then(() => {
                             this._reg.table.delLines();
                             if (rows.length == 0) {
-                                this._reg.displayInfo(AdApprise.NO_RESULTS_FOUND, "{qia_admister}(ErrCode-000008)");
+                                this._reg.displayInfo(AdApprise.NO_RESULTS_FOUND, "44a87961-59b6-4891-a492-3a7154eb9882");
                             } else {
                                 for (let row of rows) {
                                     this._reg.table.addLine(row);

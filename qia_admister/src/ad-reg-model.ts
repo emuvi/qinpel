@@ -134,7 +134,7 @@ export class AdRegModel {
                 }
             }
             if (toGetIDName == null || toGetIDFilter == null) {
-                reject({ message: "Could not determine the ID field or filter to insert.", origin: "{qia_admister}(ErrCode-000020)" });
+                reject({ message: "Could not determine the ID field or filter to insert.", origin: "17268af4-fafb-46d4-8468-75a301879237" });
                 return;
             }
             let toGetID: ToGetID = {
@@ -191,7 +191,7 @@ export class AdRegModel {
             let detailsPromise = new Array<Promise<number>>();
             for (const detail of this._reg.details) {
                 if (detail.setup.module.tableHead == null) {
-                    reject({ message: "The detail must have a table head on its setup module.", origin: "{qia_admister}(ErrCode-000021)"});
+                    reject({ message: "The detail must have a table head on its setup module.", origin: "8da08192-2914-4796-a214-840a162083ea"});
                     return;
                 }
                 let registry: Registry = {
@@ -207,7 +207,7 @@ export class AdRegModel {
                         if (filter.linked) {
                             let indexField = this._reg.model.getFieldIndexByName(filter.linked.upon);
                             if (indexField == null || this._reg.selectedValues == null) {
-                                reject({ message: "Could not define the filter to delete de detail registers.", origin: "{qia_admister}(ErrCode-000031)" });
+                                reject({ message: "Could not define the filter to delete de detail registers.", origin: "e5051b7a-aed9-4225-ade5-043efd7e723a" });
                                 return;
                             }
                             let fixedValue = this._reg.selectedValues[indexField];

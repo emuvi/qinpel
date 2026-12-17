@@ -51,7 +51,7 @@ class TopREG extends QinColumn {
         const base = this._baseChars.value;
         this.qinpel.talk.reg.top(base)
                 .then((heads) => this._resultText.value = JSON.stringify(heads, null, 2))
-                .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000007)"))
+                .catch((err) => this.qinpel.frame.showError(err, "66543dba-2ba1-4597-85c7-47050125c7cb"))
     }
 }
 
@@ -98,7 +98,7 @@ class SeeREG extends QinColumn {
         const registry = this.qinpel.talk.reg.aux.newRegistry(base, tableHead);
         this.qinpel.talk.reg.see(registry)
                 .then((table) => this._resultText.value = JSON.stringify(table, null, 2))
-                .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000008)"))
+                .catch((err) => this.qinpel.frame.showError(err, "b58f4069-c913-4afe-9b62-2310521e76a4"))
     }
 
     private makeInsert() {
@@ -235,7 +235,7 @@ class CanREG extends QinColumn {
         const registry = this.qinpel.talk.reg.aux.newRegistry(base, tableHead);
         this.qinpel.talk.reg.can(registry)
                 .then((allowReg) => this._resultText.value = JSON.stringify(allowReg, null, 2))
-                .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000009)"))
+                .catch((err) => this.qinpel.frame.showError(err, "95b278f8-7a44-47cb-a03d-6082c29ce199"))
     }
 }
 
@@ -266,7 +266,7 @@ class NewREG extends QinColumn {
         const toInsert = this.qinpel.talk.reg.aux.newToInsert(base, insert);
         this.qinpel.talk.reg.new(toInsert)
                 .then((inserted) => this._resultText.value = inserted)
-                .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000010)"))
+                .catch((err) => this.qinpel.frame.showError(err, "f0fee38f-7b1f-41dd-a63d-5bc7814b9478"))
     }
 }
 
@@ -297,7 +297,7 @@ class AskREG extends QinColumn {
         const toSelect = this.qinpel.talk.reg.aux.newToSelect(base, select);
         this.qinpel.talk.reg.ask(toSelect)
                 .then((selected) => this._resultText.value = selected)
-                .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000011)"))
+                .catch((err) => this.qinpel.frame.showError(err, "8b88a8cd-751c-43ab-adc5-6e51b999af3f"))
     }
 }
 
@@ -328,7 +328,7 @@ class SetREG extends QinColumn {
         const toUpdate = this.qinpel.talk.reg.aux.newToUpdate(base, update);
         this.qinpel.talk.reg.set(toUpdate)
                 .then((updated) => this._resultText.value = updated)
-                .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000012)"))
+                .catch((err) => this.qinpel.frame.showError(err, "6d8d3e7b-9876-4f05-8ce3-9fe2b530b199"))
     }
 }
 
@@ -359,7 +359,7 @@ class DelREG extends QinColumn {
         const toDelete = this.qinpel.talk.reg.aux.newToDelete(base, delety);
         this.qinpel.talk.reg.del(toDelete)
                 .then((deleted) => this._resultText.value = deleted)
-                .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000013)"))
+                .catch((err) => this.qinpel.frame.showError(err, "663ddc45-7656-41f1-a87a-107960b5ec90"))
     }
 }
 

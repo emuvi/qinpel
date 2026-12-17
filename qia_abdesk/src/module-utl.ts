@@ -49,21 +49,21 @@ class BasicUTL extends QinColumn {
         this.qinpel.talk.utl
             .ping()
             .then((res) => this._resultText.value = res)
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000014)"))
+            .catch((err) => this.qinpel.frame.showError(err, "ccff1fdf-4d11-4911-a688-81bf7790eb7c"))
     }
 
     private actLang() {
         this.qinpel.talk.utl
             .getLang()
             .then((res) => this._resultText.value = res)
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000015)"))
+            .catch((err) => this.qinpel.frame.showError(err, "63347a6e-0baf-4a12-9517-c38e9185628d"))
     }
 
     private actConfig() {
         this.qinpel.talk.utl
             .getConfig(this._configChars.value)
             .then((res) => this._resultText.value = res)
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000019)"))
+            .catch((err) => this.qinpel.frame.showError(err, "91763cd1-c26f-45b5-aafd-43f23224176a"))
     }
 }
 
@@ -104,21 +104,21 @@ class EnterUTL extends QinColumn {
         this.qinpel.talk.utl
             .tryEnter(tryAuth)
             .then((res) => this._resultText.value = JSON.stringify(res, null, 2))
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000016)"))
+            .catch((err) => this.qinpel.frame.showError(err, "3240e37d-774c-4f0f-87ac-5c16c3ad8aa6"))
     }
 
     private actIsLogged() {
         this.qinpel.talk.utl
             .isLogged()
             .then((res) => this._resultText.value = JSON.stringify(res, null, 2))
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000017)"))
+            .catch((err) => this.qinpel.frame.showError(err, "f37fa363-7f08-412d-b692-80f9475f9e62"))
     }
 
     private actGetLogged() {
         this.qinpel.talk.utl
             .getLogged()
             .then((res) => this._resultText.value = JSON.stringify(res, null, 2))
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000018)"))
+            .catch((err) => this.qinpel.frame.showError(err, "889e7633-9299-428b-95fb-e29ab0b0edbd"))
     }
 }
 
@@ -203,6 +203,6 @@ class IssuedUTL extends QinColumn {
         this.qinpel.talk.utl
             .askIssued(question)
             .then((res) => this._resultText.value = JSON.stringify(res, null, 2))
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000020)"))
+            .catch((err) => this.qinpel.frame.showError(err, "05c0beb6-680b-4243-9bce-f752a9ca50bd"))
     }
 }

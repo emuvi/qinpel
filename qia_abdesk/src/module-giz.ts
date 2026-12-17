@@ -34,7 +34,7 @@ class ListGIZ extends QinColumn {
     private actList() {
         this.qinpel.talk.giz.list()
             .then((res) => this._resultText.value = res.join("\n"))
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000005)"))
+            .catch((err) => this.qinpel.frame.showError(err, "fda07381-1bd5-4ad1-b101-f743abf30d88"))
     }
 }
 
@@ -82,7 +82,7 @@ class RunGIZ extends QinColumn {
         const execute = this.getExecute();
         this.qinpel.talk.giz.run(execute)
             .then((token) => this._resultText.appendLine(token + "\n" + JSON.stringify(execute)))
-            .catch((err) => this.qinpel.frame.showError(err, "{qia_abdesk}(ErrCode-000006)"))
+            .catch((err) => this.qinpel.frame.showError(err, "d5ba5d83-e3f8-497f-b07e-ffa653b52970"))
     }
 
 }
