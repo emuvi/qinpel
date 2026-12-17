@@ -17,7 +17,7 @@ Accepted values for `Module` are `APP`, `BAS`, `CMD`, `DIR`, `GIZ`, `MIG`, `REG`
 ## Modules
 
 * **APP** ([`src/module-app.ts`](./src/module-app.ts)): Inspect platform applications across three tabs: `List` available applications, fetch an application `Manifest`, and read application `Asset` files.
-* **BAS** ([`src/module-bas.ts`](./src/module-bas.ts)): List configured database bases (`List`).
+* **BAS** ([`src/module-bas.ts`](./src/module-bas.ts)): List available base names or all configurations, open and edit a JDBC or Link configuration, and create, rename, or delete individual bases. Configuration operations require a master user and `servesBas` enabled. The form preserves entered passwords and environment-variable placeholders; deletion and discarding unsaved changes require confirmation.
 * **CMD** ([`src/module-cmd.ts`](./src/module-cmd.ts)): `List` available server commands and `Run` them with arguments, standard input, error-stream merging (`Join Errors`), and log level (`Error` to `Trace`), returning execution tokens.
 * **DIR** ([`src/module-dir.ts`](./src/module-dir.ts)): Interactive authorized filesystem browser built with `QinFileView`, displaying the current path and navigating server directories.
 * **GIZ** ([`src/module-giz.ts`](./src/module-giz.ts)): `List` Groovy (`GIZ`) scripts and `Run` them with arguments, input, error-stream merging, and log level.
@@ -61,6 +61,7 @@ Run from inside `qia_abdesk/`:
 * `python put_prod.py`: Builds, packs (`production`), and publishes `./public` to `../dist/prod/app/abdesk`.
 * `python cleaner.py`: Removes `build/`, `types/`, `node_modules/`, and `package-lock.json`.
 * `python qin_magic.py`: Syncs shared build/packaging scripts from `../qin_soul` and regenerates `put_test.py` and `put_prod.py`.
+* After building and packing, `node --test tests/bases.test.cjs`: Runs the Bases browser test with Chrome or Edge (or the executable specified by `CHROME_PATH`).
 
 ## License
 

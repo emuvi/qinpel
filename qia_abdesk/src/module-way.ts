@@ -1,5 +1,6 @@
 import { QinBool, QinButton, QinChars, QinColumn, QinCombo, QinDouble, QinEdit, QinInt, QinLabel, QinLine, QinList, QinMap, QinPassword, QinSizer, QinTabs, QinTitled } from "qin_case";
 import { Allow, Based, BasedJdbc, BasedLink, BasedWays, Group, Nature, Setup, User } from "qin_soul";
+import type { BasConfig } from "../../qin_desk/types/qin-talker-bas";
 import { Module } from "./module";
 
 export class ModuleWAY extends Module {
@@ -191,7 +192,7 @@ class BasesWAY extends QinColumn {
 
 }
 
-class EditBasedWays extends QinEdit<BasedWays> {
+export class EditBasedWays extends QinEdit<BasedWays> {
 
     private _editKindTabs = new QinTabs();
     private _basedJdbcTab = new BasedJdbcTab();
@@ -206,6 +207,9 @@ class EditBasedWays extends QinEdit<BasedWays> {
     
     public constructor() {
         super(undefined, "based-ways", new QinColumn());
+        this._basedJdbcTab.styled({ flexWrap: "wrap" });
+        this._basedLinkTab.styled({ flexWrap: "wrap" });
+        this._poolLine.styled({ flexWrap: "wrap" });
         this._editKindTabs.install(this);
         this._editKindTabs.addTab({title: "Jdbc", viewer: this._basedJdbcTab});
         this._editKindTabs.addTab({title: "Link", viewer: this._basedLinkTab});
@@ -256,6 +260,12 @@ class EditBasedWays extends QinEdit<BasedWays> {
     }
 
     protected override _setData(data: BasedWays) {
+        this.loadConfig(data);
+    }
+
+    public loadConfig(data: BasConfig | null) {
+        this._basedJdbcTab.new();
+        this._basedLinkTab.new();
         if (data) {
             if (data.dataJdbc) {
                 this._editKindTabs.selected = "Jdbc";
@@ -270,8 +280,6 @@ class EditBasedWays extends QinEdit<BasedWays> {
             
         } else {
             this._editKindTabs.selected = "Jdbc";
-            this._basedJdbcTab.new();
-            this._basedLinkTab.new();
             this._poolMinIdleInt.value = null;
             this._poolMaxIdleInt.value = null;
             this._poolMaxTotalInt.value = null;
@@ -315,7 +323,7 @@ class BasedJdbcTab extends QinLine {
         };
     }
 
-    public set(value: BasedJdbc) {
+    public set(value: Partial<BasedJdbc>) {
         this._nameChars.value = value?.name ?? "";
         this._urlChars.value = value?.url ?? "";
         this._userChars.value = value?.user ?? "";
@@ -374,7 +382,7 @@ class BasedLinkTab extends QinLine {
         };
     }
 
-    public set(value: BasedLink) {
+    public set(value: Partial<BasedLink>) {
         this._nameChars.value = value?.name ?? "";
         this._baseCombo.value = value?.base ?? null;
         this._pathChars.value = value?.path ?? "";
