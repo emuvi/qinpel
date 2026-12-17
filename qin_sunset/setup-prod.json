@@ -9,6 +9,7 @@
     "servesCmd": true,
     "servesBas": true,
     "servesReg": true,
+    "servesMig": true,
     "servesGiz": true,
     "servesTel": true,
     "configMap": {

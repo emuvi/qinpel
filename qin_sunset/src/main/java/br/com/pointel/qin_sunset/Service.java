@@ -17,6 +17,7 @@ import br.com.pointel.qin_sunset.hook.ServesBas;
 import br.com.pointel.qin_sunset.hook.ServesCmd;
 import br.com.pointel.qin_sunset.hook.ServesDir;
 import br.com.pointel.qin_sunset.hook.ServesGiz;
+import br.com.pointel.qin_sunset.hook.ServesMig;
 import br.com.pointel.qin_sunset.hook.ServesPub;
 import br.com.pointel.qin_sunset.hook.ServesReg;
 import br.com.pointel.qin_sunset.hook.ServesTel;
@@ -67,6 +68,7 @@ public class Service {
         this.servesCmd();
         this.servesBas();
         this.servesReg();
+        this.servesMig();
         this.servesGiz();
         this.servesTel();
         this.servesUtl();
@@ -102,6 +104,11 @@ public class Service {
     private void servesReg() {
         log.info("Initializing Serves Reg...");
         ServesReg.init(this.context);
+    }
+
+    private void servesMig() {
+        log.info("Initializing Serves Mig...");
+        ServesMig.init(this.context);
     }
 
     private void servesGiz() {

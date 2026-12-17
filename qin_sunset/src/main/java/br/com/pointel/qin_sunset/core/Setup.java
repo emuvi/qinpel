@@ -36,6 +36,8 @@ public class Setup implements Data {
     @FixBool(false)
     public Boolean servesReg;
     @FixBool(false)
+    public Boolean servesMig;
+    @FixBool(false)
     public Boolean servesGiz;
     @FixBool(false)
     public Boolean servesTel;

@@ -82,6 +82,7 @@ public class QinSunset {
         result.addOption(Option.builder("c").longOpt("serves-cmd").desc("Should we serve commands?").build());
         result.addOption(Option.builder("b").longOpt("serves-bas").desc("Should we serve databases storage?").build());
         result.addOption(Option.builder("r").longOpt("serves-reg").desc("Should we serve register actions?").build());
+        result.addOption(Option.builder("m").longOpt("serves-mig").desc("Should we serve database migrations?").build());
         result.addOption(Option.builder("g").longOpt("serves-giz").desc("Should we serve GIZ scripts?").build());
         result.addOption(Option.builder("t").longOpt("serves-tel").desc("Should we serve the Tel module?").build());
         return result;
@@ -120,6 +121,9 @@ public class QinSunset {
         }
         if (command.hasOption('r')) {
             setup.servesReg = true;
+        }
+        if (command.hasOption('m')) {
+            setup.servesMig = true;
         }
         if (command.hasOption('g')) {
             setup.servesGiz = true;
