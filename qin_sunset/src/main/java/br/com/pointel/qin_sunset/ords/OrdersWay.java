@@ -51,7 +51,9 @@ public class OrdersWay {
 
     public static String newBases(Service oldService, WayToRun oldWayToRun, Bases newBases) throws ServletException {
         try {
-            Files.writeString(oldWayToRun.airWays.basesFile.toPath(), newBases.toString(), StandardCharsets.UTF_8);
+            synchronized (oldWayToRun.airWays.bases) {
+                OrdersBas.persistBases(oldWayToRun.airWays.basesFile, newBases);
+            }
             var newAirWays = new AirWays(oldWayToRun.airWays.setup, oldWayToRun.airWays.setupFile, 
                             newBases, oldWayToRun.airWays.basesFile,
                             oldWayToRun.airWays.users, oldWayToRun.airWays.usersFile,
@@ -63,6 +65,7 @@ public class OrdersWay {
                     try {
                         WizThread.sleep(1000);
                         oldService.stop();
+                        oldWayToRun.stores.closeAll();
                         WizThread.sleep(1000);
                         startService(newWayToRun);
                     } catch (Exception e) {

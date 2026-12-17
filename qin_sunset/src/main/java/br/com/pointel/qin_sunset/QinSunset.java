@@ -1,6 +1,7 @@
 package br.com.pointel.qin_sunset;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
 import org.apache.commons.cli.CommandLine;
@@ -42,11 +43,12 @@ public class QinSunset {
         setup.fixNullsAndEnvs();
         setup.redirectMap.put("/", "/pub/qin_desk/index.html");
         setFromCmd(command, setup);
-        Bases bases;
+        Bases bases = null;
         var basesFile = new File("bases.json");
         if (basesFile.exists()) {
-            bases = Bases.fromChars(Files.readString(basesFile.toPath()));
-        } else {
+            bases = Bases.fromChars(Files.readString(basesFile.toPath(), StandardCharsets.UTF_8));
+        }
+        if (bases == null) {
             bases = new Bases();
         }
         Users users;

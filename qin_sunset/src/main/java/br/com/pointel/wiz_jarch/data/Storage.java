@@ -1,13 +1,18 @@
 package br.com.pointel.wiz_jarch.data;
 
 import java.sql.Connection;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import org.apache.commons.dbcp2.BasicDataSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import br.com.pointel.wiz_jarch.mage.WizString;
 
 public class Storage {
+
+    private static final Logger log = LoggerFactory.getLogger(Storage.class);
 
     private final Map<String, BasicDataSource> stores;
     private final Bases bases;
@@ -23,11 +28,21 @@ public class Storage {
     }
 
     public EOrm getEOrm(String onBaseName) throws Exception {
-        var dataSource = getSource(onBaseName);
+        BasicDataSource dataSource;
+        Class<? extends EOrm> eOrmClass;
+        synchronized (this.bases) {
+            dataSource = getSource(onBaseName);
+            var dataWay = this.bases.getFromName(onBaseName);
+            if (dataWay == null) {
+                throw new Exception("Base " + onBaseName + " not found");
+            }
+            eOrmClass = dataWay.getEOrmClass();
+            if (eOrmClass == null) {
+                throw new Exception("ORM class not found for base " + onBaseName);
+            }
+        }
         var link = dataSource.getConnection();
         link.setAutoCommit(true);
-        var dataWay = this.bases.getFromName(onBaseName);
-        var eOrmClass = dataWay.getEOrmClass();
         return eOrmClass.getConstructor(Connection.class).newInstance(link);
     }
 
@@ -39,14 +54,16 @@ public class Storage {
     }
 
     private BasicDataSource getSource(String onBaseName) throws Exception {
-        if (this.stores.containsKey(onBaseName)) {
-            return this.stores.get(onBaseName);
+        synchronized (this.bases) {
+            if (this.stores.containsKey(onBaseName)) {
+                return this.stores.get(onBaseName);
+            }
+            var dataWay = this.bases.getFromName(onBaseName);
+            if (dataWay == null) {
+                throw new Exception("Base " + onBaseName + " not found");
+            }
+            return this.newSourceOnStore(dataWay);
         }
-        var dataWay = this.bases.getFromName(onBaseName);
-        if (dataWay == null) {
-            throw new Exception("Base " + onBaseName + " not found");
-        }
-        return this.newSourceOnStore(dataWay);
     }
 
     private BasicDataSource newSourceOnStore(BasedWays dataWays) throws Exception {
@@ -77,11 +94,43 @@ public class Storage {
         if (!WizString.isEmpty(pass)) {
             newSource.setPassword(pass);
         }
-        newSource.setMinIdle(dataWays.poolMinIdle);
-        newSource.setMaxIdle(dataWays.poolMaxIdle);
-        newSource.setMaxTotal(dataWays.poolMaxTotal);
+        newSource.setMinIdle(dataWays.poolMinIdle != null ? dataWays.poolMinIdle : 1);
+        newSource.setMaxIdle(dataWays.poolMaxIdle != null ? dataWays.poolMaxIdle : 5);
+        newSource.setMaxTotal(dataWays.poolMaxTotal != null ? dataWays.poolMaxTotal : 10);
         this.stores.put(name, newSource);
         return newSource;
+    }
+
+    public void closeSource(String ofBaseName) {
+        if (ofBaseName == null) {
+            return;
+        }
+        BasicDataSource removed;
+        synchronized (this.bases) {
+            removed = this.stores.remove(ofBaseName);
+        }
+        if (removed != null) {
+            try {
+                removed.close();
+            } catch (Exception e) {
+                log.warn("Could not close data source for base '{}'.", ofBaseName, e);
+            }
+        }
+    }
+
+    public void closeAll() {
+        ArrayList<Map.Entry<String, BasicDataSource>> entries;
+        synchronized (this.bases) {
+            entries = new ArrayList<>(this.stores.entrySet());
+            this.stores.clear();
+        }
+        for (var entry : entries) {
+            try {
+                entry.getValue().close();
+            } catch (Exception e) {
+                log.warn("Could not close data source for base '{}'.", entry.getKey(), e);
+            }
+        }
     }
 
 }

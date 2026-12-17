@@ -1,6 +1,7 @@
 package br.com.pointel.qin_sunset.hook;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
 import org.apache.commons.io.IOUtils;
@@ -110,13 +111,17 @@ public class ServesWay {
                     resp.sendError(HttpServletResponse.SC_FORBIDDEN, "You must be a master user");
                     return;
                 }
-                Bases bases;
-                var basesFile = wayToRun.airWays.basesFile;
-                if (basesFile.exists()) {
-                    bases = Bases.fromChars(Files.readString(basesFile.toPath()));
-                } else {
-                    bases = new Bases();
+                Bases bases = null;
+                synchronized (wayToRun.airWays.bases) {
+                    var basesFile = wayToRun.airWays.basesFile;
+                    if (basesFile != null && basesFile.exists()) {
+                        bases = Bases.fromChars(Files.readString(basesFile.toPath(), StandardCharsets.UTF_8));
+                    }
+                    if (bases == null) {
+                        bases = new Bases();
+                    }
                 }
+                resp.setCharacterEncoding("UTF-8");
                 resp.setContentType("application/json");
                 resp.getWriter().print(bases.toString());
             }

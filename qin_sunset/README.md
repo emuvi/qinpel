@@ -12,7 +12,7 @@ QinSunset is the Java 21 / Maven / Jetty 11 backend of **Qinpel** (*Quick Interf
 * **APP** (`/list/app`, `/app/*`): Authorized user application listing and static app hosting (`qia_*`).
 * **DIR** (`/dir/list`, `/dir/new`, `/dir/copy`, `/dir/move`, `/dir/del`, `/file/read`, `/file/write`, `/file/append`, `/file/copy`, `/file/move`, `/file/del`): Authorized directory and file operations.
 * **CMD** (`/list/cmd`, `/cmd/run`): Command listing and asynchronous execution/monitoring.
-* **BAS** (`/list/base`): Database storage listing with JDBC/DBCP2 connection pooling for **PostgreSQL**, **MySQL/MariaDB**, **SQLite**, **HSQLDB**, **Apache Derby**, and **Firebird**.
+* **BAS** (`/list/base`, `GET /base`, `GET /base/{name}`, `POST /base`, `PUT /base/{name}`, `DELETE /base/{name}`): Database storage listing and full base CRUD with atomic persistence to `bases.json`, live DBCP2 connection pool lifecycle management, and support for **PostgreSQL**, **MySQL/MariaDB**, **SQLite**, **HSQLDB**, **Apache Derby**, and **Firebird**.
 * **REG** (`/reg/top`, `/reg/see`, `/reg/can`, `/reg/new`, `/reg/ask`, `/reg/set`, `/reg/del`): Structured table metadata inspection, permission checks, and CRUD operations.
 * **MIG** (`/mig/init`, `/mig/register`, `/mig/definitions`, `/mig/status`, `/mig/plan`, `/mig/upgrade`, `/mig/downgrade`, `/mig/validate`, `/mig/history`, `/mig/baseline`, `/mig/repair`, `/mig/unlock`, `/mig/lock`): Multi-DBMS DDL migration engine with SHA-256 verification, locking, dry-run planning, baseline/repair, and audit logging — see [MIGRATIONS.md](./MIGRATIONS.md).
 * **GIZ** (`/list/giz`, `/giz/run`): Groovy 4 script listing and execution with database, PDFBox, Apache POI, and Apache Commons support.
