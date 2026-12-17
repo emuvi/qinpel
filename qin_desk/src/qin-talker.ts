@@ -85,6 +85,24 @@ export class QinTalker {
     }
 
     public _post<T = any>(address: string, data: any, headers?: any): Promise<T> {
+        let configs = this._getBodyConfig(data, headers);
+        return new Promise<T>((resolve, reject) => {
+            axios.post<T>(address, data, configs)
+                .then(res => resolve(res.data))
+                .catch(err => reject(err));
+        });
+    }
+
+    public _put<T = any>(address: string, data: any, headers?: any): Promise<T> {
+        let configs = this._getBodyConfig(data, headers);
+        return new Promise<T>((resolve, reject) => {
+            axios.put<T>(address, data, configs)
+                .then(res => resolve(res.data))
+                .catch(err => reject(err));
+        });
+    }
+
+    private _getBodyConfig(data: any, headers?: any) {
         let configs = this._qinWindow.getAxiosConfig(headers);
         if (!configs.headers["Content-Type"]) {
             if (typeof data === "string" || data instanceof String) {
@@ -95,11 +113,7 @@ export class QinTalker {
                 configs.headers["Content-Type"] = "application/json";
             }
         }
-        return new Promise<T>((resolve, reject) => {
-            axios.post<T>(address, data, configs)
-                .then(res => resolve(res.data))
-                .catch(err => reject(err));
-        });
+        return configs;
     }
 
     public _delete<T = any>(address: string, headers?: any): Promise<T> {

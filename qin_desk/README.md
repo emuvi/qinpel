@@ -23,7 +23,7 @@ QinDesk is the frontend of **Qinpel** (*Quick Interface to Power Intelligence*) 
 Unified Axios client ([`src/qin-talker.ts`](./src/qin-talker.ts)) exposing typed clients for QinSunset's services:
 
 * **`app`** ([`src/qin-talker-app.ts`](./src/qin-talker-app.ts)): `list`, `manifest`, `asset`.
-* **`bas`** ([`src/qin-talker-bas.ts`](./src/qin-talker-bas.ts)): `list`.
+* **`bas`** ([`src/qin-talker-bas.ts`](./src/qin-talker-bas.ts)): `list` (authorized names), `getAll`, `get`, `create`, `update`, and `delete` (base configurations). Configuration operations require a master user and `servesBas` enabled; they return persisted configurations, including any credentials or environment-variable placeholders. `BasConfig` describes the JSON payload and response; errors are propagated as Axios errors. Base names in item operations cannot be empty, contain `/`, or be `.` or `..`.
 * **`cmd`** ([`src/qin-talker-cmd.ts`](./src/qin-talker-cmd.ts)): `list`, `run`.
 * **`dir`** ([`src/qin-talker-dir.ts`](./src/qin-talker-dir.ts)): `dirList`, `dirNew`, `dirCopy`, `dirMove`, `dirDel`, `fileRead`, `fileWrite`, `fileAppend`, `fileCopy`, `fileMove`, `fileDel`.
 * **`giz`** ([`src/qin-talker-giz.ts`](./src/qin-talker-giz.ts)): `list`, `run`.
@@ -57,6 +57,7 @@ Run from inside `qin_desk/`:
 * `python put_prod.py`: Builds, packs (`production`), and publishes `./public` to `../dist/prod/pub/qin_desk`.
 * `python cleaner.py`: Removes `build/`, `types/`, `node_modules/`, and `package-lock.json`.
 * `python qin_magic.py`: Syncs shared build/packaging scripts from `../qin_soul` and regenerates `put_test.py` and `put_prod.py`.
+* `node --test tests/*.test.cjs`: Runs the backend client tests.
 
 ## License
 

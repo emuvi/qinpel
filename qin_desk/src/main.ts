@@ -6,6 +6,7 @@ export { QinOurs } from "./qin-ours";
 export { QinTalker } from "./qin-talker";
 export { QinTalkerApp } from "./qin-talker-app";
 export { QinTalkerBas } from "./qin-talker-bas";
+export type { BasConfig } from "./qin-talker-bas";
 export { QinTalkerCmd } from "./qin-talker-cmd";
 export { QinTalkerDir } from "./qin-talker-dir";
 export { QinTalkerGiz } from "./qin-talker-giz";
