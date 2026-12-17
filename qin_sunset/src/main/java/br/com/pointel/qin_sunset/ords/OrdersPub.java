@@ -1,4 +1,4 @@
-package br.com.pointel.qin_sunset.work;
+package br.com.pointel.qin_sunset.ords;
 
 import java.io.File;
 import java.io.IOException;
@@ -8,6 +8,8 @@ import java.net.URLConnection;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.zip.GZIPOutputStream;
+
+import br.com.pointel.qin_sunset.work.Utils;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

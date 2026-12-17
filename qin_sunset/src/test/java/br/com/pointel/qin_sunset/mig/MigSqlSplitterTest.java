@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import br.com.pointel.qin_sunset.work.MigRiskAnalyzer;
+import br.com.pointel.qin_sunset.work.MigSqlSplitter;
+
 public class MigSqlSplitterTest {
 
     @Test

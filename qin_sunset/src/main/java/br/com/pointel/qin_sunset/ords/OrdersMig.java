@@ -1,8 +1,7 @@
-package br.com.pointel.qin_sunset.work;
+package br.com.pointel.qin_sunset.ords;
 
 import br.com.pointel.qin_sunset.core.Authed;
 import br.com.pointel.qin_sunset.core.WayToRun;
-import br.com.pointel.qin_sunset.mig.MigEngine;
 import br.com.pointel.qin_sunset.swap.MigBaselineReq;
 import br.com.pointel.qin_sunset.swap.MigDefinitionInfo;
 import br.com.pointel.qin_sunset.swap.MigDefinitionsRes;
@@ -20,6 +19,7 @@ import br.com.pointel.qin_sunset.swap.MigUnlockReq;
 import br.com.pointel.qin_sunset.swap.MigUnlockRes;
 import br.com.pointel.qin_sunset.swap.MigUpgradeReq;
 import br.com.pointel.qin_sunset.swap.MigValidateRes;
+import br.com.pointel.qin_sunset.work.MigEngine;
 
 public class OrdersMig {
 

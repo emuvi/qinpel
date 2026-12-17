@@ -1,4 +1,4 @@
-package br.com.pointel.qin_sunset.mig;
+package br.com.pointel.qin_sunset.work;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

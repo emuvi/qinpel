@@ -8,7 +8,7 @@ import java.sql.SQLException;
 import org.eclipse.jetty.servlet.ServletContextHandler;
 import org.eclipse.jetty.servlet.ServletHolder;
 
-import br.com.pointel.qin_sunset.work.OrdersTel;
+import br.com.pointel.qin_sunset.ords.OrdersTel;
 import br.com.pointel.qin_sunset.work.Runner;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;

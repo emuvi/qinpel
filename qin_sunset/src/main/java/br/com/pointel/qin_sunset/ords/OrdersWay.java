@@ -1,4 +1,4 @@
-package br.com.pointel.qin_sunset.work;
+package br.com.pointel.qin_sunset.ords;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

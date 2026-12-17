@@ -12,7 +12,7 @@ import com.google.gson.JsonSyntaxException;
 
 import br.com.pointel.qin_sunset.core.Authed;
 import br.com.pointel.qin_sunset.core.WayToRun;
-import br.com.pointel.qin_sunset.mig.MigException;
+import br.com.pointel.qin_sunset.ords.OrdersMig;
 import br.com.pointel.qin_sunset.swap.MigBaseReq;
 import br.com.pointel.qin_sunset.swap.MigBaselineReq;
 import br.com.pointel.qin_sunset.swap.MigDefinitionsReq;
@@ -24,7 +24,7 @@ import br.com.pointel.qin_sunset.swap.MigRegisterReq;
 import br.com.pointel.qin_sunset.swap.MigRepairReq;
 import br.com.pointel.qin_sunset.swap.MigUnlockReq;
 import br.com.pointel.qin_sunset.swap.MigUpgradeReq;
-import br.com.pointel.qin_sunset.work.OrdersMig;
+import br.com.pointel.qin_sunset.work.MigException;
 import br.com.pointel.qin_sunset.work.Runner;
 import br.com.pointel.wiz_jarch.data.Data;
 import br.com.pointel.wiz_jarch.mage.WizData;

@@ -1,4 +1,4 @@
-package br.com.pointel.qin_sunset.mig;
+package br.com.pointel.qin_sunset.work;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

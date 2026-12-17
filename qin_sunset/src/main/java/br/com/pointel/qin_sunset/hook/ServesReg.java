@@ -9,9 +9,9 @@ import org.eclipse.jetty.servlet.ServletHolder;
 
 import br.com.pointel.qin_sunset.core.Authed;
 import br.com.pointel.qin_sunset.core.WayToRun;
+import br.com.pointel.qin_sunset.ords.OrdersReg;
+import br.com.pointel.qin_sunset.ords.OrdersUtl;
 import br.com.pointel.qin_sunset.swap.QinConfigs;
-import br.com.pointel.qin_sunset.work.OrdersReg;
-import br.com.pointel.qin_sunset.work.OrdersUtl;
 import br.com.pointel.qin_sunset.work.Runner;
 import br.com.pointel.wiz_jarch.data.Deeds;
 import br.com.pointel.wiz_jarch.data.Order;

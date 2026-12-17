@@ -1,4 +1,4 @@
-package br.com.pointel.qin_sunset.work;
+package br.com.pointel.qin_sunset.ords;
 
 import br.com.pointel.qin_sunset.core.Authed;
 import br.com.pointel.qin_sunset.core.Issued;

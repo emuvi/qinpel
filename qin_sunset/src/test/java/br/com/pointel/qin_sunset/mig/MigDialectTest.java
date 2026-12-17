@@ -10,6 +10,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import br.com.pointel.qin_sunset.work.MigDialect;
 import br.com.pointel.wiz_jarch.data.Based;
 import br.com.pointel.wiz_jarch.data.BasedLink;
 import br.com.pointel.wiz_jarch.data.BasedWays;
