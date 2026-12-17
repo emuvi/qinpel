@@ -522,7 +522,7 @@ public class WizLang {
     }
 
     /**
-     * Inspects the active stack trace to intelligently locate the "com.vidlus" root application class, 
+     * Inspects the active stack trace to intelligently locate the "com.pointel" root application class, 
      * returning its simple class name.
      *
      * @return the simple name of the main class, or an empty string if not found
@@ -536,7 +536,7 @@ public class WizLang {
     }
 
     /**
-     * Inspects the active stack traces to intelligently locate the "com.vidlus" root application class, 
+     * Inspects the active stack traces to intelligently locate the "com.pointel" root application class, 
      * returning its fully qualified class name.
      *
      * @return the fully qualified name of the main class, or {@code null} if not found
@@ -549,7 +549,7 @@ public class WizLang {
                 if (stack != null && stack.length > 0) {
                     for (int i = stack.length - 1; i >= 0; i--) {
                         var elem = stack[i];
-                        if (elem != null && elem.getClassName() != null && elem.getClassName().startsWith("com.vidlus")) {
+                        if (elem != null && elem.getClassName() != null && elem.getClassName().startsWith("com.pointel")) {
                             return elem.getClassName();
                         }
                     }
@@ -566,7 +566,7 @@ public class WizLang {
                     if (stack != null && stack.length > 0) {
                         for (int i = stack.length - 1; i >= 0; i--) {
                             var elem = stack[i];
-                            if (elem != null && elem.getClassName() != null && elem.getClassName().startsWith("com.vidlus")) {
+                            if (elem != null && elem.getClassName() != null && elem.getClassName().startsWith("com.pointel")) {
                                 return elem.getClassName();
                             }
                         }
@@ -589,12 +589,12 @@ public class WizLang {
     }
 
     /**
-     * Retrieves (and creates if necessary) the centralized application data directory (~/.vidlus/[AppName]).
+     * Retrieves (and creates if necessary) the centralized application data directory (~/.pointel/[AppName]).
      *
      * @return the application directory as a {@link File}
      */
     public static File getVidlusAppDir() {
-        var result = new File(getUserDir(), ".vidlus");
+        var result = new File(getUserDir(), ".pointel");
         if (!result.exists()) {
             result.mkdirs();
         }
