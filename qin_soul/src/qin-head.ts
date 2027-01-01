@@ -1,24 +1,48 @@
-/** Runtime localization, browser cookies, and console notification helpers. */
+/**
+ * Runtime localization, browser cookies, and console notification helpers.
+ *
+ * The module owns one in-memory dictionary and treats document/window APIs as
+ * browser globals. Dictionary entries override only exact source strings; cookie
+ * and console operations do not wait for asynchronous work.
+ */
 const _dictionary: Map<string, string> = new Map();
 
-/** Returns the localized text for `of`, or `of` itself when no translation exists. */
+/**
+ * Looks up the exact source text in the active dictionary.
+ *
+ * @param of - Text to translate.
+ * @returns The loaded translation, or the original text when absent.
+ */
 function tr(of: string): string {
     return _dictionary.get(of) ?? of;
 }
 
-/** Loads or replaces individual entries in the in-memory translation dictionary. */
+/**
+ * Adds or replaces dictionary entries without clearing existing ones.
+ *
+ * For inherited enumerable keys, `for...in` is used as in the implementation;
+ * callers normally provide a plain string-to-string record.
+ */
 function loadDictionary(dictionary: Record<string, string>) {
     for (const keyOf in dictionary) {
         _dictionary.set(keyOf, dictionary[keyOf]);
     }
 }
 
-/** Removes every entry from the in-memory translation dictionary. */
+/** Clears the active translation dictionary; subsequent `tr()` calls return source text. */
 function dictionaryForget() {
     _dictionary.clear();
 }
 
-/** Reads a decoded cookie, or returns `orDefault` when the cookie is absent. */
+/**
+ * Finds and decodes a browser cookie by exact name.
+ *
+ * Cookie pairs are split on `=` and values beyond the first equals sign are not
+ * decoded because this helper reads the pair's second element only.
+ *
+ * @param name - Raw cookie name to compare after URI and whitespace decoding.
+ * @param orDefault - Value returned when no exact cookie name is found.
+ */
 function getCookie(name: string, orDefault?: string): string {
     let cookies = document.cookie.split(";");
     for (const cookie of cookies) {
@@ -30,7 +54,18 @@ function getCookie(name: string, orDefault?: string): string {
     return orDefault;
 }
 
-/** Writes an encoded cookie using secure and strict SameSite defaults. */
+/**
+ * Creates or replaces an encoded browser cookie.
+ *
+ * The default path is `/` and missing or falsey `expires` becomes one day from
+ * now. Date expirations become UTC strings. `SameSite` is forcibly set to
+ * `Strict`, and `Secure` is appended. Boolean true options are emitted as
+ * attribute names without values.
+ *
+ * @param name - Cookie name; it is URI-encoded.
+ * @param value - Cookie value; it is converted and URI-encoded by `encodeURIComponent`.
+ * @param options - Cookie attributes such as `path`, `domain`, `max-age`, or `expires`.
+ */
 function setCookie(name: string, value: any, options: any = {}) {
     options = {
         path: "/",
@@ -57,7 +92,16 @@ function setCookie(name: string, value: any, options: any = {}) {
     document.cookie = updatedCookie;
 }
 
-/** Deletes a cookie; options are retained for callers that provide path or domain data. */
+/**
+ * Writes an expired cookie to request deletion.
+ *
+ * Matching path/domain attributes are needed for the browser to delete the
+ * original cookie. An `expires` option is removed; other boolean true options
+ * are emitted as attribute names.
+ *
+ * @param name - Cookie name; it is URI-encoded.
+ * @param options - Attributes retained for the expiration cookie.
+ */
 function delCookie(name: string, options: any = {}) {
     let updatedCookie = encodeURIComponent(name) + "=;  expires=Thu, 01 Jan 1970 00:00:00 GMT";
     if (options.expires) {
@@ -73,41 +117,63 @@ function delCookie(name: string, options: any = {}) {
     document.cookie = updatedCookie;
 }
 
-/** Builds and emits an informational, warning, error, or raw log message. */
+/**
+ * Emits a message through `console.log`.
+ *
+ * This helper intentionally performs no formatting; callers use its specialized
+ * formatters for translated notices and warnings.
+ */
 function log(message: string) {
     console.log(message);
 }
 
-/** Logs a translated notice with its origin. */
+/**
+ * Formats and logs an informational value.
+ *
+ * @param info - String, object, or HTTP-style response to display.
+ * @param origin - Optional origin text appended to the formatted message.
+ */
 function logInfo(info: any, origin: string) {
     log(getInfoMessage(info, origin));
 }
 
-/** Formats an informational value for console output. */
+/** Builds the translated `Notice` form of a value and optional origin. */
 function getInfoMessage(info: any, origin: string) {
     return getTreatMessage(tr("Notice"), info, origin);
 }
 
-/** Logs a translated problem and response details. */
+/**
+ * Formats and logs an error-like value.
+ *
+ * `why`, `message`, and nested `response.data` fields are treated as separate
+ * available details rather than mutually exclusive alternatives.
+ */
 function logError(error: any, origin: string) {
     log(getErrorMessage(error, origin));
 }
 
-/** Formats an error or HTTP-style response for console output. */
+/** Builds the translated `Problem` form of an error and optional origin. */
 function getErrorMessage(error: any, origin: string) {
     return getTreatMessage(tr("Problem"), error, origin);
 }
 
-/** Logs a translated attention message. */
+/** Formats and logs a warning or attention value and optional origin. */
 function logWarning(warn: any, origin: string) {
     log(getWarningMessage(warn, origin));
 }
 
-/** Formats a warning value for console output. */
+/** Builds the translated `Attention` form of a warning and optional origin. */
 function getWarningMessage(warn: any, origin: string) {
     return getTreatMessage(tr("Attention"), warn, origin);
 }
 
+/**
+ * Formats a prefix, available detail fields, nested response data, and origin.
+ *
+ * String values are emitted directly. Objects contribute `why` and `message`
+ * independently, then an `response.data` block when present. Origin text is
+ * appended only when truthy.
+ */
 function getTreatMessage(prefix: string, value: any, origin: string) {
     var result = prefix + ": ";
     if (typeof value == "string" || value instanceof String) {
@@ -132,6 +198,12 @@ function getTreatMessage(prefix: string, value: any, origin: string) {
     return result;
 }
 
+/**
+ * Converts a detail value into text.
+ *
+ * Strings remain unchanged; all other values are introduced with a translated
+ * `with data:` label and JSON-serialized.
+ */
 function getMessageOrData(of: any): string {
     if (typeof of == "string" || of instanceof String) {
         return of.toString();
@@ -140,7 +212,15 @@ function getMessageOrData(of: any): string {
     }
 }
 
-/** Prevents browser Ctrl-shortcuts and function-key actions for a window. */
+/**
+ * Replaces the window's body keydown handler to suppress browser shortcuts.
+ *
+ * Any Ctrl-modified key is canceled, as is F1 through F12. Matching events are
+ * stopped and prevented; other events return true without changing propagation.
+ * This assignment replaces any earlier `body.onkeydown` handler.
+ *
+ * @param window - Window whose document body receives the handler.
+ */
 function stopBrowserShortcuts(window: Window) {
     window.document.body.onkeydown = (event) => {
         if (event.ctrlKey) {
@@ -160,21 +240,42 @@ function stopBrowserShortcuts(window: Window) {
     };
 }
 
-/** Public localization, cookie, and notification API. */
+/**
+ * Public localization, cookie, and notification API.
+ *
+ * Localization is process-local and cookie operations target `document.cookie`.
+ * Log formatting is deterministic except for the active dictionary and
+ * `JSON.stringify()` behavior for object values.
+ */
 export const QinHead = {
+    /** Translates exact source text or returns the source unchanged. */
     tr,
+    /** Adds or replaces entries in the module-local dictionary. */
     loadDictionary,
+    /** Removes every translation entry. */
     dictionaryForget,
+    /** Reads a decoded browser cookie or fallback value. */
     getCookie,
+    /** Writes a secure, strict-SameSite browser cookie. */
     setCookie,
+    /** Writes an expired cookie to request deletion. */
     delCookie,
+    /** Writes a raw message to the browser console. */
     log,
+    /** Logs an informational notice. */
     logInfo,
+    /** Formats an informational notice. */
     getInfoMessage,
+    /** Logs an error or response value. */
     logError,
+    /** Formats an error or response value. */
     getErrorMessage,
+    /** Logs a warning or attention value. */
     logWarning,
+    /** Formats a warning or attention value. */
     getWarningMessage,
+    /** Formats all notice, problem, and warning messages. */
     getTreatMessage,
+    /** Blocks Ctrl and function-key shortcuts on a window body. */
     stopBrowserShortcuts,
 };

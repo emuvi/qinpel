@@ -23,6 +23,12 @@ export type QinMenuItem<T extends QinBase> = {
 export class QinMenu extends QinColumn {
     private _lines = new Array<QinTitled>();
 
+    /**
+     * Builds a grouped menu of module buttons.
+     * @param items Menu entries and optional group titles.
+     * @remarks Ungrouped entries share the last implicit line; named groups
+     * create or reuse a titled line. Pressing a button opens a new frame.
+     */
     constructor(items: QinMenuItem<any>[]) {
         super();
         for (const item of items) {

@@ -1,8 +1,16 @@
 import { QinAsset } from "qin_case";
 import { AdModule } from "./ad-tools";
 
+/**
+ * Shared metadata for the built-in AdMister modules.
+ *
+ * Each constant names the module, selects its launcher icon, and points to
+ * the primary database table. The client modules may intentionally reuse a
+ * table while presenting a specialized title and icon.
+ */
 export class AdModules {
 
+    /** Company/business records. */
     static BUSINESS: AdModule = {
         appName: "admister",
         title: "Negócios",
@@ -10,6 +18,7 @@ export class AdModules {
         tableHead: { name: "negocios" },
     };
 
+    /** Geographic regions. */
     static REGION: AdModule = {
         appName: "admister",
         title: "Região",
@@ -17,6 +26,7 @@ export class AdModules {
         tableHead: { name: "regioes" },
     };
 
+    /** Countries. */
     static NATION: AdModule = {
         appName: "admister",
         title: "Países",
@@ -24,6 +34,7 @@ export class AdModules {
         tableHead: { name: "paises" },
     };
 
+    /** States or equivalent subdivisions. */
     static STATE: AdModule = {
         appName: "admister",
         title: "Estados",
@@ -31,6 +42,7 @@ export class AdModules {
         tableHead: { name: "estados" },
     };
 
+    /** Cities. */
     static CITY: AdModule = {
         appName: "admister",
         title: "Cidades",
@@ -38,6 +50,7 @@ export class AdModules {
         tableHead: { name: "cidades" },
     };
 
+    /** Neighborhoods or districts. */
     static DISTRICT: AdModule = {
         appName: "admister",
         title: "Bairros",
@@ -45,6 +58,7 @@ export class AdModules {
         tableHead: { name: "bairros" },
     };
 
+    /** People records. */
     static PEOPLE: AdModule = {
         appName: "admister",
         title: "Pessoas",
@@ -52,6 +66,7 @@ export class AdModules {
         tableHead: { name: "pessoas" },
     };
 
+    /** People groups. */
     static PEOPLE_GROUP: AdModule = {
         appName: "admister",
         title: "Grupos de Pessoas",
@@ -59,6 +74,7 @@ export class AdModules {
         tableHead: { name: "grupos_pessoas" },
     };
 
+    /** People subgroups. */
     static PEOPLE_SUBGROUP: AdModule = {
         appName: "admister",
         title: "SubGrupos de Pessoas",
@@ -66,6 +82,7 @@ export class AdModules {
         tableHead: { name: "subgrupos_pessoas" },
     };
 
+    /** Client-facing view of people records. */
     static CLIENTS: AdModule = {
         appName: "admister",
         title: "Clientes",
@@ -73,6 +90,7 @@ export class AdModules {
         tableHead: { name: "pessoas" },
     };
 
+    /** Product records. */
     static PRODUCTS: AdModule = {
         appName: "admister",
         title: "Produtos",
@@ -80,6 +98,7 @@ export class AdModules {
         tableHead: { name: "produtos" },
     };
 
+    /** Product groups. */
     static PRODUCTS_GROUP: AdModule = {
         appName: "admister",
         title: "Grupos de Produtos",
@@ -87,6 +106,7 @@ export class AdModules {
         tableHead: { name: "grupos_produtos" },
     };
 
+    /** Product subgroups. */
     static PRODUCTS_SUBGROUP: AdModule = {
         appName: "admister",
         title: "SubGrupos de Produtos",
@@ -94,6 +114,7 @@ export class AdModules {
         tableHead: { name: "subgrupos_produtos" },
     };
 
+    /** Price records. */
     static PRICES: AdModule = {
         appName: "admister",
         title: "Preços",
@@ -101,6 +122,7 @@ export class AdModules {
         tableHead: { name: "precos" },
     };
 
+    /** Payment-term records. */
     static PAYMENT_TERMS: AdModule = {
         appName: "admister",
         title: "Condições de Pagamento",
@@ -108,6 +130,7 @@ export class AdModules {
         tableHead: { name: "condicoes_pagamento" },
     };
 
+    /** Sales/pre-order records. */
     static SALES: AdModule = {
         appName: "admister",
         title: "Vendas",
@@ -115,6 +138,7 @@ export class AdModules {
         tableHead: { name: "prepedidos" },
     };
 
+    /** Line items belonging to sales/pre-orders. */
     static SALES_ITEMS: AdModule = {
         appName: "admister",
         title: "Vendas Itens",

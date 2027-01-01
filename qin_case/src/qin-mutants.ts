@@ -71,5 +71,11 @@ function newEdit(kind: QinMutants, options: any): QinEdit<any> {
 
 /** Factory surface for creating typed components from QinMutants. */
 export const QinMutantsArm = {
+    /**
+     * Creates an edit component for one of the supported mutant kinds.
+     * @param kind Registered mutant kind.
+     * @param options Constructor options forwarded to the selected edit class.
+     * @throws Error when the kind is not recognized.
+     */
     newEdit,
 };

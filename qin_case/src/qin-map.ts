@@ -9,9 +9,17 @@ import { QinAsset } from "./qin-assets";
 import { QinIconPick } from "./qin-icon-pick";
 import { QinTitled } from "./qin-titled";
 
-/** Editable key/value collection backed by a DOM table. */
+/**
+ * Editable key/value `Map` collection backed by an internal stack and panel UI.
+ *
+ * With no key/value editors, or with `readonly`, the list is display-only.
+ * The component can create entries, edit existing entries, delete entries,
+ * and transform edited keys or values through the supplied callbacks.
+ * Plain-object input is normalized to a `Map` because `_setData` accepts only
+ * Map values semantically, but also recognizes plain objects for convenience.
+ */
 export class QinMap<K, V> extends QinEdit<Map<K, V>> {
-    
+
     private _actListNewButton = new QinButton({icon: new QinIcon(QinAsset.FaceAdd)});
     private _actListEditIcon = new QinIcon(QinAsset.FacePencil);
     private _actListDelIcon = new QinIcon(QinAsset.FaceTrash);
@@ -35,11 +43,18 @@ export class QinMap<K, V> extends QinEdit<Map<K, V>> {
     private readonly _titledV?: QinTitled;
     private readonly getKey?: (oldKey: K, newKey: K, newValue: V) => K;
     private readonly getValue?: (oldKey: K, newKey: K, newValue: V) => V;
-    
+
     private _mode = Mode.VIEW;
     private _value = new Map<K, V>();
     private _editKey: K = null;
-    
+
+    /**
+     * Creates a map editor.
+     *
+     * `titledK`/`titledV` wrap the key and value editors in the editor column.
+     * Supplying either editor enables the list actions; an initial map is
+     * copied into the display immediately.
+     */
     public constructor(options?: QinMapSet<K, V>, isQindred?: string) {
         super(undefined, (isQindred ? isQindred + "_" : "") + "list", new QinStack());
         if ((!options?.editorK && !options?.editorV) || options?.readonly) {
@@ -77,18 +92,22 @@ export class QinMap<K, V> extends QinEdit<Map<K, V>> {
         }
     }
 
+    /** Returns this editor's underlying stacked layout. */
     public override castedQine(): QinStack {
         return this.qinedBase as QinStack;
     }
 
+    /** Reports that map content is represented by object nature. */
     public override getNature(): Nature {
         return Nature.Object;
     }
 
+    /** Map mode does not expose a separate change-listener element set. */
     public override mayChange(): HTMLElement[] {
         return [];
     }
 
+    /** Enables read-only behavior and propagates it to the key/value editors. */
     public override turnReadOnly(): void {
         this._readOnly = true;
         if (this._editorK) {
@@ -100,6 +119,7 @@ export class QinMap<K, V> extends QinEdit<Map<K, V>> {
         this.styleAsReadOnly();
     }
 
+    /** Enables editing behavior and propagates it to the key/value editors. */
     public override turnEditable(): void {
         this._readOnly = false;
         if (this._editorK) {
@@ -111,14 +131,22 @@ export class QinMap<K, V> extends QinEdit<Map<K, V>> {
         this.styleAsEditable();
     }
 
+    /** Returns whether list editing is currently enabled. */
     public override isEditable(): boolean {
         return !this._readOnly;
     }
 
+    /** Returns the live internal `Map`; mutating it bypasses list refresh. */
     protected override _getData(): Map<K, V> {
         return this._value;
     }
 
+    /**
+     * Replaces the map and refreshes the list.
+     *
+     * Plain objects are converted with `Object.keys`; `null`/undefined values
+     * clear the displayed list after assigning the internal value.
+     */
     protected override _setData(data: Map<K, V>) {
         if (data && !(data instanceof Map)) {
             data = new Map(Object.keys(data).map(key => [key as K, data[key] as V]));
@@ -127,11 +155,12 @@ export class QinMap<K, V> extends QinEdit<Map<K, V>> {
         this._updateList();
     }
 
+    /** Applies layout styles and preserves fluent QinMap chaining. */
     public override styled(styles: Partial<CSSStyleDeclaration>): QinMap<K, V> {
         super.styled(styles);
         return this;
     }
-    
+
     private _initEditor() {
         this._actListPanel.styleAsAlignItemsFlexEnd();
         this._actListPanel.styleAsBorderBottom(1);
@@ -281,6 +310,14 @@ export class QinMap<K, V> extends QinEdit<Map<K, V>> {
     }
 }
 
+/**
+ * Construction options for {@link QinMap}.
+ *
+ * `initial` populates the map and refreshes the list immediately.
+ * `titledK`/`titledV` control editor labels and `readonly` disables all actions.
+ * `getKey` and `getValue` can normalize or derive final values during confirm;
+ * for edit mode they receive the old key, proposed key, and proposed value.
+ */
 export type QinMapSet<K, V> = {
     initial?: Map<K, V>;
     editorK?: QinEdit<K>;
@@ -293,8 +330,12 @@ export type QinMapSet<K, V> = {
 }
 
 enum Mode {
+    // The list is idle and item clicks do nothing.
     VIEW,
+    // A confirmation creates a new key/value pair.
     NEW,
+    // A confirmation updates or moves an existing pair.
     EDIT,
+    // Item clicks delete the selected pair.
     DEL,
 }

@@ -3,7 +3,12 @@ import { AdField } from "./ad-field";
 import { AdRegister } from "./ad-register";
 import { Filter, FilterLikes, FilterSeems, FilterTies } from "qin_soul";
 
-/** Builds optional filter clauses for register table searches. */
+/**
+ * Search form that builds optional registry filters from user-editable clauses.
+ *
+ * At least one clause is retained. The most recently chosen field is persisted
+ * per register identifier and preselected in newly created clauses.
+ */
 export class AdRegSearch extends QinScroll {
     private _reg: AdRegister;
     private _lines = new QinColumn();
@@ -12,6 +17,7 @@ export class AdRegSearch extends QinScroll {
     public idSelected: string;
     public lastSelected: string;
 
+    /** Creates the initial empty clause and restores the last selected field. */
     public constructor(register: AdRegister) {
         super();
         this._reg = register;
@@ -23,10 +29,12 @@ export class AdRegSearch extends QinScroll {
         first.install(this._lines);
     }
 
+    /** Register whose model supplies the searchable fields. */
     public get reg(): AdRegister {
         return this._reg;
     }
 
+    /** Makes a field available in every clause and selects it when it was last used. */
     public addField(field: AdField) {
         this._clauses.forEach((clause) => {
             clause.addField({
@@ -37,6 +45,7 @@ export class AdRegSearch extends QinScroll {
         });
     }
 
+    /** Inserts a new clause after `after`, rebuilds the form, and focuses it. */
     public addClause(after: SearchClause) {
         const clause = new SearchClause(this);
         this._reg.model.fieldList.forEach((field) => {
@@ -52,6 +61,7 @@ export class AdRegSearch extends QinScroll {
         clause.focus();
     }
 
+    /** Removes a clause, or clears the sole remaining clause. */
     public delClause(clause: SearchClause) {
         if (this._clauses.length > 1) {
             const index = this._clauses.indexOf(clause);
@@ -62,6 +72,7 @@ export class AdRegSearch extends QinScroll {
         }
     }
 
+    /** Reinstalls clauses in their current order after a structural change. */
     private rebuild() {
         this._lines.unInstallChildren();
         this._clauses.forEach((clause) => {
@@ -69,6 +80,7 @@ export class AdRegSearch extends QinScroll {
         });
     }
 
+    /** Returns populated clause filters in displayed order, or null if none apply. */
     public getFilters(): Filter[] {
         let results: Filter[] = null;
         this._clauses.forEach((clause) => {
@@ -83,6 +95,7 @@ export class AdRegSearch extends QinScroll {
         return results;
     }
 
+    /** Keeps one clause and resets it to the default comparison values. */
     public clean(): void {
         if (this._clauses.length > 1) {
             this._clauses.splice(1, this._clauses.length - 1);
@@ -92,6 +105,7 @@ export class AdRegSearch extends QinScroll {
     }
 }
 
+/** One search predicate, with a field, comparator, value, and boolean tie. */
 class SearchClause extends QinLine {
     private _dad: AdRegSearch;
 
@@ -104,6 +118,7 @@ class SearchClause extends QinLine {
     private _qinAdd = new QinButton({ icon: new QinIcon(QinAsset.FacePlus) });
     private _qinDel = new QinButton({ icon: new QinIcon(QinAsset.FaceMinus) });
 
+    /** Builds controls and wires field persistence plus add/remove actions. */
     public constructor(dad: AdRegSearch) {
         super();
         this._dad = dad;
@@ -132,10 +147,12 @@ class SearchClause extends QinLine {
         this.styleAsMarginBottom(4);
     }
 
+    /** Adds one selectable register field to this clause's field combo. */
     public addField(item: QinComboItem) {
         this._qinField.addItem(item);
     }
 
+    /** Resets comparison, value, and tie controls to their initial choices. */
     public clean() {
         this._qinSame.value = FilterSeems.Is;
         this._qinLikes.value = FilterLikes.Equals;
@@ -143,6 +160,10 @@ class SearchClause extends QinLine {
         this._qinTies.value = FilterTies.And;
     }
 
+    /**
+     * Converts a complete clause to a registry filter.
+     * An unset field, unknown model field, or empty value yields no filter.
+     */
     public getFilter(): Filter {
         let fieldName = this._qinField.value;
         if (!fieldName) {
@@ -167,6 +188,7 @@ class SearchClause extends QinLine {
         };
     }
 
+    /** Focuses the field selector until a field is chosen, then the value input. */
     public override focus(): QinBase {
         if (!this._qinField.value) {
             this._qinField.focus();
@@ -177,6 +199,7 @@ class SearchClause extends QinLine {
     }
 }
 
+/** Combo containing equality and inequality operators. */
 class SearchSeems extends QinCombo {
     public constructor() {
         super();
@@ -186,6 +209,7 @@ class SearchSeems extends QinCombo {
     }
 }
 
+/** Combo containing numeric and text matching operators. */
 class SearchCondition extends QinCombo {
     public constructor() {
         super();
@@ -201,6 +225,7 @@ class SearchCondition extends QinCombo {
     }
 }
 
+/** Combo selecting how this predicate is tied to the preceding predicate. */
 class SearchTies extends QinCombo {
     public constructor() {
         super();

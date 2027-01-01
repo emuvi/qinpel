@@ -18,6 +18,12 @@ export class QinFilePath extends QinEdit<string> {
 
     private _readOnly = false;
 
+    /**
+     * Creates a text path editor paired with a popup file picker.
+     * @param options Initial path, file filter settings, and read-only state.
+     * @param isQindred Optional name prefix used to derive the component ID.
+     * @remarks Choosing a file copies the first selected path into the text editor.
+     */
     public constructor(options?: QinFilePathSet, isQindred?: string) {
         super(undefined, (isQindred ? isQindred + "_" : "") + "file-path", new QinLine());
         this._filePick = new QinFilePick({
@@ -44,28 +50,34 @@ export class QinFilePath extends QinEdit<string> {
         }
     }
 
+    /** Returns the QinLine wrapper used to host the path text and search button. */
     public override castedQine(): QinLine {
         return this.qinedBase as QinLine;
     }
 
+    /** Declares that this control stores character data. */
     public override getNature(): Nature {
         return Nature.Chars;
     }
 
+    /** Includes both the text input and file picker elements in change detection. */
     public override mayChange(): HTMLElement[] {
         return [...this._pathString.mayChange(), ...this._filePick.mayChange()];
     }
 
+    /** Turns the path text read-only while retaining the stored read-only state. */
     public override turnReadOnly(): void {
         this._readOnly = true;
         this._pathString.turnReadOnly();
     }
 
+    /** Restores editing and clears the stored read-only state. */
     public override turnEditable(): void {
         this._readOnly = false;
         this._pathString.turnEditable();
     }
 
+    /** Reports whether the path editor is editable. */
     public override isEditable(): boolean {
         return !this._readOnly;
     }
@@ -78,12 +90,14 @@ export class QinFilePath extends QinEdit<string> {
         this._pathString.value = data;
     }
 
+    /** Applies CSS declarations and returns this instance for fluent chaining. */
     public override styled(styles: Partial<CSSStyleDeclaration>): QinFilePath {
         super.styled(styles);
         return this;
     }
 }
 
+/** Constructor options for QinFilePath. */
 export type QinFilePathSet = {
     initial?: string;
     nature?: FilesNature;

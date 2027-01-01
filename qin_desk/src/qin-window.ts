@@ -6,7 +6,15 @@ import { Qinpel } from "./qinpel";
 
 import { TranslationsPtBR } from "./dics/pt-BR";
 
-/** Root desktop workspace: authentication, frames, language, storage, and API access. */
+/**
+ * Root desktop workspace and host runtime for Qinpel frames.
+ *
+ * It owns the desktop DOM, open-frame z-order and tracking, authentication
+ * state, server/user language resolution, local desktop configuration,
+ * translation setup, and the shared QinTalker API client. A QinWindow is not
+ * generally application state: it is the host context that QinFrame and
+ * Qinpel bind to their iframe lifecycles.
+ */
 export class QinWindow {
     private _divBody = document.createElement("div");
     private _divMenu = document.createElement("div");
@@ -22,6 +30,11 @@ export class QinWindow {
 
     private _menuFrame: QinFrame = null;
 
+    /**
+     * Initializes desktop DOM, launcher menu, scroll behavior, and server
+     * language discovery. The workspace is not attached to document.body until
+     * putInDocument is called.
+     */
     public constructor() {
         this.initBody();
         this.initMenu();
@@ -88,25 +101,34 @@ export class QinWindow {
             });
     }
 
-    /** Mounts the desktop workspace into document.body. */
+    /**
+     * Mounts the desktop body and disables text selection. This is normally
+     * called once by the root index entry point.
+     */
     public putInDocument() {
         document.body.appendChild(this._divBody);
         QinSoul.skin.disableSelection(document.body);
     }
 
+    /** Appends an element directly to the desktop workspace body. */
     public addChild(child: HTMLElement) {
         this._divBody.appendChild(child);
     }
 
+    /** Removes a direct desktop child previously mounted by addChild. */
     public delChild(child: HTMLElement) {
         this._divBody.removeChild(child);
     }
 
+    /** Reports whether the supplied element is contained by the desktop body. */
     public hasChild(child: HTMLElement) {
         return this._divBody.contains(child);
     }
 
-    /** Creates a QinDesk launcher bound to the supplied runtime. */
+    /**
+     * Creates a QinDesk launcher bound to the supplied runtime. The returned
+     * instance is not mounted until the caller invokes putInDocBody.
+     */
     public newDesk(qinpel: Qinpel, options?: QinDeskSet): QinDesk {
         return new QinDesk(qinpel, options);
     }
@@ -123,7 +145,11 @@ export class QinWindow {
         return result;
     }
 
-    /** Finds an open frame by display title. */
+    /**
+     * Finds an open frame by display title. Duplicate titles are allowed only
+     * as resolved by QinFrame's title handling; this method returns the first
+     * matching frame in desktop tracking order.
+     */
     public getFrame(withTitle: string): QinFrame {
         for (const frame of this._frames) {
             if (frame.title === withTitle) {
@@ -133,6 +159,7 @@ export class QinWindow {
         return null;
     }
 
+    /** Finds a tracked frame by its DOM/frame identifier. */
     public getFrameFromID(fromID: string): QinFrame {
         for (const jobber of this._frames) {
             if (jobber.getFrameID() === fromID) {
@@ -142,6 +169,7 @@ export class QinWindow {
         return null;
     }
 
+    /** Returns a tracked frame's desktop-order index, or -1 when absent. */
     public getFrameIndexFromID(fromID: string): number {
         for (let i = 0; i < this._frames.length; i++) {
             if (this._frames[i].getFrameID() === fromID) {
@@ -159,6 +187,7 @@ export class QinWindow {
         }
     }
 
+    /** Reports whether frame is currently tracked as an open desktop frame. */
     public hasFrame(frame: QinFrame) {
         const index = this._frames.indexOf(frame);
         return index > -1;
@@ -182,16 +211,21 @@ export class QinWindow {
         }, 360);
     }
 
-    /** Scrolls to the launcher and raises it above open frames. */
+    /**
+     * Scrolls to the launcher and raises it above open frames. The z-index
+     * increase is intentionally deferred to showElement's 360 ms lifecycle.
+     */
     public showMenu() {
         this._divBody.scrollTo(0, 0);
         this.showElement(this._divMenu);
     }
 
+    /** Returns the desktop body's current client width. */
     public getBodyWidth() {
         return this._divBody.clientWidth;
     }
 
+    /** Returns the desktop body's current client height. */
     public getBodyHeight() {
         return this._divBody.clientHeight;
     }
@@ -215,7 +249,11 @@ export class QinWindow {
         });
     }
 
-    /** Builds Axios configuration with Qinpel authentication and language headers. */
+    /**
+     * Builds Axios configuration with Qinpel authentication and language
+     * headers. It mutates the supplied headers object, adding Qinpel-Token and
+     * Accept-Language values even when no token or explicit headers exist.
+     */
     public getAxiosConfig(headers: any) {
         if (!headers) {
             headers = {};
@@ -238,6 +276,7 @@ export class QinWindow {
         return window.localStorage.getItem(key) || orDefault;
     }
 
+    /** Shared API talker bound to this QinWindow and used by all frames. */
     public get talk(): QinTalker {
         return this._talker;
     }
@@ -257,7 +296,11 @@ export class QinWindow {
         });
     }
 
-    /** Resolves the active language from user, server, or browser preferences. */
+    /**
+     * Resolves the active language in priority order: authenticated user
+     * preference, server preference, then navigator.language. This function is
+     * also used by Axios and translation setup.
+     */
     public getLang(): string {
         if (this._userLang) {
             return this._userLang;
@@ -268,6 +311,11 @@ export class QinWindow {
         }
     }
 
+    /**
+     * Loads the packaged dictionary for the resolved language. Currently
+     * Portuguese (pt-BR) is explicitly mapped; other languages rely on no-op
+     * QinSoul defaults.
+     */
     public loadTranslations() {
         const lang = this.getLang();
         if (lang == QinConstants.LANG_PT_BR) {
@@ -275,6 +323,11 @@ export class QinWindow {
         }
     }
 
+    /**
+     * Clears in-memory user language/token state and removes Qinpel language
+     * and authentication cookies. It does not unmount the desktop or close
+     * frames; callers should treat this as session invalidation only.
+     */
     public exit() {
         this._userLang = "";
         this._userToken = "";

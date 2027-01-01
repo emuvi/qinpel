@@ -1,6 +1,11 @@
 import { QinAction, QinConstants, QinSoul, QinWaiter } from "qin_soul";
 import { Qinpel } from "./qinpel";
 
+/**
+ * Flexible desktop launcher assembled from application and configuration
+ * sections. Instantiation performs asynchronous discovery and mounting is
+ * separate: call putInDocBody after construction to attach the launcher.
+ */
 export class QinDesk {
     private _divMain = document.createElement("div");
     private _divApps: HTMLDivElement = null;
@@ -13,6 +18,10 @@ export class QinDesk {
      * Creates an application/configuration launcher.
      * @param qinpel Runtime bridge used for API and window operations.
      * @param options Controls which sections and items are shown.
+     *
+     * By default both sections are initialized. Set shouldShowApps or
+     * shouldShowCfgs to false to omit discovery for that section. Authorizers
+     * may independently filter manifests, while absent authorizers allow all.
      */
     public constructor(qinpel: Qinpel, options?: QinDeskSet) {
         this.qinpel = qinpel;
@@ -30,6 +39,11 @@ export class QinDesk {
         styles.applyOnDivMain(this._divMain);
     }
 
+    /**
+     * Initializes the application row and asynchronously lists app manifests.
+     * Discovery failures report through the frame; an HTTP 403 is treated as an
+     * expired/unauthorized session and exits the QinWindow.
+     */
     public initApps() {
         this._divApps = document.createElement("div");
         this._divMain.appendChild(this._divApps);
@@ -74,6 +88,10 @@ export class QinDesk {
         }
     }
 
+    /**
+     * Initializes the configuration row. Qin base selection is the only
+     * built-in configuration entry and is included only when authorized.
+     */
     private initCfgs() {
         this._divCfgs = document.createElement("div");
         this._divMain.appendChild(this._divCfgs);
@@ -86,6 +104,11 @@ export class QinDesk {
         }
     }
 
+    /**
+     * Adds the Qin base selector and repairs persisted/invalid selection state.
+     * The saved base is discarded if unavailable; the first available base is
+     * persisted when no valid selection exists. A lone base needs no control.
+     */
     private addQinBases(bases: string[]) {
         if (!bases || bases.length === 0) {
             return;
@@ -167,15 +190,21 @@ export class QinDesk {
         divContainer.appendChild(divMenu);
     }
 
+    /** Mounts the already-built launcher into document.body. */
     public putInDocBody() {
         document.body.appendChild(this._divMain);
     }
 
+    /** Returns the root launcher element for custom mounting or inspection. */
     public getMain(): HTMLDivElement {
         return this._divMain;
     }
 }
 
+/**
+ * Optional construction and filtering settings. The two authorizer callbacks
+ * receive a manifest and return whether that manifest belongs in the launcher.
+ */
 export type QinDeskSet = {
     shouldShowApps?: boolean;
     shouldAddApp?: QinAuthorize;
@@ -183,6 +212,11 @@ export type QinDeskSet = {
     shouldAddCfg?: QinAuthorize;
 };
 
+/**
+ * Shared manifest filter used for both application and configuration entries.
+ * A missing filter means add everything; a throwing filter is not handled by
+ * QinDesk and should therefore remain a simple, non-throwing predicate.
+ */
 function shouldAdd(authorizer: QinAuthorize, manifest: QinManifest): boolean {
     if (!authorizer) {
         return true;
@@ -190,8 +224,14 @@ function shouldAdd(authorizer: QinAuthorize, manifest: QinManifest): boolean {
     return authorizer(manifest);
 }
 
+/** Predicate that decides whether a manifest should be shown by QinDesk. */
 export type QinAuthorize = (manifest: QinManifest) => boolean;
 
+/**
+ * Minimal manifest shape used by desktop authorizers. Extra fields supplied by
+ * API implementations are permitted at runtime even though this type exposes
+ * only the title and optional group used by the launcher.
+ */
 export type QinManifest = {
     title: string;
     group?: string;

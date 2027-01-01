@@ -11,27 +11,52 @@ import {
     BasStructureExportRes,
 } from "./qin-talker-bas-types";
 
+/**
+ * Convenience layer around QinTalkerBas.
+ *
+ * This class resolves an implicitly selected base through the QinWindow config
+ * store, validates represent-directory settings, runs single/all-base operations,
+ * and converts transport errors into presentation-friendly text.
+ */
 export class QinTalkerBasAux {
     private readonly _bas: QinTalkerBas;
     private readonly _talker: QinTalker;
     private readonly _qinWindow?: QinWindow;
 
+    /**
+     * Creates the convenience service.
+     * @param bas Raw database-base API.
+     * @param talker Shared transport, used for base discovery.
+     * @param qinWindow Optional config store for the selected base.
+     */
     public constructor(bas: QinTalkerBas, talker: QinTalker, qinWindow?: QinWindow) {
         this._bas = bas;
         this._talker = talker;
         this._qinWindow = qinWindow;
     }
 
+    /**
+     * Reads the window-persisted selected base.
+     * Returns undefined when no window/config store is available.
+     */
     public getSelectedBase(): string {
         return this._qinWindow ? this._qinWindow.loadConfig(QinConstants.QIN_BASE_SELECTED) : undefined;
     }
 
+    /** Persists a selected base only when a window/config store is available. */
     public setSelectedBase(base: string): void {
         if (this._qinWindow) {
             this._qinWindow.saveConfig(QinConstants.QIN_BASE_SELECTED, base);
         }
     }
 
+    /**
+     * Resolves a base name using explicit, stored, or sole-available precedence.
+     *
+     * Explicit and stored names are trimmed. If exactly one authorized base exists,
+     * it is persisted as the selection automatically. Multiple bases without a
+     * stored/explicit choice and zero available bases produce distinct errors.
+     */
     public async resolveBase(base?: string): Promise<string> {
         if (base && base.trim().length > 0) {
             return base.trim();
@@ -51,6 +76,10 @@ export class QinTalkerBasAux {
         throw new Error("No database base selected. Select a base in QinBases or pass it explicitly.");
     }
 
+    /**
+     * Returns the configured display/base name from JDBC or link fields.
+     * JDBC name takes precedence when both connection types exist.
+     */
     public getBaseName(base: BasConfig): string | null {
         if (!base) {
             return null;
@@ -64,10 +93,15 @@ export class QinTalkerBasAux {
         return null;
     }
 
+    /** Reports whether a base has a non-empty representation directory. */
     public hasRepresentDir(base: BasConfig): boolean {
         return Boolean(base && base.representDir && base.representDir.trim().length > 0);
     }
 
+    /**
+     * Loads a resolved base and returns its trimmed server-side represent directory.
+     * A missing or blank setting is represented as null.
+     */
     public async getRepresentDir(base?: string): Promise<string | null> {
         const resolved = await this.resolveBase(base);
         const cfg = await this._bas.get(resolved);
@@ -77,6 +111,10 @@ export class QinTalkerBasAux {
         return null;
     }
 
+    /**
+     * Updates only `representDir` while preserving the rest of a base configuration.
+     * Passing null clears the setting; passing a string sends it unchanged for server validation.
+     */
     public async setRepresentDir(base: string, representDir: string | null): Promise<BasConfig> {
         const resolved = await this.resolveBase(base);
         const current = await this._bas.get(resolved);
@@ -87,6 +125,12 @@ export class QinTalkerBasAux {
         return this._bas.update(resolved, updated);
     }
 
+    /**
+     * Exports structure using either positional arguments or a structured request.
+     *
+     * The object overload reads `base` and `folder`; omitted object base is resolved
+     * through the standard explicit/stored/sole-base precedence.
+     */
     public async exportStructure(
         baseOrReq: string | { base?: string; folder: string },
         folder?: string
@@ -106,11 +150,19 @@ export class QinTalkerBasAux {
         return this._bas.exportStructure(resolvedBase, targetFolder);
     }
 
+    /** Represents one resolved base using server-configured representation settings. */
     public async represent(base?: string): Promise<BasStructureExportRes> {
         const resolvedBase = await this.resolveBase(base);
         return this._bas.represent(resolvedBase);
     }
 
+    /**
+     * Represents every configured base and converts failures into result entries.
+     *
+     * Bases without a resolvable name are ignored. With `skipWithoutRepresentDir`,
+     * those lacking a directory are recorded but not executed; otherwise the raw
+     * represent call is attempted and failures are captured as strings.
+     */
     public async representAll(options?: BasRepresentAllOptions): Promise<Array<BasRepresentAllItem>> {
         const skipWithoutRepresentDir = options?.skipWithoutRepresentDir === true;
         const allBases = await this._bas.getAll();
@@ -142,10 +194,15 @@ export class QinTalkerBasAux {
         return results;
     }
 
+    /** Builds the structured request shape accepted by `exportStructure`. */
     public newExportStructureReq(base: string, folder: string): BasStructureExportReq {
         return { base, folder };
     }
 
+    /**
+     * Reports whether an export response describes any filesystem or migration change.
+     * Missing responses and fully unchanged exports return false.
+     */
     public hasStructureChanges(res: BasStructureExportRes): boolean {
         if (!res) {
             return false;
@@ -168,6 +225,10 @@ export class QinTalkerBasAux {
         );
     }
 
+    /**
+     * Formats an export response into a compact one-line status.
+     * Object and migration file counters are included only when migration data exists.
+     */
     public summarizeExport(res: BasStructureExportRes): string {
         if (!res) {
             return "";
@@ -193,6 +254,10 @@ export class QinTalkerBasAux {
         return text;
     }
 
+    /**
+     * Extracts a BasErrorRes from Axios-shaped errors or JSON-string response bodies.
+     * Returns null for empty, unrelated, or malformed error payloads.
+     */
     public parseError(err: any): BasErrorRes | null {
         if (!err) {
             return null;
@@ -211,6 +276,10 @@ export class QinTalkerBasAux {
         return null;
     }
 
+    /**
+     * Formats either a structured server error or a general QinSoul transport error.
+     * Structured status/error-code prefixes improve UI and log readability.
+     */
     public formatError(err: any, origin: string = "qin_desk.bas"): string {
         const parsed = this.parseError(err);
         if (parsed) {

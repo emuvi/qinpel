@@ -9,9 +9,18 @@ import { QinBase } from "./qin-base";
  * waiter callbacks.
  */
 export abstract class QinEdit<T> extends QinBase {
-    
+    /** Optional type-specific specifications supplied by a control subclass. */
     private readonly _specs;
     
+    /**
+     * Creates the base edit wrapper around an existing DOM element or QinBase.
+     * @param specs Optional type/precision specifications.
+     * @param isQindred Qinpel identity prefix for the wrapper.
+     * @param qined DOM element or QinBase that renders the control.
+     *
+     * It starts in editable styling and installs a load listener that lazily
+     * attaches change/tab-stop waiter behavior after the element loads.
+     */
     public constructor(specs: any, isQindred: string, qined: HTMLElement | QinBase) {
         super((isQindred ? isQindred + "_" : "") + "edit", qined);
         this._specs = specs;
@@ -30,9 +39,12 @@ export abstract class QinEdit<T> extends QinBase {
     /** Reports whether the control is currently editable. */
     public abstract isEditable(): boolean;
 
+    /** Reads the control's native representation and converts it to the typed value. */
     protected abstract _getData(): T | null;
+    /** Converts a typed value to the control's native representation. */
     protected abstract _setData(data: T | null): void;
 
+    /** Additional specifications supplied to QinFoot and control implementations. */
     public get specs(): any {
         return this._specs;
     }
@@ -57,21 +69,34 @@ export abstract class QinEdit<T> extends QinBase {
     private readonly _changedWaiters = new QinWaiters<T>();
     private readonly _exitedWaiters = new QinWaiters<T>();
 
-    /** Registers a callback for focus entering the control. */
+    /**
+     * Registers a callback for focus entering the control.
+     * The callback receives the control's current typed value.
+     */
     public addOnEntered(waiter: QinWaiter<T>) {
         this._enteredWaiters.put(waiter);
     }
 
-    /** Registers a callback for value changes. */
+    /**
+     * Registers a callback for value changes.
+     * Programmatic assignment and native change events both feed this waiter.
+     */
     public addOnChanged(waiter: QinWaiter<T>) {
         this._changedWaiters.put(waiter);
     }
 
-    /** Registers a callback for focus leaving the control. */
+    /**
+     * Registers a callback for focus leaving the control.
+     * The callback receives the control's current typed value.
+     */
     public addOnExited(waiter: QinWaiter<T>) {
         this._exitedWaiters.put(waiter);
     }
 
+    /**
+     * Attaches native change and tab-stop listeners after the wrapped element loads.
+     * This method is intentionally invoked from the load event rather than constructor time.
+     */
     private prepareEdit() {
         for (let element of this.mayChange()) {
             element.addEventListener("change", () => {

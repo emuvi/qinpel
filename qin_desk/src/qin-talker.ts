@@ -17,7 +17,13 @@ export * from "./qin-talker-mig-types";
 export { QinTalkerMig } from "./qin-talker-mig";
 export { QinTalkerMigAux } from "./qin-talker-mig-aux";
 
-/** Unified HTTP client that provides typed QinSunset service groups. */
+/**
+ * Unified HTTP client that provides typed QinSunset service groups.
+ *
+ * The talker owns one QinWindow and lazily/independently shares it with each
+ * service facade. Axios calls use relative addresses; QinWindow supplies the
+ * effective base URL, authentication, and other shared Axios configuration.
+ */
 export class QinTalker {
     private readonly _qinWindow: QinWindow;
     private readonly _qinTalkerApp: QinTalkerApp;
@@ -30,6 +36,12 @@ export class QinTalker {
     private readonly _qinTalkerUtl: QinTalkerUtl;
     private readonly _qinTalkerWay: QinTalkerWay;
 
+    /**
+     * Builds all QinSunset service facades over the supplied QinWindow.
+     *
+     * The window is also shared with database/migration auxiliary code so persisted
+     * selections and window-derived Axios configuration remain consistent.
+     */
     public constructor(qinWindow: QinWindow) {
         this._qinWindow = qinWindow;
         this._qinTalkerApp = new QinTalkerApp(this);
@@ -43,42 +55,57 @@ export class QinTalker {
         this._qinTalkerWay = new QinTalkerWay(this);
     }
 
+    /** Application discovery and application-resource operations. */
     public get app() {
         return this._qinTalkerApp;
     }
 
+    /** Database configuration, structure export, and representation operations. */
     public get bas() {
         return this._qinTalkerBas;
     }
 
+    /** Command discovery and command execution operations. */
     public get cmd() {
         return this._qinTalkerCmd;
     }
 
+    /** Directory and file operations. */
     public get dir() {
         return this._qinTalkerDir;
     }
 
+    /** Gizmo discovery and gizmo execution operations. */
     public get giz() {
         return this._qinTalkerGiz;
     }
 
+    /** Database migration operations and migration auxiliary behavior. */
     public get mig() {
         return this._qinTalkerMig;
     }
 
+    /** Registry operations exposed by QinSunset. */
     public get reg() {
         return this._qinTalkerReg;
     }
 
+    /** Utility operations exposed by QinSunset. */
     public get utl() {
         return this._qinTalkerUtl;
     }
 
+    /** Qinpel setup, bases, users, and groups configuration operations. */
     public get way() {
         return this._qinTalkerWay;
     }
 
+    /**
+     * Sends an Axios GET and resolves to `res.data`.
+     *
+     * Optional headers are combined by QinWindow's Axios configuration helper,
+     * while the address remains a QinSunset-relative URL.
+     */
     public _get<T = any>(address: string, headers?: any): Promise<T> {
         let configs = this._qinWindow.getAxiosConfig(headers);
         return new Promise<T>((resolve, reject) => {
@@ -88,6 +115,10 @@ export class QinTalker {
         });
     }
 
+    /**
+     * Sends an Axios POST body and resolves to `res.data`.
+     * `_getBodyConfig` selects text, multipart, or JSON content behavior.
+     */
     public _post<T = any>(address: string, data: any, headers?: any): Promise<T> {
         let configs = this._getBodyConfig(data, headers);
         return new Promise<T>((resolve, reject) => {
@@ -97,6 +128,10 @@ export class QinTalker {
         });
     }
 
+    /**
+     * Sends an Axios PUT body and resolves to `res.data`.
+     * Body content-type inference follows `_getBodyConfig`.
+     */
     public _put<T = any>(address: string, data: any, headers?: any): Promise<T> {
         let configs = this._getBodyConfig(data, headers);
         return new Promise<T>((resolve, reject) => {
@@ -106,6 +141,12 @@ export class QinTalker {
         });
     }
 
+    /**
+     * Builds POST/PUT Axios configuration and infers Content-Type.
+     *
+     * Existing headers win; strings use text/plain, FormData uses multipart/form-data,
+     * and all other payloads use application/json. QinWindow may add auth/base settings.
+     */
     private _getBodyConfig(data: any, headers?: any) {
         let configs = this._qinWindow.getAxiosConfig(headers);
         if (!configs.headers["Content-Type"]) {
@@ -120,6 +161,10 @@ export class QinTalker {
         return configs;
     }
 
+    /**
+     * Sends an Axios DELETE and resolves to `res.data`.
+     * QinWindow supplies shared headers and transport configuration.
+     */
     public _delete<T = any>(address: string, headers?: any): Promise<T> {
         let configs = this._qinWindow.getAxiosConfig(headers);
         return new Promise<T>((resolve, reject) => {

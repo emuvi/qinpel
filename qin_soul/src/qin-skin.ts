@@ -1,31 +1,61 @@
 import { QinArms } from "./qin-arms";
 
-/** Default Qinpel palette and typography values. */
+/**
+ * Default Qinpel palette and typography values used throughout Qin UI controls.
+ * These hexadecimal strings include an alpha channel where an eighth digit is present.
+ * The exported object is the canonical source for foreground, background, state, and
+ * focus colors, and its FontName and FontSize values describe the default type setting.
+ */
 export const QinStyles = {
+    /** Primary text and border color for regular controls. */
     ColorForeground: "#180027ff",
+    /** Default page and panel background color. */
     ColorBackground: "#fffcf9ff",
+    /** Editable-control background when it is not focused. */
     ColorInactive: "#fff7ffff",
+    /** Editable-control background while it has focus. */
     ColorActive: "#fff0f0ff",
+    /** Border accent used by editable controls while focused. */
     ColorAccent: "#ae0000ff",
+    /** Actionable-control background when it is not focused. */
     ColorInactiveAct: "#f0f7ffff",
+    /** Actionable-control background while it has focus. */
     ColorActiveAct: "#ddddffff",
+    /** Border accent used by actionable controls while focused. */
     ColorAccentAct: "#0000aeff",
+    /** Read-only and disabled-control background. */
     ColorBlocked: "#f0f0f0ff",
+    /** Read-only-control background while it has focus. */
     ColorEntered: "#e7f0e7ff",
+    /** Read-only-control border accent while it has focus. */
     ColorAttend: "#496b49ff",
+    /** Overlay or selection highlight color. */
     ColorSelected: "#5d72de8f",
+    /** Border and resize affordance highlight color. */
     ColorResize: "#dec9ffff",
+    /** Default font family name. */
     FontName: "SourceSansPro",
+    /** Default CSS font size. */
     FontSize: "16px",
 };
 
-/** Default palette values for color-picker controls. */
+/**
+ * Default palette values for color-picker controls.
+ * Picked and unpicked controls expose separate inactive and active background states,
+ * while foreground and active accent colors mirror QinStyles conventions.
+ */
 export const QinStylesPicker = {
+    /** Default text and border color for picker controls. */
     ColorPickerForeground: "#180027ff",
+    /** Focus border accent used by active picker controls. */
     ColorPickerAccentAct: "#0000aeff",
+    /** Unpicked picker background when not focused. */
     ColorUnPickedInactiveAct: "#f0f7ffff",
+    /** Unpicked picker background when focused. */
     ColorUnPickedActiveAct: "#ddddffff",
+    /** Picked picker background when not focused. */
     ColorPickedInactiveAct: "#85c0ffff",
+    /** Picked picker background when focused. */
     ColorPickedActiveAct: "#8f8fffff",
 };
 
@@ -108,11 +138,19 @@ function styleAsActionable(el: HTMLElement, styles: QinActionableStyles = QinSty
     el.addEventListener("focusout", _styledAsActionableFocusoutEvent);
 }
 
-/** Palette subset required by actionable elements. */
+/**
+ * Palette subset required by actionable elements.
+ * All members are CSS color strings and are stored by styleAsActionable on the element
+ * for use by subsequent focus and focusout event handlers.
+ */
 export type QinActionableStyles = {
+    /** Text and default border color for the actionable element. */
     ColorForeground: string;
+    /** Background while the element does not have focus. */
     ColorInactiveAct: string;
+    /** Background while the element has focus. */
     ColorActiveAct: string;
+    /** Border accent while the element has focus. */
     ColorAccentAct: string;
 };
 
@@ -1594,337 +1632,665 @@ function getDimensionPico(): QinDimension {
     return dimensionPico;
 }
 
-/** Two-dimensional client-coordinate position. */
+/**
+ * Two-dimensional client-coordinate position.
+ * Values are expected to be CSS/client-coordinate numbers rather than formatted strings.
+ */
 export type QinPoint = {
+    /** Horizontal position, normally measured in pixels from the left. */
     posX: number;
+    /** Vertical position, normally measured in pixels from the top. */
     posY: number;
 }
 
-/** Pixel width and height pair. */
+/**
+ * Pixel width and height pair.
+ * These fields represent numeric CSS pixel dimensions and do not include "px" suffixes.
+ */
 export type QinDimension = {
+    /** Width in pixels. */
     width: number;
+    /** Height in pixels. */
     height: number;
 }
 
-/** Absolute inset bounds for a positioned element. */
+/**
+ * Absolute inset bounds for a positioned element.
+ * posX and posY locate the top-left corner; width and height define its pixel extent.
+ */
 export type QinBounds = {
+    /** Horizontal inset or left coordinate in pixels. */
     posX: number;
+    /** Vertical inset or top coordinate in pixels. */
     posY: number;
+    /** Element width in pixels. */
     width: number;
+    /** Element height in pixels. */
     height: number;
 }
 
-/** Canonical responsive size scale exposed by QinSkin. */
+/**
+ * Canonical responsive size scale exposed by QinSkin.
+ * getDimensionSize maps each member to the corresponding fixed pixel square:
+ * HUGE 240, GRAND 120, LARGE 60, MEDIUM 40, SMALL 20, MICRO 15, and PICO 10.
+ * Unknown values fall back to SMALL behavior.
+ */
 export enum QinGrandeur {
+    /** A 240 by 240 pixel dimension. */
     HUGE = "HUGE",
+    /** A 120 by 120 pixel dimension. */
     GRAND = "GRAND",
+    /** A 60 by 60 pixel dimension. */
     LARGE = "LARGE",
+    /** A 40 by 40 pixel dimension. */
     MEDIUM = "MEDIUM",
+    /** A 20 by 20 pixel dimension and the fallback size. */
     SMALL = "SMALL",
+    /** A 15 by 15 pixel dimension. */
     MICRO = "MICRO",
+    /** A 10 by 10 pixel dimension. */
     PICO = "PICO",
 }
 
-/** CSS border styles accepted by QinSkin. */
+/**
+ * CSS border styles accepted by QinSkin style helpers.
+ * The string values are passed directly to border-style CSS properties.
+ */
 export enum BorderStyle {
+    /** Removes the border. */
     NONE = "none",
+    /** Hides the border without the layout effects of a removed border. */
     HIDDEN = "hidden",
+    /** A series of dots. */
     DOTTED = "dotted",
+    /** A series of short dashes. */
     DASHED = "dashed",
+    /** A single continuous line. */
     SOLID = "solid",
+    /** Two parallel lines. */
     DOUBLE = "double",
+    /** A carved/3-D border whose appearance depends on border direction. */
     GROOVE = "groove",
+    /** A raised/3-D border whose appearance depends on border direction. */
     RIDGE = "ridge",
+    /** Makes the border appear embedded. */
     INSET = "inset",
+    /** Makes the border appear raised. */
     OUTSET = "outset",
 }
 
 /** Public CSS, geometry, sizing, viewport, and selection helpers. */
 export const QinSkin = {
+    /** @public Exposes the default QinStyles palette and typography object. */
     styles: QinStyles,
+    /** @public Configures the body and host element as a fixed, inset, stretching, auto-overflow viewport shell. */
     styleAsBody,
+    /** @public Uses flexible growth and resets explicit width and height sizing to initial. */
     styleAsWhole,
+    /** @public Applies fit-content minimum and maximum constraints. */
     styleAsBase,
+    /** @public Adds the standard 3 px margin and 4 px padding. */
     styleAsSpaced,
+    /** @public Adds standard spacing, a 1 px foreground border, and a 3 px radius. */
     styleAsBordered,
+    /** @public Applies editable focus chrome and removes incompatible read-only/actionable handlers. */
     styleAsEditable,
+    /** @public Applies read-only blocked/entered focus chrome and removes incompatible handlers. */
     styleAsReadOnly,
+    /** @public Stores an actionable palette and applies focus/blur border and background states. */
     styleAsActionable,
+    /** @public Caps element size to remaining client space within the selected or parent container. */
     styleMaxSizeForNotOverFlow,
+    /** @public Sets overflow to auto. */
     styleAsScroll,
+    /** @public Sets margin values to numeric pixels or initial when nullish. */
     styleAsMargin,
+    /** @public Sets margin values to numeric pixels or initial when nullish. */
     styleAsMarginTop,
+    /** @public Sets margin values to numeric pixels or initial when nullish. */
     styleAsMarginBottom,
+    /** @public Sets margin values to numeric pixels or initial when nullish. */
     styleAsMarginLeft,
+    /** @public Sets margin values to numeric pixels or initial when nullish. */
     styleAsMarginRight,
+    /** @public Sets padding values to numeric pixels or initial when nullish. */
     styleAsPadding,
+    /** @public Sets padding values to numeric pixels or initial when nullish. */
     styleAsPaddingTop,
+    /** @public Sets padding values to numeric pixels or initial when nullish. */
     styleAsPaddingBottom,
+    /** @public Sets padding values to numeric pixels or initial when nullish. */
     styleAsPaddingLeft,
+    /** @public Sets padding values to numeric pixels or initial when nullish. */
     styleAsPaddingRight,
+    /** @public Sets the matching border thickness, side, radius, color, or style. */
     styleAsBorder,
+    /** @public Sets the matching border thickness, side, radius, color, or style. */
     styleAsBorderTop,
+    /** @public Sets the matching border thickness, side, radius, color, or style. */
     styleAsBorderBottom,
+    /** @public Sets the matching border thickness, side, radius, color, or style. */
     styleAsBorderLeft,
+    /** @public Sets the matching border thickness, side, radius, color, or style. */
     styleAsBorderRight,
+    /** @public Sets the matching border thickness, side, radius, color, or style. */
     styleAsBorderRadius,
+    /** @public Sets the matching border thickness, side, radius, color, or style. */
     styleAsBorderTopLeftRadius,
+    /** @public Sets the matching border thickness, side, radius, color, or style. */
     styleAsBorderTopRightRadius,
+    /** @public Sets the matching border thickness, side, radius, color, or style. */
     styleAsBorderBottomRightRadius,
+    /** @public Sets the matching border thickness, side, radius, color, or style. */
     styleAsBorderBottomLeftRadius,
+    /** @public Sets CSS position to the corresponding keyword. */
     styleAsPositionStatic,
+    /** @public Sets CSS position to the corresponding keyword. */
     styleAsPositionRelative,
+    /** @public Sets CSS position to the corresponding keyword. */
     styleAsPositionAbsolute,
+    /** @public Sets CSS position to the corresponding keyword. */
     styleAsPositionFixed,
+    /** @public Sets CSS position to the corresponding keyword. */
     styleAsPositionSticky,
+    /** @public Sets CSS position to the corresponding keyword. */
     styleAsPositionInherit,
+    /** @public Sets CSS position to the corresponding keyword. */
     styleAsPositionInitial,
+    /** @public Sets CSS position to the corresponding keyword. */
     styleAsPositionRevert,
+    /** @public Sets CSS position to the corresponding keyword. */
     styleAsPositionRevertLayer,
+    /** @public Sets CSS position to the corresponding keyword. */
     styleAsPositionUnset,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayBlock,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayInline,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayInlineBlock,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayFlex,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayInlineFlex,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayGrid,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayInlineGrid,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayFlowRoot,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayNone,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayContents,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayTable,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayTableRow,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayListItem,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayInherit,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayInitial,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayRevert,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayRevertLayer,
+    /** @public Sets CSS display to the corresponding keyword. */
     styleAsDisplayUnset,
+    /** @public Sets the CSS flex-direction keyword. */
     styleAsFlexDirectionRow,
+    /** @public Sets the CSS flex-direction keyword. */
     styleAsFlexDirectionRowReverse,
+    /** @public Sets the CSS flex-direction keyword. */
     styleAsFlexDirectionColumn,
+    /** @public Sets the CSS flex-direction keyword. */
     styleAsFlexDirectionColumnReverse,
+    /** @public Sets the CSS flex-wrap keyword. */
     styleAsFlexWrap,
+    /** @public Sets the CSS flex-wrap keyword. */
     styleAsFlexWrapNot,
+    /** @public Sets the CSS flex-wrap keyword. */
     styleAsFlexWrapReverse,
+    /** @public Public QinSkin helper exposing the corresponding CSS or geometry behavior. */
     styleAsFlexMin,
+    /** @public Public QinSkin helper exposing the corresponding CSS or geometry behavior. */
     styleAsFlexMax,
+    /** @public Public QinSkin helper exposing the corresponding CSS or geometry behavior. */
     styleAsFlexProp,
+    /** @public Centers text and flex/grid alignment through the element style. */
     styleAsAllCentered,
+    /** @public Sets the CSS justify-content keyword. */
     styleAsJustifyContentFlexStart,
+    /** @public Sets the CSS justify-content keyword. */
     styleAsJustifyContentFlexEnd,
+    /** @public Sets the CSS justify-content keyword. */
     styleAsJustifyContentCenter,
+    /** @public Sets the CSS justify-content keyword. */
     styleAsJustifyContentSpaceBetween,
+    /** @public Sets the CSS justify-content keyword. */
     styleAsJustifyContentSpaceAround,
+    /** @public Sets the CSS justify-content keyword. */
     styleAsJustifyContentSpaceEvenly,
+    /** @public Sets the CSS justify-content keyword. */
     styleAsJustifyContentInitial,
+    /** @public Sets the CSS justify-content keyword. */
     styleAsJustifyContentInherit,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsNormal,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsStretch,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsCenter,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsStart,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsEnd,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsFlexStart,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsFlexEnd,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsSelfStart,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsSelfEnd,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsAnchorCenter,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsBaseline,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsFirstBaseline,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsLastBaseline,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsSafeCenter,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsUnsafeCenter,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsInherit,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsInitial,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsRevert,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsRevertLayer,
+    /** @public Sets the CSS align-items keyword. */
     styleAsAlignItemsUnset,
+    /** @public Public QinSkin helper exposing the corresponding CSS or geometry behavior. */
     styleAsBounds,
+    /** @public Sets inset sides to numeric pixels or initial when nullish. */
     styleAsTop,
+    /** @public Sets inset sides to numeric pixels or initial when nullish. */
     styleAsLeft,
+    /** @public Sets inset sides to numeric pixels or initial when nullish. */
     styleAsBottom,
+    /** @public Sets inset sides to numeric pixels or initial when nullish. */
     styleAsRight,
+    /** @public Sets inset sides to numeric pixels or initial when nullish. */
     styleAsTopLeft,
+    /** @public Sets inset sides to numeric pixels or initial when nullish. */
     styleAsTopRight,
+    /** @public Sets inset sides to numeric pixels or initial when nullish. */
     styleAsBottomRight,
+    /** @public Sets inset sides to numeric pixels or initial when nullish. */
     styleAsBottomLeft,
+    /** @public Sets width and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsWidth,
+    /** @public Sets width and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsWidthPer,
+    /** @public Sets width and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsWidthMaxContent,
+    /** @public Sets width and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsWidthMinContent,
+    /** @public Sets width and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsWidthFitContent,
+    /** @public Sets width and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsWidthStretch,
+    /** @public Sets width and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsWidthInherit,
+    /** @public Sets width and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsWidthInitial,
+    /** @public Sets width and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsWidthRevert,
+    /** @public Sets width and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsWidthRevertLayer,
+    /** @public Sets width and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsWidthUnset,
+    /** @public Sets height and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsHeight,
+    /** @public Sets height and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsHeightPer,
+    /** @public Sets height and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsHeightMaxContent,
+    /** @public Sets height and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsHeightMinContent,
+    /** @public Sets height and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsHeightFitContent,
+    /** @public Sets height and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsHeightStretch,
+    /** @public Sets height and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsHeightInherit,
+    /** @public Sets height and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsHeightInitial,
+    /** @public Sets height and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsHeightRevert,
+    /** @public Sets height and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsHeightRevertLayer,
+    /** @public Sets height and matching constraints; numeric/grandeur values convert to pixels. */
     styleAsHeightUnset,
+    /** @public Sets width and height constraints with numeric, percentage, intrinsic, or keyword variants. */
     styleAsSize,
+    /** @public Sets width and height constraints with numeric, percentage, intrinsic, or keyword variants. */
     styleAsSizePer,
+    /** @public Sets width and height constraints with numeric, percentage, intrinsic, or keyword variants. */
     styleAsSizeMaxContent,
+    /** @public Sets width and height constraints with numeric, percentage, intrinsic, or keyword variants. */
     styleAsSizeMinContent,
+    /** @public Sets width and height constraints with numeric, percentage, intrinsic, or keyword variants. */
     styleAsSizeFitContent,
+    /** @public Sets width and height constraints with numeric, percentage, intrinsic, or keyword variants. */
     styleAsSizeStretch,
+    /** @public Sets width and height constraints with numeric, percentage, intrinsic, or keyword variants. */
     styleAsSizeInherit,
+    /** @public Sets width and height constraints with numeric, percentage, intrinsic, or keyword variants. */
     styleAsSizeInitial,
+    /** @public Sets width and height constraints with numeric, percentage, intrinsic, or keyword variants. */
     styleAsSizeRevert,
+    /** @public Sets width and height constraints with numeric, percentage, intrinsic, or keyword variants. */
     styleAsSizeRevertLayer,
+    /** @public Sets width and height constraints with numeric, percentage, intrinsic, or keyword variants. */
     styleAsSizeUnset,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinWidth,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinWidthPer,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinWidthMaxContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinWidthMinContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinWidthFitContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinWidthStretch,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinWidthInherit,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinWidthInitial,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinWidthRevert,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinWidthRevertLayer,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinWidthUnset,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinHeight,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinHeightPer,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinHeightMaxContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinHeightMinContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinHeightFitContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinHeightStretch,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinHeightInherit,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinHeightInitial,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinHeightRevert,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinHeightRevertLayer,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinHeightUnset,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinSize,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinSizePer,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinSizeMaxContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinSizeMinContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinSizeFitContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinSizeStretch,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinSizeInherit,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinSizeInitial,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinSizeRevert,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinSizeRevertLayer,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMinSizeUnset,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxWidth,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxWidthPer,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxWidthMaxContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxWidthMinContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxWidthFitContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxWidthStretch,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxWidthInherit,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxWidthInitial,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxWidthRevert,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxWidthRevertLayer,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxWidthUnset,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxHeight,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxHeightPer,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxHeightMaxContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxHeightMinContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxHeightFitContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxHeightStretch,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxHeightInherit,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxHeightInitial,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxHeightRevert,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxHeightRevertLayer,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxHeightUnset,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxSize,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxSizePer,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxSizeMaxContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxSizeMinContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxSizeFitContent,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxSizeStretch,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxSizeInherit,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxSizeInitial,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxSizeRevert,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxSizeRevertLayer,
+    /** @public Sets corresponding minimum or maximum sizing constraints. */
     styleAsMaxSizeUnset,
+    /** @public Public QinSkin helper exposing the corresponding CSS or geometry behavior. */
     styleAsForeground,
+    /** @public Public QinSkin helper exposing the corresponding CSS or geometry behavior. */
     styleAsBackground,
+    /** @public Public QinSkin helper exposing the corresponding CSS or geometry behavior. */
     styleAsBackgroundImage,
+    /** @public Public QinSkin helper exposing the corresponding CSS or geometry behavior. */
     styleAsBackgroundImageInitial,
+    /** @public Public QinSkin helper exposing the corresponding CSS or geometry behavior. */
     styleAsZIndex,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorAuto,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorDefault,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorNone,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorContextMenu,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorHelp,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorPointer,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorProgress,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorWait,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorCell,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorCrosshair,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorText,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorVerticalText,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorAlias,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorCopy,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorMove,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorNoDrop,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorNotAllowed,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorGrab,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorGrabbing,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorAllScroll,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorColResize,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorRowResize,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorNResize,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorEResize,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorSResize,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorWResize,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorNEResize,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorNWResize,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorSEResize,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorSWResize,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorEWResize,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorNSResize,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorNEWSResize,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorNWSEResize,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorZoomIn,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorZoomOut,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorInherit,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorInitial,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorRevert,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorRevertLayer,
+    /** @public Sets the CSS cursor keyword. */
     styleAsCursorUnset,
+    /** @public Sets the CSS white-space keyword. */
     styleAsWhiteSpaceNormal,
+    /** @public Sets the CSS white-space keyword. */
     styleAsWhiteSpacePre,
+    /** @public Sets the CSS white-space keyword. */
     styleAsWhiteSpacePreWrap,
+    /** @public Sets the CSS white-space keyword. */
     styleAsWhiteSpacePreLine,
+    /** @public Sets the CSS white-space keyword. */
     styleAsWhiteSpaceNoWrap,
+    /** @public Sets the CSS white-space keyword. */
     styleAsWhiteSpaceWrap,
+    /** @public Sets the CSS white-space keyword. */
     styleAsWhiteSpaceBreakSpaces,
+    /** @public Sets the CSS white-space keyword. */
     styleAsWhiteSpaceCollapse,
+    /** @public Sets the CSS white-space keyword. */
     styleAsWhiteSpacePreserveNowrap,
+    /** @public Sets the CSS white-space keyword. */
     styleAsWhiteSpaceInitial,
+    /** @public Sets the CSS white-space keyword. */
     styleAsWhiteSpaceInherit,
+    /** @public Sets the CSS white-space keyword. */
     styleAsWhiteSpaceRevert,
+    /** @public Sets the CSS white-space keyword. */
     styleAsWhiteSpaceRevertLayer,
+    /** @public Sets the CSS white-space keyword. */
     styleAsWhiteSpaceUnset,
+    /** @public Copies enumerable Partial<CSSStyleDeclaration> values onto element.style when valid. */
     applyStyles,
+    /** @public Converts a numeric pixel value to px; nullish values become initial. */
     getPixelsOrInitial,
+    /** @public Converts a numeric value to percent; nullish values become initial. */
     getPercentOrInitial,
+    /** @public Returns body clientWidth and clientHeight as a QinDimension. */
     getWindowSize,
+    /** @public Maps viewport width to SMALL, MEDIUM, or LARGE. */
     getWindowSizeStyle,
+    /** @public Hides every iframe in the current document. */
     hideAllIFrames,
+    /** @public Shows every iframe in the current document. */
     showAllIFrames,
+    /** @public Disables native/WebKit selection and routes onselectstart to QinArms.stopEvent. */
     disableSelection,
+    /** @public Asynchronously clears browser selection after 360 ms. */
     clearSelection,
+    /** @public Checks whether an element is within its parent scroll viewport. */
     isElementVisibleInScroll,
+    /** @public Derives a clamped width in px from maxLength. */
     getWidthByMaxLength,
+    /** @public Reads numeric width and height from inline element styles. */
     getDimension,
+    /** @public Returns the fixed-width fixed-height QinDimension for the corresponding grandeur level. */
     getDimensionSize,
+    /** @public Returns the fixed-width fixed-height QinDimension for the corresponding grandeur level. */
     getDimensionHuge,
+    /** @public Returns the fixed-width fixed-height QinDimension for the corresponding grandeur level. */
     getDimensionGrand,
+    /** @public Returns the fixed-width fixed-height QinDimension for the corresponding grandeur level. */
     getDimensionLarge,
+    /** @public Returns the fixed-width fixed-height QinDimension for the corresponding grandeur level. */
     getDimensionMedium,
+    /** @public Returns the fixed-width fixed-height QinDimension for the corresponding grandeur level. */
     getDimensionSmall,
+    /** @public Returns the fixed-width fixed-height QinDimension for the corresponding grandeur level. */
     getDimensionMicro,
+    /** @public Returns the fixed-width fixed-height QinDimension for the corresponding grandeur level. */
     getDimensionPico,
 };

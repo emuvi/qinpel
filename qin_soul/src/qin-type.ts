@@ -16,6 +16,9 @@ export type PathList = {
     list: Array<PathKindName>;
 }
 
+/**
+ * One entry in a filesystem listing, identifying whether it is a `Folder` or `File` and supplying its `name`.
+ */
 export type PathKindName = {
     kind: PathKind;
     name: string;
@@ -27,15 +30,24 @@ export enum PathKind {
     File = "File"
 }
 
+/**
+ * Location selector used by operations that act on exactly one filesystem `path`.
+ */
 export type Where = {
     path: string;
 }
 
+/**
+ * Move/copy-style location pair naming the `origin` and `destiny` paths.
+ */
 export type Transfer = {
     origin: string;
     destiny: string;
 }
 
+/**
+ * Read request for `path`; `base64` controls encoded content, and range fields select a byte slice.
+ */
 export type PathRead = {
     path: string;
     base64: boolean;
@@ -43,6 +55,9 @@ export type PathRead = {
     rangeLength: number;
 }
 
+/**
+ * Write request for `path`; `base64` controls decoding of `data`, and `rangeStart` selects the starting offset.
+ */
 export type PathWrite = {
     path: string;
     base64: boolean;
@@ -50,17 +65,26 @@ export type PathWrite = {
     rangeStart: number;
 }
 
+/**
+ * File-picker scope controlling whether both folders and files, only directories, or only files may be chosen.
+ */
 export enum FilesNature {
     Both = "Both",
     Directories = "Directories",
     Files = "Files",
 }
 
+/**
+ * Dialog operation mode: `Open` selects existing items and `Save` chooses an output destination.
+ */
 export enum FilesOperation {
     Open = "Open",
     Save = "Save"                                                                                                     ,
 }
 
+/**
+ * File-picker filter containing a human-readable description and allowed filename extension strings.
+ */
 export type FilesDescriptor = {
     description: string;
     extensions: string[];
@@ -84,6 +108,9 @@ export enum LogLevel {
     Trace = 4,
 }
 
+/**
+ * Opaque identifier returned for an asynchronous command issuance and used to query that command status.
+ */
 export type IssuedToken = string;
 
 /** Selective status query for an asynchronously issued command. */
@@ -128,6 +155,9 @@ export type AskConstantly = {
     onError?: (err: any) => void;
 };
 
+/**
+ * Streaming options containing the command `token`, receive chunk size, and line-batch, completion, or error callbacks.
+ */
 export type AskStream = {
     token: string;
     chunks: number;
@@ -136,6 +166,9 @@ export type AskStream = {
     onError?: (err: any) => void;
 };
 
+/**
+ * Command stream selection: `Out` for standard output and `Err` for standard error.
+ */
 export enum StreamKind {
     Out = "Out",
     Err = "Err",
@@ -147,6 +180,9 @@ export type ToInsert = {
     insert: Insert;
 }
 
+/**
+ * Insert operation containing the destination `tableHead`, named values, and a strategy for retrieving a generated ID.
+ */
 export type Insert = {
     tableHead: TableHead;
     valuedList: Array<Valued>;
@@ -159,6 +195,9 @@ export type ToSelect = {
     select: Select;
 }
 
+/**
+ * Projection and query description: table, typed fields, optional joins/predicates, ordering, and offset/limit pagination.
+ */
 export type Select = {
     tableHead: TableHead;
     fieldList: Array<Typed>;
@@ -175,6 +214,9 @@ export type ToUpdate = {
     update: Update;
 }
 
+/**
+ * Update operation assigning `valuedList` values to matching rows described by `filterList`, subject to `limit`.
+ */
 export type Update = {
     tableHead: TableHead;
     valuedList: Array<Valued>;
@@ -188,6 +230,9 @@ export type ToDelete = {
     delete: Delete;
 }
 
+/**
+ * Delete operation removing rows from `tableHead` that satisfy `filterList`.
+ */
 export type Delete = {
     tableHead: TableHead;
     filterList: Array<Filter>;
@@ -201,6 +246,9 @@ export type Table = {
     keyForeignList: Array<KeyForeign>;
 }
 
+/**
+ * Column metadata containing ordinal, name, data `nature`, size/precision, nullability, generation flags, and primary-key membership.
+ */
 export type Field = {
     ord: number;
     name: string;
@@ -213,16 +261,25 @@ export type Field = {
     keyPrimary: boolean;
 }
 
+/**
+ * Primary-key constraint with a name and ordered column references.
+ */
 export type KeyPrimary = {
     name: string;
     columnList: Array<OrdName>;
 }
 
+/**
+ * Ordered column identity: `ord` gives its position and `name` gives the column name.
+ */
 export type OrdName = {
     ord: number;
     name: string;
 }
 
+/**
+ * Foreign-key constraint mapping an incoming constraint name to an outgoing table and ordered column-match pairs.
+ */
 export type KeyForeign = {
     inName: string;
     outName: string;
@@ -230,6 +287,9 @@ export type KeyForeign = {
     matchList: Array<Match>;
 }
 
+/**
+ * One pair of foreign-key columns, identified by ordinal and incoming/outgoing column names.
+ */
 export type Match = {
     ord: number;
     inColumn: string;
@@ -244,6 +304,9 @@ export type Join = {
     ties: JoinTies;
 }
 
+/**
+ * Join semantics: Inner, Left, Right, Full, or Cross.
+ */
 export enum JoinTies {
     Inner = "Inner",
     Left = "Left",
@@ -261,11 +324,17 @@ export type Filter = {
     ties?: FilterTies;
 }
 
+/**
+ * Existence/equality-style predicate: `Is` or `IsNot`; interpretation follows the Qinpel database implementation.
+ */
 export enum FilterSeems {
     Is = "Is",
     IsNot = "IsNot"
 }
 
+/**
+ * Comparison operators for ordered or textual data, including equality, bounds, prefixes, suffixes, and containment.
+ */
 export enum FilterLikes {
     Equals = "Equals",
     Bigger = "Bigger",
@@ -277,34 +346,55 @@ export enum FilterLikes {
     Contains = "Contains"
 }
 
+/**
+ * Boolean connector for combining filter nodes: `And` or `Or`.
+ */
 export enum FilterTies {
     And = "And",
     Or = "Or"
 }
 
+/**
+ * Join/link reference naming a field `name` and the field it depends upon (`upon`).
+ */
 export type Linked = {
     name: string;
     upon: string;
 }
 
+/**
+ * One result-column sort instruction: `name` identifies the column and `desc` selects descending rather than ascending order.
+ */
 export type Order = {
     name: string;
     desc: boolean;
 }
 
+/**
+ * Registry target identifying a catalog/base and table head to create, modify, inspect, or restrict.
+ */
 export type Registry = {
     base: string;
     tableHead: TableHead;
 }
 
+/**
+ * Permission strain expression containing separate restrict, modify, and include clauses.
+ */
 export type Strain = {
     restrict: string;
     modify: string;
     include: string;
 }
 
+/**
+ * Array shorthand for multiple table heads used by batch or catalog operations.
+ */
 export type Heads = Array<TableHead>;
 
+/**
+ * Qualified table identity: optional catalog/schema, required name, and optional SQL-style alias.
+ */
 export type TableHead = {
     catalog?: string;
     schema?: string;
@@ -312,22 +402,34 @@ export type TableHead = {
     alias?: string;
 }
 
+/**
+ * Generated-ID lookup configuration naming the target column and a value predicate used to identify the inserted row.
+ */
 export type ToGetID = {
     name: string;
     filter: Valued;
 }
 
+/**
+ * Named character-set or character-data configuration pairing a name with its `chars` content.
+ */
 export type NamedChars = {
     name: string;
     chars: string;
 }
 
+/**
+ * Named value payload whose optional `Nature` fixes the wire conversion/type and whose `data` carries the JavaScript value.
+ */
 export type Valued = {
     name: string;
     type?: Nature;
     data: any;
 }
 
+/**
+ * Named typed field/column projection; `Nature` defines conversion and optional `alias` defines the result name.
+ */
 export type Typed = {
     name: string;
     type: Nature;
@@ -392,6 +494,9 @@ export type Setup = {
 /** Configured database pools and connections. */
 export type Bases = Array<BasedWays>;
 
+/**
+ * One database pool definition combining JDBC/link connection settings and minimum/maximum pool limits.
+ */
 export type BasedWays = {
     dataJdbc: BasedJdbc;
     dataLink: BasedLink;
@@ -400,6 +505,9 @@ export type BasedWays = {
     poolMaxTotal: number;
 }
 
+/**
+ * Direct JDBC connection identity with URL and credentials.
+ */
 export type BasedJdbc = {
     name: string;
     url: string;
@@ -407,6 +515,9 @@ export type BasedJdbc = {
     pass: string;
 }
 
+/**
+ * Named database link for a supported `Based` implementation, including host, port, database name, and credentials.
+ */
 export type BasedLink = {
     name: string;
     base: Based;
@@ -421,16 +532,16 @@ export type BasedLink = {
 export enum Based {
     SQLiteMemory = "SQLiteMemory",
     SQLiteLocal = "SQLiteLocal",
-    HSQLDBMemory = "HSQLDBMemory", 
+    HSQLDBMemory = "HSQLDBMemory",
     HSQLDBLocal = "HSQLDBLocal",
-    HSQLDBClient = "HSQLDBClient", 
+    HSQLDBClient = "HSQLDBClient",
     DerbyInner = "DerbyInner",
     DerbyClient = "DerbyClient",
     FirebirdLocal = "FirebirdLocal",
     FirebirdInner = "FirebirdInner",
     FirebirdClient = "FirebirdClient",
     MySQLClient = "MySQLClient",
-    PostgreClient = "PostgreClient" 
+    PostgreClient = "PostgreClient"
 }
 
 /** Configured server users. */
@@ -451,6 +562,9 @@ export type User = {
 /** Configured server groups. */
 export type Groups = Array<Group>;
 
+/**
+ * Server group definition containing home, language, master status, permissions, and configuration inherited or applied to members.
+ */
 export type Group = {
     name: string;
     home: string;
@@ -470,25 +584,40 @@ export type Allow = {
     allowGiz: AllowGiz;
 }
 
+/**
+ * Application-level permission naming the application `name`.
+ */
 export type AllowApp = {
     name: string;
 }
 
+/**
+ * Filesystem permission naming a `path` and whether mutation is permitted.
+ */
 export type AllowDir = {
     path: string;
     mutate: boolean;
 }
 
+/**
+ * Command permission naming a command and limiting its allowed argument list.
+ */
 export type AllowCmd = {
     name: string;
     argList: Array<string>;
 }
 
+/**
+ * Database permission naming a catalog/base and whether mutation is permitted.
+ */
 export type AllowBas = {
     name: string;
     mutate: boolean;
 }
 
+/**
+ * Registry permission with table target and separate insert/select/update/delete flags plus strain expressions.
+ */
 export type AllowReg = {
     registry: Registry;
     all: boolean;
@@ -499,6 +628,9 @@ export type AllowReg = {
     strain: Strain;
 }
 
+/**
+ * Giz permission granting access to a specifically named filesystem `path`.
+ */
 export type AllowGiz = {
     path: string;
 }

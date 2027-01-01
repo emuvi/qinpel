@@ -2,20 +2,29 @@ import { AllowReg, Heads, Registry, Table, ToDelete, ToInsert, ToSelect, ToUpdat
 import { QinTalker } from "./qin-talker";
 import { QinTalkerRegAux } from "./qin-talker-reg-aux";
 
+/**
+ * Client API for generic registry discovery and structured CRUD operations.
+ * Payload types and construction helpers live in qin_soul and {@link QinTalkerRegAux}.
+ */
 export class QinTalkerReg {
     private readonly _talker: QinTalker;
     private readonly _qinTalkerRegAux: QinTalkerRegAux;
 
+    /** Creates a registry API backed by the supplied HTTP talker. */
     public constructor(talker: QinTalker) {
         this._talker = talker;
         this._qinTalkerRegAux = new QinTalkerRegAux();
     }
 
+    /** Payload constructors for table, filter, join, select, and mutation request shapes. */
     public get aux(): QinTalkerRegAux {
         return this._qinTalkerRegAux;
     }
 
-    /** Lists table heads and registry metadata for a base. */
+    /**
+     * Lists table heads and registry metadata for a base.
+     * The base is posted as the raw request body rather than encoded in the URL.
+     */
     public top(base: string): Promise<Heads> {
         return new Promise<Heads>((resolve, reject) => {
             this._talker
@@ -25,7 +34,10 @@ export class QinTalkerReg {
         });
     }
 
-    /** Selects structured table data. */
+    /**
+     * Selects registry table data using a Registry identity.
+     * The server interprets the base/table head and returns a qin_soul Table payload.
+     */
     public see(registry: Registry): Promise<Table> {
         return new Promise<Table>((resolve, reject) => {
             this._talker
@@ -35,7 +47,10 @@ export class QinTalkerReg {
         });
     }
 
-    /** Checks whether an operation is allowed for the registry. */
+    /**
+     * Checks whether operations are allowed for the registry.
+     * No mutation is performed by this capability probe.
+     */
     public can(registry: Registry): Promise<AllowReg> {
         return new Promise<AllowReg>((resolve, reject) => {
             this._talker
@@ -45,7 +60,10 @@ export class QinTalkerReg {
         });
     }
 
-    /** Inserts a record. */
+    /**
+     * Inserts a record using a complete ToInsert payload.
+     * The server may return the inserted identifier depending on the embedded ToGetID request.
+     */
     public new(toInsert: ToInsert): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker
@@ -55,7 +73,10 @@ export class QinTalkerReg {
         });
     }
 
-    /** Executes a structured select request. */
+    /**
+     * Executes a structured select request with projections, joins, filters, order, and pagination.
+     * The response is a serialized/string result rather than a typed Table payload.
+     */
     public ask(toSelect: ToSelect): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker
@@ -65,7 +86,10 @@ export class QinTalkerReg {
         });
     }
 
-    /** Updates records. */
+    /**
+     * Updates matching records from a structured ToUpdate payload.
+     * Matching, values, and affected-row limits are all contained in the payload.
+     */
     public set(toUpdate: ToUpdate): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker
@@ -75,7 +99,10 @@ export class QinTalkerReg {
         });
     }
 
-    /** Deletes records. */
+    /**
+     * Deletes matching records from a structured ToDelete payload.
+     * Filters determine the deletion scope and are not derived by this client method.
+     */
     public del(toDelete: ToDelete): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker

@@ -5,6 +5,7 @@ import { AdNames } from "./ad-names";
 import { AdRegister } from "./ad-register";
 import { AdModule, AdScope, AdSetup, AdTools } from "./ad-tools";
 
+/** Constructor signature for a module screen created by an AdMister menu. */
 export type AdMenuAct = new (module: AdModule, expect: AdExpect) => QinBase;
 
 export type AdMenuItem = {
@@ -16,10 +17,16 @@ export type AdMenuItem = {
     action: AdMenuAct;
 };
 
-/** Grouped launcher that opens one AdMister module per menu button. */
+/**
+ * Grouped launcher that opens one AdMister module per menu button.
+ *
+ * Entries sharing a group title are placed on the same titled section; entries
+ * without a title are collected in one untitled section.
+ */
 export class AdMenu extends QinColumn {
     private _lines = new Array<QinTitled>();
 
+    /** Builds a launcher button for every supplied module entry. */
     constructor(menuItemList: AdMenuItem[]) {
         super();
         for (const menuItem of menuItemList) {
@@ -43,6 +50,7 @@ export class AdMenu extends QinColumn {
         }
     }
 
+    /** Returns the existing section for `title`, creating it when necessary. */
     private getLine(title?: string): QinLine {
         if (!title) {
             if (this._lines.length === 0) {
@@ -64,6 +72,10 @@ export class AdMenu extends QinColumn {
     }
 }
 
+/**
+ * Resolves the current frame launch: opens the matching module action when an
+ * `AdSetup` option is present, or returns the menu for a normal launcher frame.
+ */
 export function adMenuStartUp(menuItemList: AdMenuItem[]): QinBase {
     const adSetup = Qine.qinpel.frame.getOption(AdNames.AdSetup) as AdSetup;
     if (adSetup?.module) {

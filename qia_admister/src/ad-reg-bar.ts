@@ -3,6 +3,13 @@ import { AdApprise } from "./ad-apprise";
 import { AdRegMode, AdRegTurn, AdRegTurningMode, AdRegister } from "./ad-register";
 import { AdScope } from "./ad-tools";
 
+/**
+ * Register command bar for view selection, mode changes, row navigation,
+ * confirmation/cancellation, and deletion.
+ *
+ * The bar listens to register mode events and only displays actions allowed
+ * by the current mode and the register's configured scopes.
+ */
 export class AdRegBar extends QinLine {
     private _reg: AdRegister;
 
@@ -43,6 +50,7 @@ export class AdRegBar extends QinLine {
     private _qinCancel = new QinButton({icon: new QinIcon(QinAsset.FaceCancel)});
     private _qinDelete = new QinButton({icon: new QinIcon(QinAsset.FaceTrash)});
 
+    /** Builds controls and wires them to the owning register. */
     public constructor(register: AdRegister) {
         super();
         this._reg = register;
@@ -55,6 +63,7 @@ export class AdRegBar extends QinLine {
         this.styleAsMarginBottom(2);
     }
 
+    /** Installs the view/focus popup and connects its entries to the register. */
     private initMenu() {
         this._qinMenu.install(this);
         this._qinMenu.styleAsPadding(7);
@@ -81,6 +90,7 @@ export class AdRegBar extends QinLine {
         });
     }
 
+    /** Wires scope/mode controls and updates the mode indicator on transitions. */
     private initMode() {
         this._qinMode.install(this);
         this._qinInsert.addActionMain((_) =>
@@ -104,6 +114,7 @@ export class AdRegBar extends QinLine {
         });
     }
 
+    /** Wires refresh and first/previous/next/last row navigation controls. */
     private initMove() {
         this._qinRefresh.install(this);
         this._qinRefresh.styleAsPadding(7);
@@ -122,6 +133,7 @@ export class AdRegBar extends QinLine {
         this._qinGoLast.addActionMain((_) => this._reg.tryGoLast());
     }
 
+    /** Wires edit, confirm, cancel, and delete actions with UI error reporting. */
     private initMake() {
         this._qinMutate.install(this);
         this._qinMutate.styleAsPadding(7);
@@ -150,6 +162,11 @@ export class AdRegBar extends QinLine {
         );
     }
 
+    /**
+     * Shows the controls appropriate for the active mode.
+     * NOTICE exposes navigation and the mutate action when allowed; edit/search
+     * modes expose confirmation and cancellation instead.
+     */
     private setMode(mode: AdRegMode) {
         this._qinMode.value = null;
         if (mode) {
@@ -214,6 +231,7 @@ export class AdRegBar extends QinLine {
         }
     }
 
+    /** Adds mode choices allowed by scope and synchronizes the initial display. */
     public finish() {
         let canChangeMode = false;
         if (this._reg.hasScope(AdScope.INSERT)) {

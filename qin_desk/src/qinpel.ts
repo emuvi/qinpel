@@ -3,6 +3,11 @@ import { QinOurs } from "./qin-ours";
 import { QinTalker } from "./qin-talker";
 import { QinWindow } from "./qin-window";
 
+/**
+ * Narrow runtime bridge exposed to an application iframe. The instance connects
+ * one QinFrame to its owning QinWindow, while sharing the window's QinTalker
+ * API client and package-wide QinOurs utilities.
+ */
 export class Qinpel {
     private _qinWindow: QinWindow;
     private _qinFrame: QinFrame;

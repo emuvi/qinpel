@@ -5,26 +5,44 @@ import { QinBase } from "./qin-base";
  * Resizable two-pane layout supporting horizontal or vertical arrangement.
  *
  * Side A and Side B contents are kept in separate DOM containers. Dragging the
- * divider or calling setBalance changes the relative pane size.
+ * divider or calling setBalance changes the relative pane size. The divider
+ * supports both mouse and touch pointers and clamps drag percentages to 5-95%.
+ * The constructor defaults to vertical because `horizontal` is only enabled by
+ * an explicit truthy option.
  */
 export class QinSplitter extends QinBase {    
-    
+    /** Scrollable DOM container for Side A. */
     private readonly _elSideA = document.createElement("div");
+    /** Six-pixel drag handle shared across the two orientation modes. */
     private readonly _elMover = document.createElement("div");
+    /** Scrollable DOM container for Side B. */
     private readonly _elSideB = document.createElement("div");
 
+    /** False indicates a column layout, with pane A above pane B. */
     private _isHorizontal = true;
 
+    /** QinBase wrapper currently mounted in Side A, if any. */
     private _qinSideA: QinBase | null = null;
+    /** QinBase wrapper currently mounted in Side B, if any. */
     private _qinSideB: QinBase | null = null;
 
+    /** Subscribers notified with the measured balance after a completed drag. */
     private readonly _changedWaiters = new QinWaiters<QinSplitterBalance>();
 
+    /** Pointer coordinate captured when a drag begins. */
     private _dragStartPos: number = 0;
+    /** Side-A dimension captured when a drag begins. */
     private _dragStartSizeA: number = 0;
+    /** Stable bound handler for document-level drag updates. */
     private readonly _dragHandler = this.onDrag.bind(this);
+    /** Stable bound handler for document-level drag completion. */
     private readonly _dragEndHandler = this.stopDrag.bind(this);
 
+    /**
+     * Builds the root flex container, drag handle, and optional initial panes.
+     * @param options Initial Side A/B components and optional horizontal mode.
+     * @param isQindred Optional style-key namespace prepended to `splitter`.
+     */
     public constructor(options?: QinSplitterSet, isQindred?: string) {
         super((isQindred ? isQindred + "_" : "") + "splitter", document.createElement("div"));
         this.qinedHTML.appendChild(this._elSideA);
@@ -71,10 +89,14 @@ export class QinSplitter extends QinBase {
         }
     }
 
+    /** Returns the root DOM element with its HTMLDivElement type. */
     public override castedQine(): HTMLDivElement {
         return this.qinedHTML as HTMLDivElement;
     }
 
+    /**
+     * Switches to a left/right row layout and sets the handle to column resize.
+     */
     public setHorizontal() {
         this._isHorizontal = true;
         this.qinedHTML.style.flexDirection = "row";
@@ -89,6 +111,9 @@ export class QinSplitter extends QinBase {
         this._elSideB.style.height = "100%";
     }
 
+    /**
+     * Switches to a top/bottom column layout and sets the handle to row resize.
+     */
     public setVertical() {
         this._isHorizontal = false;
         this.qinedHTML.style.flexDirection = "column";
@@ -103,6 +128,10 @@ export class QinSplitter extends QinBase {
         this._elSideB.style.height = "50%";
     }
 
+    /**
+     * Replaces Side A, uninstalling the previous component first.
+     * @param side Component to mount in the first pane.
+     */
     public setSideA(side: QinBase) {
         if (this._qinSideA !== null) {
             this._qinSideA.unInstall();
@@ -112,6 +141,10 @@ export class QinSplitter extends QinBase {
         this._elSideA.appendChild(side.qinedHTML);
     }
 
+    /**
+     * Replaces Side B, uninstalling the previous component first.
+     * @param side Component to mount in the second pane.
+     */
     public setSideB(side: QinBase) {
         if (this._qinSideB !== null) {
             this._qinSideB.unInstall();
@@ -121,10 +154,18 @@ export class QinSplitter extends QinBase {
         this._elSideB.appendChild(side.qinedHTML);
     }
 
+    /**
+     * Registers a callback for the final percentage balance after dragging.
+     * @param waiter Callback receiving Side A and Side B percentages.
+     */
     public addOnChanged(waiter: QinWaiter<QinSplitterBalance>) {
         this._changedWaiters.put(waiter);
     }
 
+    /**
+     * Sets Side A's percentage allocation; Side B consumes the remaining flex space.
+     * @param balance Desired percentage split, normally summing to 100.
+     */
     public setBalance(balance: QinSplitterBalance) {
         if (this._isHorizontal) {
             this._elSideA.style.flex = `0 0 ${balance.sideA}%`;
@@ -137,6 +178,7 @@ export class QinSplitter extends QinBase {
         }
     }
 
+    /** Begins drag tracking and attaches mouse/touch listeners to the document. */
     private startDrag(e: MouseEvent | TouchEvent) {
         e.preventDefault();
         const clientPos = this.getClientPos(e);
@@ -151,6 +193,7 @@ export class QinSplitter extends QinBase {
         document.addEventListener("touchend", this._dragEndHandler);
     }
 
+    /** Updates Side A live while the divider is dragged, clamped to 5-95%. */
     private onDrag(e: MouseEvent | TouchEvent) {
         const clientPos = this.getClientPos(e);
         const currentPos = this._isHorizontal ? clientPos.x : clientPos.y;
@@ -174,6 +217,7 @@ export class QinSplitter extends QinBase {
         }
     }
 
+    /** Removes drag listeners and emits the measured final pane percentages. */
     private stopDrag() {
         document.removeEventListener("mousemove", this._dragHandler);
         document.removeEventListener("mouseup", this._dragEndHandler);
@@ -189,6 +233,7 @@ export class QinSplitter extends QinBase {
         this._changedWaiters.send({ sideA: percentA, sideB: 100 - percentA });
     }
 
+    /** Extracts a mouse or touch contact position consistently for both axes. */
     private getClientPos(e: MouseEvent | TouchEvent) {
         if ((e as TouchEvent).touches && (e as TouchEvent).touches.length > 0) {
             return { x: (e as TouchEvent).touches[0].clientX, y: (e as TouchEvent).touches[0].clientY };
@@ -196,6 +241,10 @@ export class QinSplitter extends QinBase {
         return { x: (e as MouseEvent).clientX, y: (e as MouseEvent).clientY };
     }
 
+    /**
+     * Mounts the first child in Side A and later children in Side B.
+     * A second child replaces Side B; this also tracks wrappers in `_baseChildren`.
+     */
     public override addChild(child: QinBase): this {
         if (this._qinSideA === null) {
             this._qinSideA = child;
@@ -212,6 +261,9 @@ export class QinSplitter extends QinBase {
         return this;
     }
 
+    /**
+     * Removes a tracked child and clears whichever pane still references it.
+     */
     public override delChild(child: QinBase): this {
         let index = this._baseChildren.indexOf(child);
         if (index > -1) {
@@ -226,6 +278,7 @@ export class QinSplitter extends QinBase {
         return this;
     }
 
+    /** Applies CSS declarations and preserves fluent splitter chaining. */
     public override styled(styles: Partial<CSSStyleDeclaration>): this {
         super.styled(styles);
         return this;
@@ -233,15 +286,20 @@ export class QinSplitter extends QinBase {
 
 }
 
-/** Initial panes and orientation for QinSplitter. */
+/** Constructor options for {@link QinSplitter}. */
 export type QinSplitterSet = {
+    /** Optional initial component for Side A. */
     sideA?: QinBase;
+    /** Optional initial component for Side B. */
     sideB?: QinBase;
+    /** When true, use left/right layout; otherwise use top/bottom layout. */
     horizontal?: boolean;
 };
 
-/** Percentage allocation between the two splitter panes. */
+/** Percentage allocation for the two splitter panes. */
 export type QinSplitterBalance = {
+    /** Percentage allocated to Side A. */
     sideA: number;
+    /** Percentage allocated to Side B. */
     sideB: number;
 };

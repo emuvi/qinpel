@@ -2,7 +2,10 @@ import { QinBase, QinColumn, QinLine, QinScroll, QinTabs } from "qin_case";
 import { AdField } from "./ad-field";
 import { AdRegister } from "./ad-register";
 
-/** Scrollable field editor with tabs, lines, and custom toolbar actions. */
+/**
+ * Scrollable register editor that arranges field controls into optional tabs
+ * and lines, and provides a separate line for caller-supplied actions.
+ */
 export class AdRegEditor extends QinScroll {
     private _reg: AdRegister;
     private _body = new QinColumn();
@@ -13,6 +16,7 @@ export class AdRegEditor extends QinScroll {
 
     private _acts: QinLine = null;
 
+    /** Creates the scrollable editor body. */
     public constructor(register: AdRegister) {
         super();
         this._reg = register;
@@ -20,6 +24,7 @@ export class AdRegEditor extends QinScroll {
         this._body.styled({ display: "block" });
     }
 
+    /** Starts a titled tab and a fresh line within that tab. */
     public addTab(title: string) {
         if (this._tabs == null) {
             this._tabs = new QinTabs();
@@ -32,6 +37,7 @@ export class AdRegEditor extends QinScroll {
         this._line.install(this._column);
     }
 
+    /** Starts a new field line, creating an untabbed column if needed. */
     public addLine() {
         if (this._column == null) {
             this._column = new QinColumn();
@@ -41,6 +47,7 @@ export class AdRegEditor extends QinScroll {
         this._line.install(this._column);
     }
 
+    /** Adds a field to the current line, creating one on first use. */
     public addField(field: AdField) {
         if (this._line == null) {
             this.addLine();
@@ -48,6 +55,7 @@ export class AdRegEditor extends QinScroll {
         field.install(this._line);
     }
 
+    /** Adds a custom control to the editor's action row. */
     public addAct(kindred: QinBase) {
         if (this._acts == null) {
             this._acts = new QinLine();

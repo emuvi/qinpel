@@ -1,14 +1,21 @@
 import { Bases, Groups, Setup, Users } from "qin_soul";
 import { QinTalker } from "./qin-talker";
 
+/**
+ * Qinpel platform-configuration service.
+ *
+ * Setup, bases, users, and groups are read or replaced through dedicated
+ * GET/POST pairs; callers should treat POST responses as server acknowledgements.
+ */
 export class QinTalkerWay {
     private readonly _talker: QinTalker;
 
+    /** Creates a platform-config service bound to the supplied transport. */
     public constructor(talker: QinTalker) {
         this._talker = talker;
     }
 
-    /** Loads the Qinpel setup configuration. */
+    /** Loads the Qinpel setup DTO from `/way/setup`. */
     public getSetup(): Promise<Setup> {
         return new Promise<Setup>((resolve, reject) => {
             this._talker
@@ -18,7 +25,7 @@ export class QinTalkerWay {
         });
     }
 
-    /** Saves the Qinpel setup configuration. */
+    /** Replaces setup configuration with the supplied DTO and returns the acknowledgement text. */
     public setSetup(setup: Setup): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker
@@ -28,7 +35,7 @@ export class QinTalkerWay {
         });
     }
 
-    /** Loads the configured database definitions. */
+    /** Loads the complete configured database/Bases collection. */
     public getBases(): Promise<Bases> {
         return new Promise<Bases>((resolve, reject) => {
             this._talker
@@ -38,7 +45,7 @@ export class QinTalkerWay {
         });
     }
 
-    /** Saves database definitions. */
+    /** Replaces database definitions and returns the server acknowledgement text. */
     public setBases(bases: Bases): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker
@@ -48,7 +55,7 @@ export class QinTalkerWay {
         });
     }
 
-    /** Loads platform users. */
+    /** Loads the platform Users collection. */
     public getUsers(): Promise<Users> {
         return new Promise<Users>((resolve, reject) => {
             this._talker
@@ -58,7 +65,7 @@ export class QinTalkerWay {
         });
     }
 
-    /** Saves platform users. */
+    /** Replaces platform users and returns the server acknowledgement text. */
     public setUsers(users: Users): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker
@@ -68,7 +75,7 @@ export class QinTalkerWay {
         });
     }
 
-    /** Loads platform groups. */
+    /** Loads the platform Groups collection. */
     public getGroups(): Promise<Groups> {
         return new Promise<Groups>((resolve, reject) => {
             this._talker
@@ -78,7 +85,7 @@ export class QinTalkerWay {
         });
     }
 
-    /** Saves platform groups. */
+    /** Replaces platform groups and returns the server acknowledgement text. */
     public setGroups(groups: Groups): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker

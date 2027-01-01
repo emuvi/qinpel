@@ -11,7 +11,7 @@ import { QinTitled } from "./qin-titled";
 
 /** Editable collection of items presented as a list. */
 export class QinList<T> extends QinEdit<Array<T>> {
-    
+
     private _actListNewButton = new QinButton({icon: new QinIcon(QinAsset.FaceAdd)});
     private _actListEditIcon = new QinIcon(QinAsset.FacePencil);
     private _actListDelIcon = new QinIcon(QinAsset.FaceTrash);
@@ -29,11 +29,17 @@ export class QinList<T> extends QinEdit<Array<T>> {
 
     private _readOnly = false;
     private readonly _editor?: QinEdit<T>;
-    
+
     private _mode = Mode.VIEW;
     private _value = new Array<T>();
     private _editIndex = -1;
-    
+
+    /**
+     * Creates a JSON-backed list with optional item editing.
+     * @param options Initial values, item editor, optional title wrapper, and read-only state.
+     * @param isQindred Optional name prefix used to derive the component ID.
+     * @remarks Items are rendered as JSON text; the supplied editor is used only for add/edit operations.
+     */
     public constructor(options?: QinListSet<T>, isQindred?: string) {
         super(undefined, (isQindred ? isQindred + "_" : "") + "list", new QinStack());
         if (!options?.editor || options?.readonly) {
@@ -57,18 +63,22 @@ export class QinList<T> extends QinEdit<Array<T>> {
         }
     }
 
+    /** Returns the QinStack wrapper used to switch between list and editor views. */
     public override castedQine(): QinStack {
         return this.qinedBase as QinStack;
     }
 
+    /** Declares that this control stores object data. */
     public override getNature(): Nature {
         return Nature.Object;
     }
 
+    /** The list manages interactions internally rather than exposing child change elements. */
     public override mayChange(): HTMLElement[] {
         return [];
     }
 
+    /** Disables list mutations and marks the list and editor read-only. */
     public override turnReadOnly(): void {
         this._readOnly = true;
         if (this._editor) {
@@ -77,6 +87,7 @@ export class QinList<T> extends QinEdit<Array<T>> {
         this.styleAsReadOnly();
     }
 
+    /** Restores list mutations and marks the editor editable. */
     public override turnEditable(): void {
         this._readOnly = false;
         if (this._editor) {
@@ -85,6 +96,7 @@ export class QinList<T> extends QinEdit<Array<T>> {
         this.styleAsEditable();
     }
 
+    /** Reports whether list mutation actions are currently enabled. */
     public override isEditable(): boolean {
         return !this._readOnly;
     }
@@ -98,11 +110,12 @@ export class QinList<T> extends QinEdit<Array<T>> {
         this._updateList();
     }
 
+    /** Applies CSS declarations and returns this instance for fluent chaining. */
     public override styled(styles: Partial<CSSStyleDeclaration>): QinList<T> {
         super.styled(styles);
         return this;
     }
-    
+
     private _initEditor() {
         this._actListPanel.styleAsAlignItemsFlexEnd();
         this._actListPanel.styleAsBorderBottom(1);
@@ -214,6 +227,7 @@ export class QinList<T> extends QinEdit<Array<T>> {
     }
 }
 
+/** Constructor options for QinList. */
 export type QinListSet<T> = {
     initial?: Array<T>;
     editor?: QinEdit<T>;

@@ -14,7 +14,14 @@ import { AdRegSearch } from "./ad-reg-search";
 import { AdRegTable } from "./ad-reg-table";
 import { AdModule, AdScope, AdSetup, AdTools } from "./ad-tools";
 
-/** Reusable CRUD/master-detail register with persisted single, vertical, and horizontal views. */
+/**
+ * Reusable CRUD register coordinating the editor, search form, result table,
+ * data model, permissions, and optional detail modules.
+ *
+ * A register moves between INSERT, SEARCH, NOTICE, and MUTATE modes. Its view
+ * can show the form and table together or individually, with splitter sizing
+ * and the selected view persisted per registry/module identity.
+ */
 export class AdRegister extends QinColumn {
     private readonly _module: AdModule;
     private readonly _expect: AdExpect;
@@ -43,6 +50,11 @@ export class AdRegister extends QinColumn {
     private readonly _listener = new Array<AdRegListener>();
     private _enableJoins = true;
 
+    /**
+     * Creates the register UI and its collaborators.
+     * Call `prepare` after configuring fields/details so launch constraints,
+     * permissions, and keyboard shortcuts can be applied.
+     */
     public constructor(module: AdModule, expect: AdExpect, based: AdRegBased) {
         super();
         this.unVisible();
@@ -63,10 +75,12 @@ export class AdRegister extends QinColumn {
         this.initInterface();
     }
 
+    /** Creates a stable per-module key for persisted view and splitter settings. */
     private getIdentifier(module: AdModule, based: AdRegBased): string {
         return module.appName + "," + module.title + "," + based.registry.base + "," + based.registry.tableHead.catalog + "," + based.registry.tableHead.schema + "," + based.registry.tableHead.name + "," + based.registry.tableHead.alias;
     }
 
+    /** Builds the panels, toolbar, keyboard escape handling, and initial view. */
     private initInterface() {
         this._viewSingle.styleAsWhole();
         this._viewVertical.styleAsWhole();
@@ -87,6 +101,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Restores the selected layout and splitter balances from window config. */
     private initViewSchema() {
         let sideA = Number.parseInt(this.qinpel.window.loadConfig(this._identifier + "-" + AdRegParams.VIEW_VERTICAL_SIDE_A, "50"));
         let sideB = Number.parseInt(this.qinpel.window.loadConfig(this._identifier + "-" + AdRegParams.VIEW_VERTICAL_SIDE_B, "50"));
@@ -105,6 +120,7 @@ export class AdRegister extends QinColumn {
         this.initSaveBalances();
     }
 
+    /** Persists changes to both splitter balances as the user resizes a view. */
     private initSaveBalances() {
         this._viewVertical.addOnChanged((balance) => {
             this.qinpel.window.saveConfig(this._identifier + "-" + AdRegParams.VIEW_VERTICAL_SIDE_A, balance.sideA.toString());
@@ -116,88 +132,113 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Module metadata used to label this register and identify its application. */
     public get module(): AdModule {
         return this._module;
     }
 
+    /** Database/query configuration supplied for this register. */
     public get based(): AdRegBased {
         return this._based;
     }
 
+    /** Primary registry used for this register's CRUD operations. */
     public get registry(): Registry {
         return this._based.registry;
     }
 
+    /** Launch constraints and values currently applied to this register. */
     public get expect(): AdExpect {
         return this._expect;
     }
 
+    /** Field model and CRUD operations owned by this register. */
     public get model(): AdRegModel {
         return this._model;
     }
 
+    /** Stable identifier used to persist this register's layout preferences. */
     public get identifier(): string {
         return this._identifier;
     }
 
+    /** Current interaction mode, or null until the register is initialized. */
     public get regMode(): AdRegMode | null {
         return this._regMode;
     }
 
+    /** Whether the current mode permits field editing. */
     public get regModeEditable(): boolean {
         return this.regMode != AdRegMode.NOTICE;
     }
 
+    /** Current form/table layout, or null before a view is selected. */
     public get regView(): AdRegView | null {
         return this._regView;
     }
 
+    /** Toolbar that exposes mode, navigation, and CRUD actions. */
     public get bar(): AdRegBar {
         return this._bar;
     }
 
+    /** Form editor containing the configured fields and custom actions. */
     public get editor(): AdRegEditor {
         return this._editor;
     }
 
+    /** Search form whose clauses supply select filters. */
     public get search(): AdRegSearch {
         return this._search;
     }
 
+    /** Result table used for row selection and navigation. */
     public get table(): AdRegTable {
         return this._table;
     }
 
+    /** Loader that builds selects and applies query results to this register. */
     public get loader(): AdRegLoader {
         return this._loader;
     }
 
+    /** Database source name used for unqualified primary-table fields. */
     public get dataSource(): string {
         return this._based.registry.tableHead.alias ?? this._based.registry.tableHead.name;
     }
 
+    /** Configured detail-register launchers attached to this register. */
     public get details(): AdRegDetail[] {
         return this._details;
     }
 
+    /** Values of the currently selected table row, or null when none is selected. */
     public get selectedValues(): string[] | null {
         return this._selectedValues;
     }
 
+    /** Starts a titled tab in the form editor. */
     public addTab(title: string) {
         this._editor.addTab(title);
     }
 
+    /** Starts a new field row in the form editor. */
     public addLine() {
         this._editor.addLine();
     }
 
+    /** Adds fields in order to the model, editor, search choices, and table. */
     public addFields(fields: AdField[]) {
         for (const field of fields) {
             this.addField(field);
         }
     }
 
+    /**
+     * Adds one field to all register surfaces.
+     * Source-qualified fields are forced read-only because their values belong
+     * to a joined table rather than the primary registry row.
+     */
     public addField(field: AdField) {
         if (field.name.includes(".")) {
             field.putReadOnly();
@@ -208,10 +249,16 @@ export class AdRegister extends QinColumn {
         this._table.addHead(field.title);
     }
 
+    /** Adds a custom control to the form editor's action row. */
     public addAct(kindred: QinBase) {
         this._editor.addAct(kindred);
     }
 
+    /**
+     * Adds a launcher for a related register.
+     * Linked filters and fixed values are resolved from the currently selected
+     * row before opening the detail frame.
+     */
     public addDetail(detail: AdRegDetail) {
         const detailTitle = detail.title ?? detail.setup.module.title;
         let button = new QinButton({ label: new QinLabel(detailTitle) });
@@ -268,6 +315,10 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /**
+     * Applies launch fixed values, wires join selectors, checks registry
+     * permissions, and installs keyboard shortcuts.
+     */
     public prepare() {
         this.qinpel.frame.addOnFocusGain(() => {
             if (this._regMode == AdRegMode.NOTICE) {
@@ -286,6 +337,7 @@ export class AdRegister extends QinColumn {
         this.initShortcuts();
     }
 
+    /** Applies launch-provided fixed values to fields that match by name. */
     private initFixed() {
         for (const fixed of this._expect.fixedList) {
             const field = this.model.getFieldByName(fixed.name);
@@ -297,6 +349,7 @@ export class AdRegister extends QinColumn {
         }
     }
 
+    /** Wires joined-field changes to lookup queries and related-row selectors. */
     private initJoins() {
         this._based.joinList?.forEach((join) => {
             if (join.filterList) {
@@ -348,6 +401,10 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /**
+     * Loads a joined row based on its linked fields and copies the first match
+     * into the corresponding source-qualified model fields.
+     */
     private updateJoined(joined: AdJoined) {
         if (!this.regModeEditable) {
             return;
@@ -420,6 +477,7 @@ export class AdRegister extends QinColumn {
             .catch((err) => this.displayError(err, "ecfbe2c3-c370-4efa-82e0-017e0e7c88d7"));
     }
 
+    /** Removes operations disallowed by registry permissions, then finishes setup. */
     private applyPermissions() {
         this.qinpel.talk.reg
             .can(this.registry)
@@ -443,6 +501,7 @@ export class AdRegister extends QinColumn {
             .catch((err) => this.qinpel.frame.showError(err, "99c8113d-721a-42ae-aff7-9895a46a97b8"));
     }
 
+    /** Registers the register-level and field-level keyboard shortcuts. */
     private initShortcuts() {
         this.addAction(this._actShortcuts);
         this.model.fieldList.forEach((field) => field.edit.addAction(this._actShortcuts));
@@ -480,6 +539,7 @@ export class AdRegister extends QinColumn {
         }
     };
 
+    /** Chooses the initial mode from available scopes and reveals the register. */
     private finish() {
         if (
             this._expect.scopeList.find((scope) => scope === AdScope.ALL || scope === AdScope.INSERT)
@@ -493,51 +553,63 @@ export class AdRegister extends QinColumn {
         this.reVisible();
     }
 
+    /** Removes permission to add rows from the launch scope set. */
     public restrictInsert() {
         this._expect.restrictInsert();
     }
 
+    /** Removes permission to search and view rows from the launch scope set. */
     public restrictSelect() {
         this._expect.restrictSelect();
     }
 
+    /** Removes permission to edit rows from the launch scope set. */
     public restrictUpdate() {
         this._expect.restrictUpdate();
     }
 
+    /** Removes permission to delete rows from the launch scope set. */
     public restrictDelete() {
         this._expect.restrictDelete();
     }
 
+    /** Checks whether the register currently has the requested scope. */
     public hasScope(scope: AdScope): boolean {
         return this._expect.hasScope(scope);
     }
 
+    /** Indicates whether the register is in INSERT mode. */
     public isRegModeInsert(): boolean {
         return this.regMode == AdRegMode.INSERT;
     }
 
+    /** Indicates whether the register is in MUTATE mode. */
     public isRegModeMutate(): boolean {
         return this.regMode == AdRegMode.MUTATE;
     }
 
+    /** Indicates whether the register is in NOTICE mode. */
     public isRegModeNotice(): boolean {
         return this.regMode == AdRegMode.NOTICE;
     }
 
+    /** Indicates whether the register is in SEARCH mode. */
     public isRegModeSearch(): boolean {
         return this.regMode == AdRegMode.SEARCH;
     }
 
+    /** True when a valid table row is selected and currently shown in NOTICE mode. */
     public hasSelectedNoticed(): boolean {
         return this.isRowSelectedValid() && this.isRegModeNotice();
     }
 
+    /** Reads the selected row's value for a model field by its exact name. */
     public getSelectValueOf(fieldName: string) {
         let index = this._model.getFieldIndexByName(fieldName);
         return this._selectedValues ? this._selectedValues[index] : null;
     }
 
+    /** Attempts to enter INSERT mode and resets the model to its clean values. */
     public tryTurnInsert(): Promise<AdRegTurningInsert> {
         return new Promise<AdRegTurningInsert>((resolve, reject) => {
             this.tryTurnMode(AdRegMode.INSERT)
@@ -549,6 +621,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Attempts to enter SEARCH mode after checking for unsaved edits. */
     public tryTurnSearch(): Promise<AdRegTurningSearch> {
         return new Promise<AdRegTurningSearch>((resolve, reject) => {
             this.tryTurnMode(AdRegMode.SEARCH)
@@ -559,6 +632,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Attempts to show the currently selected row in read-only NOTICE mode. */
     public tryTurnNotice(): Promise<AdRegTurningNotice> {
         return new Promise<AdRegTurningNotice>((resolve, reject) => {
             if (!this.isRowSelectedValid()) {
@@ -586,6 +660,11 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /**
+     * Attempts to show a specified table row.
+     * In RELATE scope, sends the row values to waiting host-frame callbacks
+     * and closes this selector instead of changing the local selection.
+     */
     public tryTurnNoticeRow(row: number, values: string[]): Promise<AdRegTurningNotice> {
         return new Promise<AdRegTurningNotice>((resolve, reject) => {
             if (this._expect.scopeList.find((scope) => scope === AdScope.RELATE)) {
@@ -618,6 +697,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Attempts to enter MUTATE mode for the currently selected valid row. */
     public tryTurnMutate(): Promise<AdRegTurningMutate> {
         return new Promise<AdRegTurningMutate>((resolve, reject) => {
             if (!this.isRowSelectedValid()) {
@@ -630,6 +710,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Checks pending edits, runs cancellable listeners, and changes register mode. */
     private tryTurnMode(mode: AdRegMode): Promise<AdRegTurningMode> {
         return new Promise<AdRegTurningMode>((resolve, reject) => {
             this.checkForMutations()
@@ -650,14 +731,17 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Indicates whether any row index has been selected. */
     private hasRowSelected(): boolean {
         return this._selectedRow > -1;
     }
 
+    /** Checks that the selected row index still points into the current table. */
     private isRowSelectedValid(): boolean {
         return this._selectedRow >= 0 && this._selectedRow < this._table.getLinesSize();
     }
 
+    /** Synchronizes selection state, model values, table highlight, and scrolling. */
     private selectRowAndValues(row: number, values: string[] | null) {
         if (values == null) {
             this._model.clean();
@@ -675,6 +759,7 @@ export class AdRegister extends QinColumn {
         this._table.scrollTo(row);
     }
 
+    /** Shows the search form only in SEARCH mode and sets field editability. */
     private turnMode(mode: AdRegMode) {
         if (mode === AdRegMode.SEARCH) {
             this._body.show(this._search);
@@ -689,6 +774,7 @@ export class AdRegister extends QinColumn {
         this._regMode = mode;
     }
 
+    /** Checks for unsaved changes, then clears row selection and model values. */
     public unselectAll(): Promise<void> {
         return new Promise<void>((resolve, reject) => {
             this.checkForMutations()
@@ -702,6 +788,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Refreshes the selected record from the registry; only valid in NOTICE mode. */
     public tryRefresh(): Promise<void> {
         return new Promise<void>((resolve, reject) => {
             if (this._regMode == AdRegMode.NOTICE) {
@@ -715,6 +802,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Replaces the selected record's displayed and model values with query results. */
     public refreshSelected(row: any[]) {
         if (this._regMode == AdRegMode.NOTICE) {
             const fields = this._model.fieldList;
@@ -727,6 +815,7 @@ export class AdRegister extends QinColumn {
         }
     }
 
+    /** Selects the first table row and enters NOTICE mode. */
     public tryGoFirst(): Promise<AdRegTurningNotice> {
         return new Promise<AdRegTurningNotice>((resolve, reject) => {
             if (this._table.getLinesSize() > 0) {
@@ -740,6 +829,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Selects the row preceding the current selection. */
     public tryGoPrior(): Promise<AdRegTurningNotice> {
         return new Promise<AdRegTurningNotice>((resolve, reject) => {
             let size = this._table.getLinesSize();
@@ -755,6 +845,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Selects the row following the current selection. */
     public tryGoNext(): Promise<AdRegTurningNotice> {
         return new Promise<AdRegTurningNotice>((resolve, reject) => {
             let size = this._table.getLinesSize();
@@ -770,6 +861,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Selects the final table row and enters NOTICE mode. */
     public tryGoLast(): Promise<AdRegTurningNotice> {
         return new Promise<AdRegTurningNotice>((resolve, reject) => {
             let size = this._table.getLinesSize();
@@ -784,6 +876,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Confirms the operation represented by the current mode. */
     public tryConfirm(): Promise<any> {
         if (this.regMode === AdRegMode.INSERT) {
             return this.tryInsert();
@@ -796,10 +889,12 @@ export class AdRegister extends QinColumn {
         }
     }
 
+    /** Executes the search form and loads its result rows into the table. */
     private trySelect(): Promise<void> {
         return this.loader.load();
     }
 
+    /** Inserts the current model, fetches the inserted row, and updates selection. */
     private tryInsert(): Promise<void> {
         return new Promise<void>((resolve, reject) => {
             this._enableJoins = false;
@@ -835,6 +930,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Persists current edits, updates the displayed row, and returns to NOTICE. */
     private tryUpdate(): Promise<void> {
         return new Promise<void>((resolve, reject) => {
             this.model
@@ -851,6 +947,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Cancels the current insert, mutation, or search edits as appropriate. */
     public tryCancel(): Promise<void> {
         return new Promise<void>((resolve, reject) => {
             if (this.regMode === AdRegMode.INSERT) {
@@ -871,6 +968,10 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /**
+     * Confirms deletion, invokes pre-event listeners, deletes configured detail
+     * rows and the selected row, removes it from the table, and returns to INSERT.
+     */
     public tryDelete(): Promise<AdRegTurningDelete> {
         return new Promise<AdRegTurningDelete>((resolve, reject) => {
             if (!this.hasRowSelected()) {
@@ -903,6 +1004,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Prompts before discarding pending field edits when editing is permitted. */
     private checkForMutations(): Promise<void> {
         return new Promise<void>((resolve, reject) => {
             if (!this.hasScope(AdScope.INSERT) && !this.hasScope(AdScope.MUTATE)) {
@@ -926,6 +1028,7 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Displays informational feedback in the status area and optionally a popup. */
     public displayInfo(info: any, origin: string) {
         if (info instanceof AdApprised) {
             if (info.popup) {
@@ -935,6 +1038,7 @@ export class AdRegister extends QinColumn {
         this.qinpel.frame.statusInfo(info, origin);
     }
 
+    /** Displays an error in the status area and, unless status-only, a popup. */
     public displayError(error: any, origin: string) {
         if (error instanceof AdApprised) {
             if (error.popup) {
@@ -946,6 +1050,7 @@ export class AdRegister extends QinColumn {
         this.qinpel.frame.statusError(error, origin);
     }
 
+    /** Shows only the form or table and persists the SINGLE layout choice. */
     public viewSingle() {
         this._viewVertical.unInstall();
         this._viewHorizontal.unInstall();
@@ -965,6 +1070,7 @@ export class AdRegister extends QinColumn {
         );
     }
 
+    /** Shows form and table in a vertical split and persists the layout. */
     public viewVertical() {
         this._viewSingle.unInstall();
         this._viewHorizontal.unInstall();
@@ -978,6 +1084,7 @@ export class AdRegister extends QinColumn {
         this.qinpel.window.saveConfig(this._identifier + "-" + AdRegParams.VIEW_SELECTED, AdRegParams.VIEW_SELECTED_VERTICAL);
     }
 
+    /** Shows form and table in a horizontal split and persists the layout. */
     public viewHorizontal() {
         this._viewSingle.unInstall();
         this._viewVertical.unInstall();
@@ -994,10 +1101,12 @@ export class AdRegister extends QinColumn {
         );
     }
 
+    /** Registers a listener for cancellable and/or completed register events. */
     public addListener(listener: AdRegListener) {
         this._listener.push(listener);
     }
 
+    /** Removes the listener instance if it is currently registered. */
     public delListener(listener: AdRegListener) {
         let index = this._listener.indexOf(listener);
         if (index >= 0) {
@@ -1005,6 +1114,7 @@ export class AdRegister extends QinColumn {
         }
     }
 
+    /** Invokes the pre-event callbacks registered for the supplied event. */
     private callTryListeners(event: AdRegTurn, valued: any): AdRegTryCanceled | null {
         this._listener.forEach((listen) => {
             if (listen.event === event) {
@@ -1019,6 +1129,7 @@ export class AdRegister extends QinColumn {
         return null;
     }
 
+    /** Calls the completion callbacks for all listeners matching the event. */
     private callDidListeners(event: AdRegTurn, mutation: any) {
         this._listener.forEach((listen) => {
             if (listen.event === event) {
@@ -1029,12 +1140,14 @@ export class AdRegister extends QinColumn {
         });
     }
 
+    /** Focuses the first configured field, if one exists. */
     public focusFirstField() {
         if (this.model.fieldList.length > 0) {
             this.model.fieldList[0].focus();
         }
     }
 
+    /** Focuses the form, selecting it first when the current layout is SINGLE. */
     public focusBody() {
         if (this._regView == AdRegView.SINGLE) {
             this._viewSingle.show(this._body);
@@ -1042,6 +1155,7 @@ export class AdRegister extends QinColumn {
         this._body.focus();
     }
 
+    /** Focuses the result table, selecting it first when the current layout is SINGLE. */
     public focusTable() {
         if (this._regView == AdRegView.SINGLE) {
             this._viewSingle.show(this._table);
@@ -1050,55 +1164,87 @@ export class AdRegister extends QinColumn {
     }
 }
 
+/** Current interaction mode controlling which register panel and actions are active. */
 export enum AdRegMode {
+    /** The editor is ready to create a new row. */
     INSERT = "INSERT",
+    /** The search form is active and confirmation loads matching rows. */
     SEARCH = "SEARCH",
+    /** A selected row is editable and can be saved or canceled. */
     MUTATE = "MUTATE",
+    /** A selected row is displayed without editing. */
     NOTICE = "NOTICE",
 }
 
+/** Arrangement used to display the register's form and result table. */
 export enum AdRegView {
+    /** Displays one panel at a time. */
     SINGLE = "SINGLE",
+    /** Places the form above/below the result table. */
     VERTICAL = "VERTICAL",
+    /** Places the form beside the result table. */
     HORIZONTAL = "HORIZONTAL",
 }
 
+/** Lifecycle events exposed to register listeners. */
 export enum AdRegTurn {
+    /** The form/table layout changed. */
     TURN_VIEW = "TURN_VIEW",
+    /** The interaction mode changed. */
     TURN_MODE = "TURN_MODE",
+    /** An insert was completed. */
     TURN_INSERT = "TURN_INSERT",
+    /** A row was selected for viewing. */
     TURN_NOTICE = "TURN_NOTICE",
+    /** A row was selected for mutation. */
     TURN_MUTATE = "TURN_MUTATE",
+    /** A row was deleted. */
     TURN_DELETE = "TURN_DELETE",
 }
 
+/** Old and new register layouts supplied to view listeners. */
 export type AdRegTurningView = {
+    /** Layout before the transition. */
     oldView: AdRegView | null;
+    /** Layout after the transition. */
     newView: AdRegView | null;
 };
 
+/** Old and new interaction modes supplied to mode listeners. */
 export type AdRegTurningMode = {
+    /** Mode before the transition. */
     oldMode: AdRegMode | null;
+    /** Mode requested by the transition. */
     newMode: AdRegMode | null;
 };
 
+/** Empty payload indicating that an insert transition was requested. */
 export type AdRegTurningInsert = {};
 
+/** Empty payload indicating that a search transition was requested. */
 export type AdRegTurningSearch = {};
 
+/** Old and new table-row indexes supplied when the noticed row changes. */
 export type AdRegTurningNotice = {
+    /** Previously selected row index. */
     oldRow: number;
+    /** Newly selected row index. */
     newRow: number;
 };
 
+/** Selected row index supplied when mutation is requested. */
 export type AdRegTurningMutate = {
+    /** Row index being edited. */
     seeRow: number;
 };
 
+/** Selected row index supplied when deletion is requested. */
 export type AdRegTurningDelete = {
+    /** Row index being deleted. */
     seeRow: number;
 };
 
+/** Union of payload shapes emitted for register lifecycle events. */
 export type AdRegTurning =
     | AdRegTurningView
     | AdRegTurningMode
@@ -1108,30 +1254,49 @@ export type AdRegTurning =
     | AdRegTurningMutate
     | AdRegTurningDelete;
 
+/** Notification shape used by pre-event callbacks to indicate cancellation. */
 export type AdRegTryCanceled = AdApprised;
 
+/** Pre-event callback receiving the transition payload and returning its veto type. */
 export type AdRegTryCaller = (turning: AdRegTurning) => AdRegTryCanceled;
+/** Post-event callback invoked after a register transition completes. */
 export type AdRegDidCaller = (turning: AdRegTurning) => void;
 
+/** Optional callbacks subscribed to one register lifecycle event. */
 export type AdRegListener = {
+    /** Event to observe. */
     event: AdRegTurn;
+    /** Optional callback invoked before the transition. */
     onTry?: AdRegTryCaller;
+    /** Optional callback invoked after the transition. */
     onDid?: AdRegDidCaller;
 };
 
+/** Configuration keys and values used to persist register layout preferences. */
 export enum AdRegParams {
+    /** Key suffix for the selected layout. */
     VIEW_SELECTED = "VIEW_SELECTED",
+    /** Stored value indicating single-panel view. */
     VIEW_SELECTED_SINGLE = "VIEW_SELECTED_SINGLE",
+    /** Stored value indicating vertical split view. */
     VIEW_SELECTED_VERTICAL = "VIEW_SELECTED_VERTICAL",
+    /** Stored value indicating horizontal split view. */
     VIEW_SELECTED_HORIZONTAL = "VIEW_SELECTED_HORIZONTAL",
+    /** Key suffix for the first side of the vertical splitter. */
     VIEW_VERTICAL_SIDE_A = "VIEW_VERTICAL_SIDE_A",
+    /** Key suffix for the second side of the vertical splitter. */
     VIEW_VERTICAL_SIDE_B = "VIEW_VERTICAL_SIDE_B",
+    /** Key suffix for the first side of the horizontal splitter. */
     VIEW_HORIZONTAL_SIDE_A = "VIEW_HORIZONTAL_SIDE_A",
+    /** Key suffix for the second side of the horizontal splitter. */
     VIEW_HORIZONTAL_SIDE_B = "VIEW_HORIZONTAL_SIDE_B",
 }
 
+/** Configuration for a related register opened from this register's editor. */
 export type AdRegDetail = {
+    /** Module, scopes, filters, and fixed values for the detail frame. */
     setup: AdSetup;
+    /** Optional button/frame title; defaults to the detail module title. */
     title?: string;
 };
 

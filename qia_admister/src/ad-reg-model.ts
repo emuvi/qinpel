@@ -6,20 +6,29 @@ import { AdRegCalls } from "./ad-reg-calls";
 import { AdRegister } from "./ad-register";
 import { AdUpdate } from "./ad-update";
 
-/** Owns register fields and translates their values into insert, update, and delete operations. */
+/**
+ * Owns an `AdRegister`'s fields and implements its data-side CRUD operations.
+ *
+ * Field order is significant: selected table rows are mapped into the model
+ * by index, and the same order is used when constructing typed select fields
+ * and outgoing values.
+ */
 export class AdRegModel {
     private _reg: AdRegister;
     private _fieldList: AdField[] = [];
     private _typedList: Typed[] | null = null;
 
+    /** Binds this model to its owning register and its registry configuration. */
     public constructor(register: AdRegister) {
         this._reg = register;
     }
 
+    /** Fields in the order used to map table rows and write values. */
     public get fieldList(): AdField[] {
         return this._fieldList;
     }
 
+    /** Lazily builds the typed field descriptors used for registry selects. */
     public get typedList(): Typed[] {
         if (this._typedList == null) {
             this._typedList = [];
@@ -30,10 +39,12 @@ export class AdRegModel {
         return this._typedList;
     }
 
+    /** Adds a field to the end of the model's ordered field list. */
     public addField(field: AdField) {
         this._fieldList.push(field);
     }
 
+    /** Finds the first field with an exact name, or returns null. */
     public getFieldByName(name: string): AdField | null {
         for (let field of this._fieldList) {
             if (field.name === name) {
@@ -43,6 +54,7 @@ export class AdRegModel {
         return null;
     }
 
+    /** Returns a field's ordered index by exact name, or null when absent. */
     public getFieldIndexByName(name: string): number | null {
         for (let i = 0; i < this._fieldList.length; i++) {
             if (this._fieldList[i].name === name) {
@@ -52,20 +64,24 @@ export class AdRegModel {
         return null;
     }
 
+    /** Assigns a value to the field at the supplied ordered index. */
     public setValue(index: number, value: any) {
         this._fieldList[index].value = value;
     }
 
+    /** Reads the effective value from the field at the supplied index. */
     public getValue(index: number): any {
         return this._fieldList[index].value;
     }
 
+    /** Assigns successive values to fields by index. */
     public setValues(values: any[]) {
         for (let i = 0; i < values.length; i++) {
             this.setValue(i, values[i]);
         }
     }
 
+    /** Returns the current effective values in field order. */
     public getValues(): any[] {
         let result = [];
         for (const field of this._fieldList) {
@@ -74,18 +90,21 @@ export class AdRegModel {
         return result;
     }
 
+    /** Resets every field to its fixed value, default, or null. */
     public clean() {
         for (let field of this._fieldList) {
             field.clean();
         }
     }
 
+    /** Makes every field editor read-only. */
     public turnReadOnly() {
         for (let field of this._fieldList) {
             field.turnReadOnly();
         }
     }
 
+    /** Restores editability according to each field's read-only configuration. */
     public turnEditable() {
         for (let field of this._fieldList) {
             if (!field.readOnly) {
@@ -96,6 +115,7 @@ export class AdRegModel {
         }
     }
 
+    /** Returns the titles of fields whose current values differ from accepted values. */
     public hasMutations(): string[] {
         let result: Array<string> = [];
         for (let field of this._fieldList) {
@@ -106,12 +126,18 @@ export class AdRegModel {
         return result;
     }
 
+    /** Restores each field's last accepted value. */
     public undoMutations() {
         for (let field of this._fieldList) {
             field.undoMutations();
         }
     }
 
+    /**
+     * Inserts the current model values and resolves with the resulting key values.
+     * Joined/source-qualified fields are excluded from insert payloads. The
+     * registry's generated key is merged into the returned key list.
+     */
     public async insert(): Promise<AdRegKeys> {
         return new Promise<AdRegKeys>((resolve, reject) => {
             let valuedList = new Array<Valued>();
@@ -163,6 +189,11 @@ export class AdRegModel {
         });
     }
 
+    /**
+     * Updates changed non-key fields using all key fields as row filters.
+     * On success, field values become the accepted baseline and the key values
+     * are returned for subsequent row selection.
+     */
     public async update(): Promise<AdRegKeys> {
         return new Promise<AdRegKeys>((resolve, reject) => {
             let regKeyList = new Array<Valued>();
@@ -187,6 +218,10 @@ export class AdRegModel {
         });
     }
 
+    /**
+     * Deletes related detail rows before deleting the selected main row.
+     * Linked detail filters are resolved from the selected main-row values.
+     */
     public async delete(): Promise<void> {
         return new Promise<void>((resolve, reject) => {
             let detailsPromise = new Array<Promise<number>>();
@@ -248,6 +283,7 @@ export class AdRegModel {
         });
     }
 
+    /** Builds write values from changed fields, excluding key fields. */
     private getMutationValuedList(): Valued[] {
         let result = [];
         for (let field of this._fieldList) {
@@ -258,6 +294,7 @@ export class AdRegModel {
         return result;
     }
 
+    /** Builds AND/equality filters for every field marked as a key. */
     private getKeyFieldsFilter(): Filter[] {
         let result: Filter[] = [];
         for (let field of this._fieldList) {
@@ -275,4 +312,5 @@ export class AdRegModel {
     }
 }
 
+/** Registry values identifying the affected main row after a CRUD operation. */
 export type AdRegKeys = Valued[];

@@ -4,12 +4,16 @@ import { Nature, Registry } from "qin_soul";
 import { registry as regPrices } from "./ad-prices";
 import { registry as regSales } from "./ad-sales";
 
+/** Database/base currently selected in the Qinpel window. */
 const base = Qine.qinpel.window.loadConfig(Qine.qinpel.ours.consts.QIN_BASE_SELECTED);
 
+/** Primary table metadata for the sales-item module. */
 export const tableHead = AdModules.SALES_ITEMS.tableHead;
 
+/** Registry target combining the active base with the sales-item table. */
 export const registry: Registry = { base, tableHead };
 
+/** Joins product data so line items can display the selected product's name. */
 export const regBased: AdRegBased = {
     registry,
     joinList: [
@@ -21,36 +25,63 @@ export const regBased: AdRegBased = {
     ],
 };
 
-/** Master-detail CRUD register for products and values belonging to a pre-order. */
+/**
+ * Detail CRUD form for product lines belonging to one pre-order.
+ *
+ * The parent pre-order code is a read-only key supplied by the detail launcher.
+ * Product and price-table selections can look up the product's current price;
+ * quantity, price, discount, and surcharge inputs drive the calculated line
+ * totals. The calculated amounts and joined product name are read-only.
+ */
 export class AdSalesItems extends AdRegister {
+    /**
+     * Configures line-item fields and calculation/lookup callbacks.
+     * If launched with a fixed pre-order code, loads that client's default price
+     * table before preparing the register.
+     */
     public constructor(module: AdModule, expect: AdExpect) {
         super(module, expect, regBased);
         this.addFields([
+            /** Parent pre-order key; supplied by the sales detail and not editable. */
             AdTools.newAdFieldChars("prepedido", "PréPedido", 10).putKey().putReadOnly(),
+            /** Line sequence/code, which combines with the pre-order to identify a row. */
             AdTools.newAdFieldChars("codigo", "Código", 4).putKey(),
+            /** Product code; changing it can trigger a price lookup. */
             AdTools.newAdFieldChars("produto", "Produto - Cód.", 6)
                 .putOnEntered(this._productPriorValueSaver)
                 .putOnChanged(this._updatePrice)
                 .putOnExited(this._updatePrice),
+            /** Product description from the products join; display-only. */
             AdTools.newAdFieldChars("products.nome", "Produto - Nome.", 60),
+            /** Quantity; leaving the field recalculates the line amounts. */
             AdTools.newAdFieldNumeric("quantidade", "Quantidade")
                 .putOnExited(this._updateValues),
+            /** Price table used to look up this product's unit price. */
             AdTools.newAdFieldChars("tabela", "Tabela", 6)
                 .putOnEntered(this._tablePriorValueSaver)
                 .putOnChanged(this._updatePrice)
                 .putOnExited(this._updatePrice),
+            /** Unit price; leaving the field recalculates the line amounts. */
             AdTools.newAdFieldNumeric("preco", "Preço")
                 .putOnExited(this._updateValues),
+            /** Quantity multiplied by unit price, formatted to two decimals. */
             AdTools.newAdFieldNumeric("subtotal", "SubTotal").putReadOnly(),
+            /** Discount percentage applied to the line subtotal. */
             AdTools.newAdFieldNumeric("desconto_per", "% Desconto")
                 .putOnExited(this._updateValues),
+            /** Calculated discount amount, formatted to two decimals. */
             AdTools.newAdFieldNumeric("desconto", "Desconto").putReadOnly(),
+            /** Surcharge percentage applied to the line subtotal. */
             AdTools.newAdFieldNumeric("acrescimo_per", "% Acréscimo")
                 .putOnExited(this._updateValues),
+            /** Calculated surcharge amount, formatted to two decimals. */
             AdTools.newAdFieldNumeric("acrescimo", "Acréscimo").putReadOnly(),
+            /** Subtotal plus surcharge minus discount, formatted to two decimals. */
             AdTools.newAdFieldNumeric("total", "Total").putReadOnly(),
+            /** Optional line-item notes. */
             AdTools.newAdFieldChars("obs", "Obs", 100),
         ]);
+        // A detail launch passes the parent row key as a fixed value.
         let fixedPrepedido = null;
         if (expect) {
             if (expect.fixedList) {
@@ -73,6 +104,11 @@ export class AdSalesItems extends AdRegister {
         }
     }
 
+    /**
+     * Recalculates subtotal, percentage discount/surcharge amounts, and total.
+     * It runs only while inserting or mutating; amounts are based on the
+     * quantity-times-price subtotal and each percentage is applied to that base.
+     */
     private _updateValues = (_: any) => {
         if (!this.isRegModeInsert() && !this.isRegModeMutate()) {
             return;
@@ -104,14 +140,20 @@ export class AdSalesItems extends AdRegister {
     private _tablePriorValue = null;
     private _productPriorValue = null;
 
+    /** Captures the current table before an edit so price lookup detects changes. */
     private _tablePriorValueSaver = (_: any) => {
         this._tablePriorValue = this.model.getFieldByName("tabela").value;
     };
 
+    /** Captures the current product before an edit so price lookup detects changes. */
     private _productPriorValueSaver = (_: any) => {
         this._productPriorValue = this.model.getFieldByName("produto").value;
     };
 
+    /**
+     * Looks up the price when both product and table are present and either has
+     * changed, then updates the price field and recalculates line totals.
+     */
     private _updatePrice = (_: any) => {
         if (!this.isRegModeInsert() && !this.isRegModeMutate()) {
             return;
@@ -134,6 +176,10 @@ export class AdSalesItems extends AdRegister {
         this._tablePriorValue = tabela;
     };
 
+    /**
+     * Builds a query for the price table configured on the client for a
+     * pre-order. The sales row is joined to its client through `cliente`.
+     */
     private makeSelectClientTableQuery(prepedido: any): AdSelect {
         return {
             registry: regSales,
@@ -157,6 +203,7 @@ export class AdSalesItems extends AdRegister {
         };
     }
 
+    /** Builds an exact product-and-table lookup for the numeric unit price. */
     private makeSelectPriceQuery(produto: any, tabela: any): AdSelect {
         return {
             registry: regPrices,

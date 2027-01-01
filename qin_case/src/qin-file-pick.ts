@@ -29,6 +29,11 @@ export class QinFilePick extends QinEdit<string[]> {
 
     private _onChosen: QinFilePickChosen[] = [];
 
+    /**
+     * Creates a folder browser and confirmation control.
+     * @param options Filesystem nature, operation, descriptors, selection mode, and read-only state.
+     * @param isQindred Optional name prefix used to derive the component ID.
+     */
     public constructor(options?: QinFilePickSet, isQindred?: string) {
         super(undefined, (isQindred ? isQindred + "_" : "") + "file-pick", new QinColumn());
         this._filesNature = options?.filesNature ? options.filesNature : FilesNature.Both;
@@ -43,18 +48,22 @@ export class QinFilePick extends QinEdit<string[]> {
         }
     }
 
+    /** Returns the QinColumn wrapper used to host the picker. */
     public override castedQine(): QinColumn {
         return this.qinedBase as QinColumn;
     }
 
+    /** Declares that this control stores character-based path data. */
     public override getNature(): Nature {
         return Nature.Chars;
     }
 
+    /** Includes the file view elements in change detection. */
     public override mayChange(): HTMLElement[] {
         return [...this._fileView.mayChange()];
     }
 
+    /** Disables folder entry and file selection and applies read-only styling. */
     public override turnReadOnly(): void {
         this._readOnly = true;
         this._folderString.turnReadOnly();
@@ -62,6 +71,7 @@ export class QinFilePick extends QinEdit<string[]> {
         this._fileView.turnReadOnly();
     }
 
+    /** Restores folder entry and file selection. */
     public override turnEditable(): void {
         this._readOnly = false;
         this._folderString.turnEditable();
@@ -69,6 +79,7 @@ export class QinFilePick extends QinEdit<string[]> {
         this._fileView.turnEditable();
     }
 
+    /** Reports whether the picker is currently editable. */
     public override isEditable(): boolean {
         return !this._readOnly;
     }
@@ -81,45 +92,58 @@ export class QinFilePick extends QinEdit<string[]> {
         this._fileView.value = data;
     }
 
+    /** Gets the kind of filesystem entries displayed. */
     public get filesNature(): FilesNature {
         return this._filesNature;
     }
 
+    /** Sets the kind of filesystem entries and forwards it to the file view. */
     public set filesNature(value: FilesNature) {
         this._filesNature = value;
         this._fileView.filesNature = value;
     }
 
+    /** Gets the operation hint used to configure the picker. */
     public get filesOperation(): FilesOperation {
         return this._filesOperation;
     }
 
+    /** Sets the operation hint used to configure the picker. */
     public set filesOperation(value: FilesOperation) {
         this._filesOperation = value;
     }
 
+    /** Gets the file extension descriptors shown in the extension combo. */
     public get filesDescriptorList(): FilesDescriptor[] {
         return this._fileDescriptorList;
     }
 
+    /** Sets the file extension descriptors without rebuilding the existing combo. */
     public set filesDescriptorList(value: FilesDescriptor[]) {
         this._fileDescriptorList = value;
     }
 
+    /** Reports whether only one path may be selected. */
     public get singleSelection(): boolean {
         return this._singleSelection;
     }
 
+    /** Enables or disables single-selection behavior in the file view. */
     public set singleSelection(value: boolean) {
         this._singleSelection = value;
         this._fileView.singleSelection = value;
     }
 
+    /**
+     * Registers a callback invoked with the confirmed selected paths.
+     * @returns This picker for fluent chaining.
+     */
     public addOnChosen(onChosen: QinFilePickChosen): QinFilePick {
         this._onChosen.push(onChosen);
         return this;
     }
 
+    /** Applies CSS declarations and returns this instance for fluent chaining. */
     public override styled(styles: Partial<CSSStyleDeclaration>): QinFilePick {
         super.styled(styles);
         return this;
@@ -194,6 +218,7 @@ export class QinFilePick extends QinEdit<string[]> {
     }
 }
 
+/** Constructor options for QinFilePick. */
 export type QinFilePickSet = {
     filesNature?: FilesNature;
     fileOperation?: FilesOperation;
@@ -202,4 +227,5 @@ export type QinFilePickSet = {
     readOnly?: boolean;
 };
 
+/** Callback invoked after the user confirms one or more selected paths. */
 export type QinFilePickChosen = (chosenPaths: string[]) => void;

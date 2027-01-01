@@ -2,8 +2,11 @@ import { QinSoul, QinStyles } from "qin_soul";
 import { QinFrame } from "./qin-frame";
 
 export class QinFrameDialog {
+    /** The host frame whose iframe document owns this dialog. */
     private _qinFrame: QinFrame;
+    /** The text rendered in the dialog header. */
     private _title: string;
+    /** The caller-owned content element placed in the dialog pack. */
     private _divContent: HTMLDivElement;
     private _divDialog = document.createElement("div");
     private _divTop = document.createElement("div");
@@ -12,11 +15,15 @@ export class QinFrameDialog {
     private _imgClose = document.createElement("img");
     private _divPack = document.createElement("div");
 
+    /** Prevents repeated show/close operations from changing body ownership twice. */
     private _showing = false;
+    /** Snapshot of the iframe body's direct children while the dialog is visible. */
     private _docNodes: ChildNode[] = [];
 
     /**
      * Creates a full-frame dialog that temporarily replaces the iframe body content.
+     * The content element is moved into the dialog and remains caller-owned; construction
+     * only creates the chrome and attaches the close action.
      * @param qinFrame Host frame.
      * @param title Dialog title.
      * @param divContent Dialog content element.
@@ -30,10 +37,15 @@ export class QinFrameDialog {
         this.initPack();
     }
 
+    /** Applies the dialog's absolute, column-oriented frame styles. */
     private initDialog() {
         styles.applyOnDialog(this._divDialog);
     }
 
+    /**
+     * Builds the title bar and wires the close image through the shared action system.
+     * The close control calls close(), so it also restores nodes without a separate listener.
+     */
     private initTop() {
         styles.applyOnDialogTop(this._divTop);
         this._divDialog.appendChild(this._divTop);
@@ -50,13 +62,20 @@ export class QinFrameDialog {
         });
     }
 
+    /** Adds the caller-provided content element to the flexing, scrollable dialog pack. */
     private initPack() {
         this._divDialog.appendChild(this._divPack);
         styles.applyOnDialogPack(this._divPack);
         this._divPack.appendChild(this._divContent);
     }
 
-    /** Replaces the iframe body with the dialog and preserves existing nodes for close(). */
+    /**
+     * Replaces all direct children of the iframe body with this dialog and preserves that
+     * exact ChildNode snapshot for close(). A second show call is a no-op until close().
+     * @remarks
+     * Moving nodes out of the body does not copy or clone them. Calling show() again after
+     * the dialog is already visible leaves ownership and callback state unchanged.
+     */
     public show() {
         if (this._showing) {
             return;
@@ -73,7 +92,13 @@ export class QinFrameDialog {
         this._showing = true;
     }
 
-    /** Removes the dialog and restores the iframe body nodes. */
+    /**
+     * Removes the dialog, then appends every saved direct body child in snapshot order.
+     * This is a no-op if the dialog is not currently showing.
+     * @remarks
+     * Existing nodes are restored as live DOM nodes rather than recreated. The close control
+     * and any external caller share this same state transition.
+     */
     public close() {
         if (!this._showing) {
             return;

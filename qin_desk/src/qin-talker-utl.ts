@@ -3,20 +3,26 @@ import { QinTalker } from "./qin-talker";
 import { QinTalkerUtlAux } from "./qin-talker-utl-aux";
 import { QinOurs } from "./qin-ours";
 
+/**
+ * Client API for server health, language/configuration, authentication, and issued task questions.
+ * Use {@link aux} for completion and streaming polling helpers.
+ */
 export class QinTalkerUtl {
     private readonly _qinTalker: QinTalker;
     private readonly _qinTalkerUtlAux: QinTalkerUtlAux;
 
+    /** Creates the utility API and its polling auxiliary around a base HTTP talker. */
     public constructor(qinTalker: QinTalker) {
         this._qinTalker = qinTalker;
         this._qinTalkerUtlAux = new QinTalkerUtlAux(this);
     }
 
+    /** Polling/completion helpers for issued questions and process output streams. */
     public get aux(): QinTalkerUtlAux {
         return this._qinTalkerUtlAux;
     }
 
-    /** Pings the server. */
+    /** Pings the server and resolves with the plain string response. */
     public ping(): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._qinTalker
@@ -26,7 +32,7 @@ export class QinTalkerUtl {
         });
     }
 
-    /** Gets the server language identifier. */
+    /** Gets the server language identifier for localization or protocol behavior. */
     public getLang(): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._qinTalker
@@ -36,7 +42,10 @@ export class QinTalkerUtl {
         });
     }
 
-    /** Authenticates a user; the password is hashed before transmission. */
+    /**
+     * Mutates tryAuth.pass to its SHA-1 hex hash and submits it for authentication.
+     * The original password is not sent in the payload after hashing.
+     */
     public tryEnter(tryAuth: TryAuth): Promise<Logged> {
         tryAuth.pass = QinOurs.crypto.sha1(tryAuth.pass);
         return new Promise<Logged>((resolve, reject) => {
@@ -47,7 +56,10 @@ export class QinTalkerUtl {
         });
     }
 
-    /** Reports whether a user session is currently logged in. */
+    /**
+     * Reports whether a user session is logged in.
+     * The sentinel "<--NO_USER_LOGGED-->" is interpreted as false; every other string is true.
+     */
     public isLogged(): Promise<boolean> {
         return new Promise<boolean>((resolve, reject) => {
             this._qinTalker
@@ -57,7 +69,10 @@ export class QinTalkerUtl {
         });
     }
 
-    /** Returns the logged username or rejects when no session exists. */
+    /**
+     * Returns the logged username.
+     * The no-session sentinel rejects with "No user is logged." instead of resolving a sentinel string.
+     */
     public getLogged(): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._qinTalker
@@ -73,7 +88,10 @@ export class QinTalkerUtl {
         });
     }
 
-    /** Reads a server configuration value. */
+    /**
+     * Reads a server configuration value by name.
+     * The name is URI-encoded and a null/undefined response resolves to orDefault.
+     */
     public getConfig(name: string, orDefault: string = ""): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._qinTalker
@@ -83,7 +101,10 @@ export class QinTalkerUtl {
         });
     }
 
-    /** Submits an issued question and awaits its answer. */
+    /**
+     * Submits an issued question to the server once and resolves with the IssuedAnswer payload.
+     * Completion polling and stream chunk handling are provided by {@link QinTalkerUtlAux}.
+     */
     public askIssued(question: IssuedQuestion): Promise<IssuedAnswer> {
         return new Promise<IssuedAnswer>((resolve, reject) => {
             this._qinTalker

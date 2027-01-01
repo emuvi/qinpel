@@ -1,14 +1,21 @@
 import { PathList, PathRead, PathWrite, Transfer, Where } from "qin_soul";
 import { QinTalker } from "./qin-talker";
 
+/**
+ * Directory and file operations exposed by QinSunset.
+ *
+ * All methods use QinTalker's configured Axios session, including window-derived
+ * authentication and server configuration. Request/response types come from qin_soul.
+ */
 export class QinTalkerDir {
     private readonly _talker: QinTalker;
 
+    /** Creates a directory/file service bound to the supplied transport. */
     public constructor(talker: QinTalker) {
         this._talker = talker;
     }
 
-    /** Lists directory entries at the requested location. */
+    /** Lists entries at the location described by `Where`. */
     public dirList(where: Where): Promise<PathList> {
         return new Promise<PathList>((resolve, reject) => {
             this._talker
@@ -18,7 +25,7 @@ export class QinTalkerDir {
         });
     }
 
-    /** Creates a directory. */
+    /** Creates a directory described by `Where` and returns the server result. */
     public dirNew(where: Where): Promise<Where> {
         return new Promise<Where>((resolve, reject) => {
             this._talker
@@ -28,7 +35,10 @@ export class QinTalkerDir {
         });
     }
 
-    /** Copies a directory or file transfer according to the supplied transfer. */
+    /**
+     * Copies a directory or file transfer according to `Transfer`.
+     * Source/destination semantics are defined by the qin_soul transfer DTO.
+     */
     public dirCopy(transfer: Transfer): Promise<Transfer> {
         return new Promise<Transfer>((resolve, reject) => {
             this._talker
@@ -38,7 +48,7 @@ export class QinTalkerDir {
         });
     }
 
-    /** Moves a directory or file transfer according to the supplied transfer. */
+    /** Moves a directory or file transfer; returns the resulting transfer DTO. */
     public dirMove(transfer: Transfer): Promise<Transfer> {
         return new Promise<Transfer>((resolve, reject) => {
             this._talker
@@ -48,7 +58,7 @@ export class QinTalkerDir {
         });
     }
 
-    /** Deletes a directory. */
+    /** Deletes the directory identified by `Where`. */
     public dirDel(where: Where): Promise<Where> {
         return new Promise<Where>((resolve, reject) => {
             this._talker
@@ -58,7 +68,10 @@ export class QinTalkerDir {
         });
     }
 
-    /** Reads a file as text. */
+    /**
+     * Reads a file at the location in `PathRead` and returns its text body.
+     * Encoding and line-ending behavior are determined by the server DTO/response.
+     */
     public fileRead(pathRead: PathRead): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker
@@ -68,7 +81,7 @@ export class QinTalkerDir {
         });
     }
 
-    /** Writes a file, replacing existing content. */
+    /** Writes `PathWrite.content`, replacing existing file content. */
     public fileWrite(pathWrite: PathWrite): Promise<Where> {
         return new Promise<Where>((resolve, reject) => {
             this._talker
@@ -78,7 +91,7 @@ export class QinTalkerDir {
         });
     }
 
-    /** Appends content to a file. */
+    /** Appends `PathWrite.content` to the destination file. */
     public fileAppend(pathWrite: PathWrite): Promise<Where> {
         return new Promise<Where>((resolve, reject) => {
             this._talker
@@ -88,7 +101,7 @@ export class QinTalkerDir {
         });
     }
 
-    /** Copies a file transfer to a destination. */
+    /** Copies a file using the source/destination fields in `Transfer`. */
     public fileCopy(transfer: Transfer): Promise<Transfer> {
         return new Promise<Transfer>((resolve, reject) => {
             this._talker
@@ -98,7 +111,7 @@ export class QinTalkerDir {
         });
     }
 
-    /** Moves a file transfer to a destination. */
+    /** Moves a file using the source/destination fields in `Transfer`. */
     public fileMove(transfer: Transfer): Promise<Transfer> {
         return new Promise<Transfer>((resolve, reject) => {
             this._talker
@@ -108,7 +121,7 @@ export class QinTalkerDir {
         });
     }
 
-    /** Deletes a file. */
+    /** Deletes the file identified by `Where`. */
     public fileDel(where: Where): Promise<Where> {
         return new Promise<Where>((resolve, reject) => {
             this._talker

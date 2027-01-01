@@ -23,6 +23,11 @@ export class QinFileView extends QinEdit<string[]> {
 
     private _items: Item[] = [];
 
+    /**
+     * Creates a file and directory browser.
+     * @param options Entry kinds, extension filters, selection mode, navigation, and edit state.
+     * @param isQindred Optional name prefix used to derive the component ID.
+     */
     public constructor(options?: QinFileViewSet, isQindred?: string) {
         super(undefined, (isQindred ? isQindred + "_" : "") + "file-view", new QinColumn());
         this._filesNature = options?.filesNature ? options.filesNature : FilesNature.Both;
@@ -39,28 +44,34 @@ export class QinFileView extends QinEdit<string[]> {
         this.bodyBase = this._bodyLine;
     }
 
+    /** Returns the QinPanel wrapper used to host the browser. */
     public override castedQine(): QinPanel {
         return this.qinedBase as QinPanel;
     }
 
+    /** Declares that this control stores character-based path data. */
     public override getNature(): Nature {
         return Nature.Chars;
     }
 
+    /** This read-oriented browser does not expose separate change elements. */
     public override mayChange(): HTMLElement[] {
         return [];
     }
 
+    /** Applies read-only styling and prevents item interaction. */
     public override turnReadOnly(): void {
         this._readOnly = true;
         this.styleAsReadOnly();
     }
 
+    /** Applies editable styling and permits item interaction. */
     public override turnEditable(): void {
         this._readOnly = false;
         this.styleAsEditable();
     }
 
+    /** Reports whether item interaction is currently enabled. */
     public override isEditable(): boolean {
         return !this._readOnly;
     }
@@ -101,48 +112,66 @@ export class QinFileView extends QinEdit<string[]> {
         }
     }
 
+    /** Gets the kind of entries to display. */
     public get filesNature(): FilesNature {
         return this._filesNature;
     }
 
+    /** Sets the kind of entries to display. */
     public set filesNature(value: FilesNature) {
         this._filesNature = value;
     }
 
+    /** Gets the extension allow-list; an empty list permits all extensions. */
     public get filesExtensionList(): string[] {
         return this._filesExtensionList;
     }
 
+    /** Sets the extension allow-list; an empty list permits all extensions. */
     public set filesExtensionList(value: string[]) {
         this._filesExtensionList = value;
     }
 
+    /** Reports whether only one item may remain selected. */
     public get singleSelection(): boolean {
         return this._singleSelection;
     }
 
+    /** Enables or disables single-item selection and reconciles existing selections. */
     public set singleSelection(value: boolean) {
         this._singleSelection = value;
         this.updateSingleSelection();
     }
 
+    /** Reports whether folder items can navigate to another folder. */
     public get canNavigate(): boolean {
         return this._canNavigate;
     }
 
+    /** Enables or disables double/master navigation behavior for folder items. */
     public set canNavigate(value: boolean) {
         this._canNavigate = value;
     }
 
+    /** Gets the currently resolved folder path. */
     public get folderSelected(): string {
         return this._folderSelected;
     }
 
+    /**
+     * Registers a callback invoked after every successful folder load.
+     * @returns This file view for fluent chaining.
+     */
     public addOnLoaded(onLoaded: OnFileViewLoaded): QinFileView {
         this._onLoaded.push(onLoaded);
         return this;
     }
 
+    /**
+     * Loads a folder, rebuilds visible items, and reports the resolved path.
+     * @param folder Folder path to request.
+     * @param onLoaded Optional one-shot callback for this load.
+     */
     public load(folder: string, onLoaded?: OnFileViewLoaded) {
         this.clean();
         this.qinpel.talk.dir
@@ -175,10 +204,12 @@ export class QinFileView extends QinEdit<string[]> {
             .catch((err) => this.qinpel.frame.statusError(err, "7e31032b-776f-4197-a95e-b8270b4c2615"));
     }
 
+    /** Reloads the currently selected folder. */
     public reload(onLoaded?: OnFileViewLoaded) {
         this.load(this._folderSelected, onLoaded);
     }
 
+    /** Navigates to a child folder, or to the parent when name is "..". */
     public goFolder(name: string, onLoaded?: OnFileViewLoaded) {
         if (name == "..") {
             this.goFolderUp();
@@ -187,22 +218,26 @@ export class QinFileView extends QinEdit<string[]> {
         }
     }
 
+    /** Navigates to the parent of the selected folder. */
     public goFolderUp(onLoaded?: OnFileViewLoaded) {
         this.load(QinSoul.foot.getParent(this._folderSelected), onLoaded);
     }
 
+    /** Removes every displayed item and resets the selected folder path. */
     public clean() {
         this._bodyLine.qinedHTML.innerHTML = "";
         this._items = [];
         this._folderSelected = "";
     }
 
+    /** Clears every item selection without unloading the folder. */
     public cleanSelection() {
         for (const item of this._items) {
             item.unPick();
         }
     }
 
+    /** Selects an item by name and reports whether it exists. */
     public select(itemName: string): boolean {
         let item = this._items.find((inside) => inside.getName() == itemName);
         if (item) {
@@ -213,6 +248,7 @@ export class QinFileView extends QinEdit<string[]> {
         }
     }
 
+    /** Unselects an item by name and reports whether it exists. */
     public unselect(itemName: string): boolean {
         let item = this._items.find((inside) => inside.getName() == itemName);
         if (item) {
@@ -223,6 +259,7 @@ export class QinFileView extends QinEdit<string[]> {
         }
     }
 
+    /** Applies CSS declarations and returns this instance for fluent chaining. */
     public override styled(styles: Partial<CSSStyleDeclaration>): QinFileView {
         super.styled(styles);
         return this;
@@ -278,6 +315,7 @@ export class QinFileView extends QinEdit<string[]> {
     }
 }
 
+/** Constructor options for QinFileView. */
 export type QinFileViewSet = {
     filesNature?: FilesNature;
     filesExtensionList?: string[];
@@ -286,6 +324,7 @@ export type QinFileViewSet = {
     canNavigate?: boolean;
 };
 
+/** Callback invoked after a folder has loaded, with its resolved path. */
 export type OnFileViewLoaded = (loadedPath: string) => void;
 
 class Item {
@@ -331,6 +370,8 @@ class Item {
             if (this._view.isEditable()) {
                 this._itemDiv.focus();
                 this.toggle();
+                // A master action also forces this item picked and, for folders,
+                // starts navigation when folder navigation is enabled.
                 if (ev.isMaster) {
                     this.pick();
                     if (this._isFolder && this._view.canNavigate) {

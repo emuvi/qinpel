@@ -9,6 +9,7 @@ export { QinFramePopup } from "./qin-frame-popup";
 
 /** Desktop window for an application iframe, with chrome, status, and persisted bounds. */
 export class QinFrame {
+    /** Owning desktop window and long-lived frame registry/configuration owner. */
     private _qinWindow: QinWindow;
     private _title: string;
     private _appNameOrAddress: string;
@@ -44,6 +45,16 @@ export class QinFrame {
     private _onFocusGain: Array<Function> = null;
     private _onFocusLost: Array<Function> = null;
 
+    /**
+     * Creates an uninstalled frame with resolved title, persisted or responsive bounds,
+     * desktop chrome, iframe, status pane, drag/resize wiring, and application options.
+     * @param qinWindow Owning desktop window.
+     * @param title Initial display title; duplicate titles receive a numeric suffix.
+     * @param appNameOrAddress Bare application name or an absolute /app/ or /pub/ URL.
+     * @param options Initial frame options, defaulting to an empty object.
+     * @remarks Construction builds the DOM tree and loads stored bounds but does not mount
+     * the frame or attach the Qinpel runtime until install() is called.
+     */
     public constructor(qinWindow: QinWindow, title: string, appNameOrAddress: string, options?: any) {
         this._qinWindow = qinWindow;
         this._title = this.initFrameTitle(title);
@@ -58,6 +69,7 @@ export class QinFrame {
         this.initDraggable();
     }
 
+    /** Finds the next unique display title before the frame is registered. */
     private initFrameTitle(title: string): string {
         let result = title;
         let attempt = 1;
@@ -71,6 +83,7 @@ export class QinFrame {
         return result;
     }
 
+    /** Creates the root frame element and applies saved or viewport-derived bounds. */
     private initDivFrame() {
         this._divFrame.id = "QinpelFrameID" + this._rootID;
         styles.applyOnDivFrame(this._divFrame);
@@ -83,6 +96,10 @@ export class QinFrame {
         this._lastHeight = frameInitBounds.height;
     }
 
+    /**
+     * Loads bounds for the active window-size style. Saved values use position and size
+     * order, while an absent style falls back to large, small, or medium defaults.
+     */
     private loadFrameInitBounds(): QinBounds {
         const result = {
             posX: 64,
@@ -116,10 +133,15 @@ export class QinFrame {
         return result;
     }
 
+    /** Builds the configuration key that separates bounds by title and grandeur style. */
     private getFrameWindowStyleConfigName(windowSizeStyle: QinGrandeur): string {
         return "On: [" + windowSizeStyle + "] Of: [" + this._title + "]";
     }
 
+    /**
+     * Builds frame chrome and binds menu, minimize, maximize, and close actions.
+     * All icon actions use the shared action system and the title remains the drag handle.
+     */
     private initDivHead() {
         styles.applyOnDivHead(this._divHead);
         this._imgMenu.src = "./assets/frame-menu.png";
@@ -148,12 +170,17 @@ export class QinFrame {
         this._divFrame.appendChild(this._divHead);
     }
 
+    /** Creates the flexing body that contains the iframe and status panes. */
     private initDivBody() {
         this._divBody.id = "QinpelDivBodyID" + this._rootID;
         styles.applyOnDivBody(this._divBody);
         this._divFrame.appendChild(this._divBody);
     }
 
+    /**
+     * Resolves bare application names to /app/<name>/index.html, preserves /app/ and /pub/
+     * addresses, derives appName, and registers the load handler that adds default CSS.
+     */
     private initIFrameBody() {
         this._iframeBody.id = "QinpelIFrameBodyID" + this._rootID;
         styles.applyOnIFrameBody(this._iframeBody);
@@ -174,6 +201,10 @@ export class QinFrame {
         this._divBody.appendChild(this._iframeBody);
     }
 
+    /**
+     * Starts a 1-second focus polling loop while this frame remains mounted.
+     * Gaining or losing iframe focus also raises/shows the frame or sends lifecycle callbacks.
+     */
     private initFocusVerifier() {
         let isFocused = false;
         const checkFocus = () => {
@@ -204,6 +235,7 @@ export class QinFrame {
         checkFocus();
     }
 
+    /** Creates the hidden scrollable status pane used to switch away from the iframe. */
     private initStatusBody() {
         this._statusBody.id = "QinpelStatusBodyID" + this._rootID;
         styles.applyOnStatusBody(this._statusBody);
@@ -211,6 +243,7 @@ export class QinFrame {
         this._divBody.appendChild(this._statusBody);
     }
 
+    /** Builds status controls and the resize handle, and wires status/resize interactions. */
     private initDivFoot() {
         styles.applyOnDivFoot(this._divFoot);
         this._footStatusType.src = "./assets/frame-status-info.png";
@@ -227,6 +260,10 @@ export class QinFrame {
         this._divFrame.appendChild(this._divFoot);
     }
 
+    /**
+     * Configures move and resize gestures; completion restores normal rendering selection,
+     * raises the frame, persists bounds, and updates remembered dimensions for resize.
+     */
     private initDraggable() {
         QinSoul.arms.addMover([this._divTitle, this._footStatusText], this._divFrame, {
             onEnd: () => {
@@ -248,6 +285,10 @@ export class QinFrame {
         });
     }
 
+    /**
+     * Alternately swaps the iframe and status pane. Opening status scrolls to the newest
+     * entry; closing status restores the iframe and preserves status as a hidden pane.
+     */
     private switchStatus() {
         if (this._seeingStatus) {
             this._statusBody.style.display = "none";
@@ -275,24 +316,31 @@ export class QinFrame {
         return this._appName;
     }
 
-    /** Adds or replaces a frame option. */
+    /**
+     * Adds or replaces a frame option and returns this frame for fluent configuration.
+     * @param name Option key.
+     * @param value Option value of any type.
+     */
     public putOption(name: string, value: any): QinFrame {
         this._options[name] = value;
         return this;
     }
 
-    /** Removes a frame option. */
+    /** Removes a named frame option and returns this frame for fluent configuration. */
     public delOption(name: string): QinFrame {
         delete this._options[name];
         return this;
     }
 
-    /** Checks whether a frame option exists. */
+    /** Checks for an own property, so inherited object properties are not frame options. */
     public hasOption(name: string): boolean {
         return Object.prototype.hasOwnProperty.call(this._options, name);
     }
 
-    /** Merges frame options. */
+    /**
+     * Merges an options object into existing options. Passing a falsy value also replaces
+     * the options object itself, matching the implementation's null/false fallback behavior.
+     */
     public putOptions(options: any): QinFrame {
         if (options) {
             Object.assign(this._options, options);
@@ -302,7 +350,7 @@ export class QinFrame {
         return this;
     }
 
-    /** Removes multiple frame options. */
+    /** Removes each named frame option and returns this frame for fluent configuration. */
     public delOptions(...names: string[]): QinFrame {
         for (const name of names) {
             delete this._options[name];
@@ -310,29 +358,29 @@ export class QinFrame {
         return this;
     }
 
-    /** Checks whether every named frame option exists. */
+    /** Checks whether every supplied name is an own frame-option property. */
     public hasOptions(...names: string[]): boolean {
         return names.every(name => Object.prototype.hasOwnProperty.call(this._options, name));
     }
 
-    /** Clears all frame options. */
+    /** Replaces the options collection with a fresh empty object. */
     public cleanOptions(): QinFrame {
         this._options = {};
         return this;
     }
 
-    /** Reads a frame option. */
+    /** Reads a named frame option; missing names return undefined. */
     public getOption(name: string): any {
         return this._options[name];
     }
 
-    /** Registers a result waiter for application-frame messaging. */
+    /** Registers a waiter that can receive results from sendWaiters(). */
     public putWaiter(waiter: QinWaiter<any>): QinFrame {
         this._waiters.put(waiter);
         return this;
     }
 
-    /** Removes a result waiter. */
+    /** Removes a registered result waiter. */
     public delWaiter(waiter: QinWaiter<any>): QinFrame {
         this._waiters.del(waiter);
         return this;
@@ -349,7 +397,7 @@ export class QinFrame {
         return this;
     }
 
-    /** Sends a result to all registered waiters. */
+    /** Fans out a result to all currently registered waiters. */
     public sendWaiters(result: any): QinFrame {
         this._waiters.send(result);
         return this;
@@ -360,7 +408,12 @@ export class QinFrame {
         return this._divFrame.id;
     }
 
-    /** Attaches the frame runtime, mounts it, and starts focus verification. */
+    /**
+     * Attaches a Qinpel instance to iframe.contentWindow, mounts the root element in the
+     * desktop, starts iframe-focus polling, and raises/shows the frame.
+     * @remarks The Qinpel runtime is exposed as the iframe element's qinpel property, while
+     * this frame remains responsible for desktop registration and focus verification.
+     */
     public install() {
         //@ts-ignore
         this._iframeBody.qinpel = new Qinpel(this._qinWindow, this);
@@ -369,7 +422,12 @@ export class QinFrame {
         this.show();
     }
 
-    /** Adds an informational status entry and updates the status bar. */
+    /**
+     * Formats an informational message through QinHead, updates the footer status line,
+     * and appends a green-tinted entry to the status pane.
+     * @param info Information value or error-like object accepted by QinHead.
+     * @param origin Origin text included by QinHead in the formatted message.
+     */
     public statusInfo(info: any, origin: string) {
         let message = QinHead.getInfoMessage(info, origin);
         this._footStatusText.innerText = this.getDisplayStatusMessage(message);
@@ -380,7 +438,12 @@ export class QinFrame {
         this._statusBody.appendChild(divInfo);
     }
 
-    /** Adds an error status entry and logs the original error. */
+    /**
+     * Formats an error, switches the status icon to error, appends a red-tinted status entry,
+     * updates the footer status line, and logs the original error to console.
+     * @param error Original error value retained for console logging.
+     * @param origin Origin text included in the formatted message.
+     */
     public statusError(error: any, origin: string) {
         let message = QinHead.getErrorMessage(error, origin);
         this._footStatusText.innerText = this.getDisplayStatusMessage(message);
@@ -393,6 +456,7 @@ export class QinFrame {
         console.log(error);
     }
 
+    /** Returns only the first formatted status line for the constrained footer display. */
     private getDisplayStatusMessage(message: string): string {
         let firstBreak = message.indexOf("\n");
         if (firstBreak > -1) {
@@ -402,7 +466,10 @@ export class QinFrame {
         }
     }
 
-    /** Persists frame position and dimensions for the active screen size. */
+    /**
+     * Persists left/top/width/height as a comma-separated string under the title and
+     * active window-size-style configuration key.
+     */
     public saveFrameBounds() {
         let windowSizeStyle = QinSoul.skin.getWindowSizeStyle();
         const windowStyleConfigName = this.getFrameWindowStyleConfigName(windowSizeStyle);
@@ -417,18 +484,24 @@ export class QinFrame {
         this._qinWindow.saveConfig(windowStyleConfigName, frameBounds);
     }
 
-    /** Raises and focuses this frame. */
+    /**
+     * Raises this frame above desktop siblings through QinWindow.showElement(), then moves
+     * focus into the application iframe.
+     */
     public show() {
         this._qinWindow.showElement(this._divFrame);
         this._iframeBody.focus();
     }
 
-    /** Shows the root desktop menu frame. */
+    /** Delegates to the owning window to display the root desktop menu. */
     public showWindowMenu() {
         this._qinWindow.showMenu();
     }
 
-    /** Toggles the minimized state. */
+    /**
+     * Toggles a compact 180 px header-only state. Minimizing first restores from maximize;
+     * restoring reverses saved dimensions and body/footer display values.
+     */
     public toggleMinimized() {
         if (this._minimized) {
             this._divFrame.style.width = this._lastWidth + "px";
@@ -453,7 +526,10 @@ export class QinFrame {
         this._qinWindow.showElement(this._divFrame);
     }
 
-    /** Toggles the maximized state. */
+    /**
+     * Toggles to the desktop body bounds minus a 4 px gutter. Maximizing first restores from
+     * minimized state; restoring reuses dimensions remembered before maximize.
+     */
     public toggleMaximized() {
         if (this._maximized) {
             this._divFrame.style.width = this._lastWidth + "px";
@@ -482,17 +558,28 @@ export class QinFrame {
         return this._iframeBody.contentWindow.document;
     }
 
-    /** Creates a full-frame dialog. */
+    /**
+     * Creates a full-frame dialog backed by the iframe document.
+     * @param title Dialog title.
+     * @param divContent Content element moved into the dialog while it is shown.
+     */
     public newDialog(title: string, divContent: HTMLDivElement): QinFrameDialog {
         return new QinFrameDialog(this, title, divContent);
     }
 
-    /** Creates a context popup for the application frame. */
+    /**
+     * Creates an unmounted popup container for this frame.
+     * @param divContent Caller-owned content element wrapped by the popup.
+     */
     public newPopup(divContent: HTMLDivElement): QinFramePopup {
         return new QinFramePopup(this, divContent);
     }
 
-    /** Shows a single-button alert popup. */
+    /**
+     * Builds and shows a styled, default-positioned alert with an Ok button.
+     * Closing by the button or delayed popup focus handling dismisses the popup.
+     * @param message Text converted into separate rendered lines.
+     */
     public showAlert(message: string) {
         const divBody = document.createElement("div");
         const popup = this.newPopup(divBody);
@@ -516,7 +603,13 @@ export class QinFrame {
         popup.show();
     }
 
-    /** Shows a confirmation popup and resolves with the user's choice. */
+    /**
+     * Builds a confirmation popup with Ok/Cancel choices and resolves with true only when
+     * Ok was clicked. Dismissing the popup through any close callback path resolves false
+     * unless Ok changed the local confirmed flag first.
+     * @param message Text converted into separate rendered lines.
+     * @returns Promise resolved by the popup's close callback.
+     */
     public showDialog(message: string): Promise<boolean> {
         return new Promise((resolve) => {
             const divBody = document.createElement("div");
@@ -554,7 +647,11 @@ export class QinFrame {
         });
     }
 
-    /** Shows a formatted information popup. */
+    /**
+     * Shows a formatted information icon and message in a popup.
+     * @param info Information value accepted by QinHead.
+     * @param origin Origin text included in the formatted message.
+     */
     public showInfo(info: any, origin: string) {
         const divBody = document.createElement("div");
         const popup = this.newPopup(divBody);
@@ -588,7 +685,11 @@ export class QinFrame {
         popup.show();
     }
 
-    /** Shows a formatted error popup. */
+    /**
+     * Shows a formatted error icon and message in a popup.
+     * @param error Error value accepted by QinHead.
+     * @param origin Origin text included in the formatted message.
+     */
     public showError(error: any, origin: string) {
         const divBody = document.createElement("div");
         const popup = this.newPopup(divBody);
@@ -622,18 +723,25 @@ export class QinFrame {
         popup.show();
     }
 
+    /** Splits message text into a column of span elements for popup layout. */
     private newMessageLines(message: string): HTMLDivElement {
         return QinLegs.newColumn(
             QinBody.getTextLines(message).map((line) => QinLegs.newSpan(line))
         );
     }
 
-    /** Navigates the frame iframe to a URL. */
+    /**
+     * Sets the iframe src to the supplied URL. Relative or absolute navigation behavior is
+     * delegated to the browser iframe implementation.
+     */
     public navigate(url: string) {
         this._iframeBody.src = url;
     }
 
-    /** Persists bounds and removes this frame from the desktop. */
+    /**
+     * Saves current bounds, removes the root element and frame registry entry, and marks
+     * the frame as closed. This is the terminal desktop-lifecycle operation.
+     */
     public close() {
         this.saveFrameBounds();
         this._qinWindow.delChild(this._divFrame);
@@ -646,7 +754,10 @@ export class QinFrame {
         return this._wasClosed;
     }
 
-    /** Registers a callback for iframe focus gain. */
+    /**
+     * Registers a callback invoked after polling detects that the iframe becomes active.
+     * The callback is not called again until focus is lost and regained.
+     */
     public addOnFocusGain(func: Function) {
         if (!this._onFocusGain) {
             this._onFocusGain = [];
@@ -654,7 +765,7 @@ export class QinFrame {
         this._onFocusGain.push(func);
     }
 
-    /** Unregisters a focus-gain callback. */
+    /** Removes the first matching iframe focus-gain callback, if present. */
     public delOnFocusGain(func: Function) {
         if (!this._onFocusGain) {
             return;
@@ -665,7 +776,10 @@ export class QinFrame {
         }
     }
 
-    /** Registers a callback for iframe focus loss. */
+    /**
+     * Registers a callback invoked after polling detects that iframe focus is lost.
+     * This occurs only after a previously detected gain on the same polling cycle state.
+     */
     public addOnFocusLost(func: Function) {
         if (!this._onFocusLost) {
             this._onFocusLost = [];
@@ -673,7 +787,7 @@ export class QinFrame {
         this._onFocusLost.push(func);
     }
 
-    /** Unregisters a focus-loss callback. */
+    /** Removes the first matching iframe focus-loss callback, if present. */
     public delOnFocusLost(func: Function) {
         if (!this._onFocusLost) {
             return;

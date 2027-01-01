@@ -21,6 +21,13 @@ export class QinTable extends QinScroll {
 
     private _singleSelection: boolean;
 
+    /**
+     * Creates a block-level scrollable table.
+     *
+     * Head and initial lines are installed only when present; `singleSelection`
+     * defaults to false. The optional `isQindred` prefix namespaces the
+     * generated component identifier.
+     */
     public constructor(options?: QinTableSet, isQindred?: string) {
         super(null, (isQindred ? isQindred + "_" : "") + "table");
         this.styled({ display: "block" });
@@ -43,15 +50,18 @@ export class QinTable extends QinScroll {
         this._singleSelection = options?.singleSelection ?? false;
     }
 
+    /** Returns this scroll component's outer HTML element. */
     public override castedQine(): HTMLDivElement {
         return this.qinedHTML as HTMLDivElement;
     }
 
+    /** Applies CSS styles and preserves fluent QinTable chaining. */
     public override styled(styles: Partial<CSSStyleDeclaration>): QinTable {
         super.styled(styles);
         return this;
     }
 
+    /** Returns all body rows as text cells, in DOM row order. */
     public getLines(): string[][] {
         let result = [];
         this._elTBody.querySelectorAll("tr").forEach((tr) => {
@@ -60,10 +70,12 @@ export class QinTable extends QinScroll {
         return result;
     }
 
+    /** Returns the number of body rows currently in the table. */
     public getLinesSize(): number {
         return this._elTBody.querySelectorAll("tr").length;
     }
 
+    /** Returns one body row as text, or `null` when the index is outside the table. */
     public getLine(row: number): string[] {
         let lines = this._elTBody.querySelectorAll("tr");
         if (row < lines.length) {
@@ -80,6 +92,7 @@ export class QinTable extends QinScroll {
         return result;
     }
 
+    /** Replaces every header cell and resets the header DOM. */
     public setHead(head: string[]): void {
         this._elTHeadRow.innerHTML = "";
         for (const cell of head) {
@@ -90,6 +103,7 @@ export class QinTable extends QinScroll {
         }
     }
 
+    /** Reads the current header labels in column order. */
     public getHead(): string[] {
         let result = [];
         this._elTHeadRow.querySelectorAll("th").forEach((th) => {
@@ -98,6 +112,7 @@ export class QinTable extends QinScroll {
         return result;
     }
 
+    /** Appends one header label. */
     public addHead(head: string): void {
         let th = document.createElement("th");
         th.innerText = head;
@@ -105,6 +120,12 @@ export class QinTable extends QinScroll {
         this._elTHeadRow.appendChild(th);
     }
 
+    /**
+     * Replaces all body rows.
+     *
+     * Existing rows are deleted first, then each input array is converted to
+     * a row through `addLine`.
+     */
     public setLines(lines: string[][]): void {
         this.delLines();
         for (const line of lines) {
@@ -112,6 +133,12 @@ export class QinTable extends QinScroll {
         }
     }
 
+    /**
+     * Replaces values in an existing row.
+     *
+     * Only the supplied leading columns are updated; extra values beyond the
+     * current number of cells are ignored.
+     */
     public setLine(row: number, values: string[]) {
         let lines = this._elTBody.querySelectorAll("tr");
         let rowElement = lines[row];
@@ -121,6 +148,13 @@ export class QinTable extends QinScroll {
         }
     }
 
+    /**
+     * Appends a row.
+     *
+     * Falsy cells become empty strings, and other values are converted with
+     * `toString`. Attached row/cell action lists receive live, zero-based
+     * row/column coordinates.
+     */
     public addLine(line: any[]): void {
         const tr = document.createElement("tr");
         if (this._linesSize % 2 === 0) {
@@ -189,16 +223,19 @@ export class QinTable extends QinScroll {
         this._linesSize++;
     }
 
+    /** Removes all body rows and resets row-number parity. */
     public delLines() {
         this._elTBody.innerHTML = "";
         this._linesSize = 0;
     }
 
+    /** Removes the row at the given DOM index. */
     public delLine(row: number) {
         let lines = this._elTBody.querySelectorAll("tr");
         this._elTBody.removeChild(lines[row]);
     }
 
+    /** Selects a row, clearing all selections first in single-selection mode. */
     public select(row: number) {
         if (this._singleSelection) {
             this.unselectAll();
@@ -211,6 +248,7 @@ export class QinTable extends QinScroll {
         }
     }
 
+    /** Clears the visual selection of one row. */
     public unselect(row: number) {
         let lines = this._elTBody.querySelectorAll("tr");
         if (row < lines.length) {
@@ -220,6 +258,7 @@ export class QinTable extends QinScroll {
         }
     }
 
+    /** Clears visual selection for every row. */
     public unselectAll() {
         let lines = this._elTBody.querySelectorAll("tr");
         lines.forEach((tr) => {
@@ -229,6 +268,11 @@ export class QinTable extends QinScroll {
         });
     }
 
+    /**
+     * Scrolls the row into view only when it is outside the visible scroll area.
+     *
+     * Tables without scrolling always report their rows as visible.
+     */
     public scrollTo(row: number) {
         let index = 0;
         this._elTBody.querySelectorAll("tr").forEach((tr) => {
@@ -256,6 +300,7 @@ export class QinTable extends QinScroll {
         return true;
     }
 
+    /** Registers a main-button callback for whole-row activation. */
     public addOnLineMainAct(act: QinTableOnLineAct): void {
         if (!this._onLineMainAct) {
             this._onLineMainAct = [];
@@ -263,6 +308,7 @@ export class QinTable extends QinScroll {
         this._onLineMainAct.push(act);
     }
 
+    /** Removes one previously registered whole-row main-button callback. */
     public delOnLineMainAct(act: QinTableOnLineAct): void {
         if (this._onLineMainAct) {
             const index = this._onLineMainAct.indexOf(act);
@@ -272,6 +318,7 @@ export class QinTable extends QinScroll {
         }
     }
 
+    /** Registers a middle-button callback for whole-row activation. */
     public addOnLineMidiAct(act: QinTableOnLineAct): void {
         if (!this._onLineMidiAct) {
             this._onLineMidiAct = [];
@@ -279,6 +326,7 @@ export class QinTable extends QinScroll {
         this._onLineMidiAct.push(act);
     }
 
+    /** Removes one previously registered whole-row middle-button callback. */
     public delOnLineMidiAct(act: QinTableOnLineAct): void {
         if (this._onLineMidiAct) {
             const index = this._onLineMidiAct.indexOf(act);
@@ -288,6 +336,7 @@ export class QinTable extends QinScroll {
         }
     }
 
+    /** Registers a menu-button callback for whole-row activation. */
     public addOnLineMenuAct(act: QinTableOnLineAct): void {
         if (!this._onLineMenuAct) {
             this._onLineMenuAct = [];
@@ -295,6 +344,7 @@ export class QinTable extends QinScroll {
         this._onLineMenuAct.push(act);
     }
 
+    /** Removes one previously registered whole-row menu-button callback. */
     public delOnLineMenuAct(act: QinTableOnLineAct): void {
         if (this._onLineMenuAct) {
             const index = this._onLineMenuAct.indexOf(act);
@@ -304,6 +354,7 @@ export class QinTable extends QinScroll {
         }
     }
 
+    /** Registers a main-button callback for individual-cell activation. */
     public addOnColumnMainAct(act: QinTableOnColumnAct): void {
         if (!this._onColumnMainAct) {
             this._onColumnMainAct = [];
@@ -311,6 +362,7 @@ export class QinTable extends QinScroll {
         this._onColumnMainAct.push(act);
     }
 
+    /** Removes one previously registered cell main-button callback. */
     public delOnColumnMainAct(act: QinTableOnColumnAct): void {
         if (this._onColumnMainAct) {
             const index = this._onColumnMainAct.indexOf(act);
@@ -320,6 +372,7 @@ export class QinTable extends QinScroll {
         }
     }
 
+    /** Registers a middle-button callback for individual-cell activation. */
     public addOnColumnMidiAct(act: QinTableOnColumnAct): void {
         if (!this._onColumnMidiAct) {
             this._onColumnMidiAct = [];
@@ -327,6 +380,7 @@ export class QinTable extends QinScroll {
         this._onColumnMidiAct.push(act);
     }
 
+    /** Removes one previously registered cell middle-button callback. */
     public delOnColumnMidiAct(act: QinTableOnColumnAct): void {
         if (this._onColumnMidiAct) {
             const index = this._onColumnMidiAct.indexOf(act);
@@ -336,6 +390,7 @@ export class QinTable extends QinScroll {
         }
     }
 
+    /** Registers a menu-button callback for individual-cell activation. */
     public addOnColumnMenuAct(act: QinTableOnColumnAct): void {
         if (!this._onColumnMenuAct) {
             this._onColumnMenuAct = [];
@@ -343,6 +398,7 @@ export class QinTable extends QinScroll {
         this._onColumnMenuAct.push(act);
     }
 
+    /** Removes one previously registered cell menu-button callback. */
     public delOnColumnMenuAct(act: QinTableOnColumnAct): void {
         if (this._onColumnMenuAct) {
             const index = this._onColumnMenuAct.indexOf(act);
@@ -353,16 +409,30 @@ export class QinTable extends QinScroll {
     }
 }
 
-/** Initial table content and selection behavior. */
+/**
+ * Initial table content and selection behavior.
+ *
+ * `head` supplies header labels, `lines` supplies initial body rows, and
+ * `singleSelection` makes `select` clear prior row selections first.
+ */
 export type QinTableSet = {
     head?: string[];
     lines?: string[][];
     singleSelection?: boolean;
 };
 
-/** Callback for an action triggered on a table row. */
+/**
+ * Callback for an action triggered on a table row.
+ *
+ * `row` is the live DOM row index and `values` is a snapshot of the row's
+ * text cells at callback time.
+ */
 export type QinTableOnLineAct = (row: number, values: string[]) => void;
-/** Callback for an action triggered on a table cell. */
+/**
+ * Callback for an action triggered on a table cell.
+ *
+ * `row` and `column` are zero-based DOM indexes; `value` is the cell's text.
+ */
 export type QinTableOnColumnAct = (row: number, column: number, value: string) => void;
 
 const styles = {

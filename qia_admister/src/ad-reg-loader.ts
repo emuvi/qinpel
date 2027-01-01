@@ -4,14 +4,24 @@ import { AdRegCalls } from "./ad-reg-calls";
 import { AdRegister } from "./ad-register";
 import { AdSelect } from "./ad-select";
 
-/** Builds register selects and loads table rows or a single refreshed row. */
+/**
+ * Builds selects from register configuration and applies their results to the UI.
+ *
+ * Base and launch filters are combined with optional search clauses and
+ * additional exact-match values; the shared select is capped at 300 rows.
+ */
 export class AdRegLoader {
     private _reg: AdRegister;
 
+    /** Binds this loader to its register. */
     public constructor(register: AdRegister) {
         this._reg = register;
     }
 
+    /**
+     * Re-queries the selected record using the model's key fields and replaces
+     * its current field values when a row is found.
+     */
     public refresh(): Promise<void> {
         return new Promise<void>((resolve, reject) => {
             const query = this.mountSelect(false);
@@ -42,6 +52,10 @@ export class AdRegLoader {
         });
     }
 
+    /**
+     * Runs the current search, clears table selection and rows, then displays
+     * the returned rows (or a no-results notification).
+     */
     public load(): Promise<void> {
         return new Promise<void>((resolve, reject) => {
             const query = this.mountSelect();
@@ -66,6 +80,13 @@ export class AdRegLoader {
         });
     }
 
+    /**
+     * Combines register defaults, launch restrictions, search clauses, and
+     * optional exact-match values into the select request.
+     *
+     * Search clauses may be omitted for key-based refreshes. Additional values
+     * are appended as AND/equality conditions.
+     */
     public mountSelect(addSearchFilters: boolean = true, plusFilters: Valued[] = null): AdSelect {
         let registry = this._reg.registry;
         let fieldList = this._reg.model.typedList;

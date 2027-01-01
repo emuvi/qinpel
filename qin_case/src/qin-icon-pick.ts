@@ -10,6 +10,11 @@ export class QinIconPick extends QinEdit<QinAsset> {
     
     private _readOnly = false;
 
+    /**
+     * Creates an icon-only selection editor.
+     * @param options Initial asset, icon or cell collections, and read-only state.
+     * @param isQindred Optional name prefix used to derive the component ID.
+     */
     public constructor(options?: QinIconPickSet, isQindred?: string) {
         super(undefined, (isQindred ? isQindred + "_" : "") + "icon-pick", new QinLine());
         if (options?.icons) {
@@ -30,28 +35,34 @@ export class QinIconPick extends QinEdit<QinAsset> {
         }
     }
 
+    /** Returns the QinLine wrapper used to host icon cells. */
     public override castedQine(): QinLine {
         return this.qinedBase as QinLine;
     }
 
+    /** Declares that this control stores character-like asset data. */
     public override getNature(): Nature {
         return Nature.Chars;
     }
 
+    /** This control changes only through its icon-cell actions. */
     public override mayChange(): HTMLElement[] {
         return [];
     }
 
+    /** Applies read-only styling and prevents cell selection changes. */
     public override turnReadOnly(): void {
         this._readOnly = true;
         this.styleAsReadOnly();
     }
 
+    /** Applies editable styling and permits cell selection changes. */
     public override turnEditable(): void {
         this._readOnly = false;
         this.styleAsEditable();
     }
 
+    /** Reports whether icon selection is currently enabled. */
     public override isEditable(): boolean {
         return !this._readOnly;
     }
@@ -79,10 +90,15 @@ export class QinIconPick extends QinEdit<QinAsset> {
         }
     }
 
+    /** Creates a fresh QinIconCell and adds it to the selection line. */
     public addIcon(icon: QinIcon) {
         this.addCell(new QinIconCell(icon));
     }
 
+    /**
+     * Installs an existing icon cell and wires it to the single-selection behavior.
+     * @remarks Clicking a cell replaces the selected state rather than toggling the current selection.
+     */
     public addCell(cell: QinIconCell) {
         cell.addActionMain(_ => {
             if (this.isEditable()) {
@@ -92,12 +108,14 @@ export class QinIconPick extends QinEdit<QinAsset> {
         cell.install(this.qinedBase);
     }
 
+    /** Applies CSS declarations and returns this instance for fluent chaining. */
     public override styled(styles: Partial<CSSStyleDeclaration>): QinIconPick {
         super.styled(styles);
         return this;
     }
 }
 
+/** Constructor options for QinIconPick. */
 export type QinIconPickSet = {
     initial?: QinAsset;
     icons?: QinIcon[];

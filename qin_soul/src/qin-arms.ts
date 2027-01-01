@@ -3,19 +3,40 @@ import { QinPoint, QinSkin } from "./qin-skin";
 /** Callback invoked with a normalized Qinpel event result. */
 export type QinWaiter<T> = (result: T) => void;
 
-/** Ordered collection of callbacks that can be sent a shared result. */
+/**
+ * An ordered, reusable collection of callbacks for a single shared result.
+ * `put` and `del` mutate the collection in place and return it, allowing
+ * waiters to be composed in small configuration chains. `send` iterates
+ * snapshot-independent live callback order and forwards the supplied result
+ * without changing or clearing the registered callbacks.
+ *
+ * @typeParam T - Result value delivered to every registered waiter.
+ */
 export class QinWaiters<T> {
+    /** Callbacks retained by this collection, in registration order. */
     private _waiters: QinWaiter<T>[];
 
+    /**
+     * Creates a waiter collection, optionally seeding it with existing callbacks.
+     * @param initial Optional callbacks to retain from creation.
+     */
     public constructor(initial?: QinWaiter<T>[]) {
         this._waiters = initial ? initial : [];
     }
 
+    /**
+     * Appends a callback and returns this collection for fluent configuration.
+     * Duplicate callback references are retained unless removed explicitly.
+     */
     public put(waiter: QinWaiter<T>): QinWaiters<T> {
         this._waiters.push(waiter);
         return this;
     }
 
+    /**
+     * Removes the first matching callback reference, if present.
+     * @returns This collection to support chained configuration.
+     */
     public del(waiter: QinWaiter<T>): QinWaiters<T> {
         const index = this._waiters.indexOf(waiter);
         if (index !== -1) {
@@ -24,15 +45,27 @@ export class QinWaiters<T> {
         return this;
     }
 
+    /**
+     * Reports whether a callback is registered.
+     * @remarks The implementation checks for an index greater than zero, so
+     * a callback at index zero is not considered present. This observable
+     * behavior is preserved for compatibility.
+     */
     public has(waiter: QinWaiter<T>): boolean {
         return this._waiters.indexOf(waiter) > 0;
     }
 
+    /** Removes every callback and returns this collection for reuse. */
     public clean(): QinWaiters<T> {
         this._waiters.length = 0;
         return this;
     }
 
+    /**
+     * Sends one shared result to each registered callback in array order.
+     * Callbacks are invoked synchronously; exceptions propagate to the caller.
+     * @param result Value forwarded to every waiter.
+     */
     public send(result: any) {
         for (const waiter of this._waiters) {
             waiter(result);
@@ -40,23 +73,51 @@ export class QinWaiters<T> {
     }
 }
 
-/** Input category used to distinguish main, midi, and menu interactions. */
+/**
+ * Interaction category resolved from native keyboard, mouse, or touch input.
+ * Main, MIDI, and menu gestures are intentionally independent transport
+ * channels, so wrappers may consume only the category they expose.
+ */
 export enum QinActionKind {
+    /** Primary activation: Enter/Return, left mouse, or one touch. */
     MAIN = "MAIN",
+    /** Secondary transport shortcut: Ctrl+Alt+Space, middle mouse, or three touches. */
     MIDI = "MIDI",
+    /** Context/auxiliary transport: Ctrl+Space, right mouse, or two touches. */
     MENU = "MENU",
 }
 
-/** Normalized keyboard, mouse, and touch event with target and gesture helpers. */
+/**
+ * Transport-neutral view of a native keyboard, mouse, or touch event.
+ *
+ * Instances distinguish whether the native event begins or ends a gesture,
+ * retain the element where the Qinpel listener was attached, expose the
+ * native event target, and normalize button/finger, modifier, key, point,
+ * double, and long classifications. Specialized action wrappers consume
+ * these properties and mark `stop` on matching start/end phases.
+ */
 export class QinEvent {
+    /** Element on which the Qinpel listener was registered. */
     private _origin: HTMLElement;
+    /** True for down/start native events and false for up/end native events. */
     private _start: boolean;
+    /** Native keyboard event, or null when this instance represents pointing. */
     private _eventKey: KeyboardEvent = null;
+    /** Native mouse event, or null for other input kinds. */
     private _eventMouse: MouseEvent = null;
+    /** Native touch event, or null for other input kinds. */
     private _eventTouch: TouchEvent = null;
+    /** Normalized client-space position for mouse or touch input. */
     private _point: QinPoint = null;
+    /** Native-event propagation suppression flag set by `done`. */
     private _stop: boolean = false;
 
+    /**
+     * Wraps native input for an attached origin element.
+     * @param origin Element whose listener created this normalized event.
+     * @param isStart True for keydown/mousedown/touchstart; false for release/end.
+     * @param kind One native event variant and no more than one active variant.
+     */
     public constructor(origin: HTMLElement, isStart: boolean, kind: QinEventType) {
         this._origin = origin;
         this._start = isStart;
@@ -70,14 +131,17 @@ export class QinEvent {
         }
     }
 
+    /** True while handling a start/down phase; false while handling end/up. */
     public get isStart(): boolean {
         return this._start;
     }
 
+    /** The element where this normalized event's listener was attached. */
     public get fromOrigin(): any {
         return this._origin;
     }
 
+    /** Native event target: keyboard, mouse, or touch target, whichever is present. */
     public get fromTarget(): any {
         if (this._eventKey) {
             return this._eventKey.target;
@@ -89,18 +153,22 @@ export class QinEvent {
         return null;
     }
 
+    /** True when this event is backed by a keyboard event. */
     public get isTyping(): boolean {
         return !!this._eventKey;
     }
 
+    /** True when this event contains mouse or touch input. */
     public get isPointing(): boolean {
         return !!(this._eventMouse || this._eventTouch);
     }
 
+    /** True when a mouse/touch position could be normalized into `point`. */
     public get hasPointing(): boolean {
         return !!this._point;
     }
 
+    /** Alt modifier state, or false when no supported native event exposes it. */
     public get hasAlt(): boolean {
         if (this._eventKey) {
             return this._eventKey.altKey;
@@ -112,6 +180,7 @@ export class QinEvent {
         return false;
     }
 
+    /** Control modifier state for keyboard or pointing input. */
     public get hasCtrl(): boolean {
         if (this._eventKey) {
             return this._eventKey.ctrlKey;
@@ -123,6 +192,7 @@ export class QinEvent {
         return false;
     }
 
+    /** Shift modifier state for keyboard or pointing input. */
     public get hasShift(): boolean {
         if (this._eventKey) {
             return this._eventKey.shiftKey;
@@ -134,6 +204,7 @@ export class QinEvent {
         return false;
     }
 
+    /** Meta/command modifier state for keyboard or pointing input. */
     public get hasMeta(): boolean {
         if (this._eventKey) {
             return this._eventKey.metaKey;
@@ -145,6 +216,7 @@ export class QinEvent {
         return false;
     }
 
+    /** Uppercase keyboard key name, or null for non-keyboard input. */
     public get keyPressed(): string {
         if (this._eventKey) {
             return this._eventKey.key.toUpperCase();
@@ -152,18 +224,22 @@ export class QinEvent {
         return null;
     }
 
+    /** True for Enter or the legacy `keyCode === 13` form. */
     public get isEnter(): boolean {
         return isKeyEnter(this._eventKey);
     }
 
+    /** True for Escape/Esc or the legacy `keyCode === 27` form. */
     public get isEscape(): boolean {
         return isKeyEscape(this._eventKey);
     }
 
+    /** True for Space/Spacebar or the legacy `keyCode === 32` form. */
     public get isSpace(): boolean {
         return isKeySpace(this._eventKey);
     }
 
+    /** True when mouse/touch timing is within the normalized double threshold. */
     public get isDouble(): boolean {
         if (this._eventMouse) {
             return isEventMouseDouble(this._start, this._eventMouse);
@@ -173,6 +249,7 @@ export class QinEvent {
         return false;
     }
 
+    /** True when mouse/touch timing is beyond the normalized long threshold. */
     public get isLong(): boolean {
         if (this._eventMouse) {
             return isEventMouseLong(this._start, this._eventMouse);
@@ -182,46 +259,57 @@ export class QinEvent {
         return false;
     }
 
+    /** Normalized point for mouse or touch input, or null. */
     public get point(): QinPoint {
         return this._point;
     }
 
+    /** X coordinate of the normalized point, or undefined if absent. */
     public get pointX(): number {
         return this._point?.posX;
     }
 
+    /** Y coordinate of the normalized point, or undefined if absent. */
     public get pointY(): number {
         return this._point?.posY;
     }
 
+    /** True for mouse button 0 (normally primary/left). */
     public get isFirstButton(): boolean {
         return isFirstButton(this._eventMouse);
     }
 
+    /** True for mouse button 1 (normally middle). */
     public get isMiddleButton(): boolean {
         return isMiddleButton(this._eventMouse);
     }
 
+    /** True for mouse button 2 (normally secondary/right). */
     public get isSecondButton(): boolean {
         return isSecondButton(this._eventMouse);
     }
 
+    /** True when the touch event reports one changed finger. */
     public get isOneFinger(): boolean {
         return isOneFinger(this._eventTouch);
     }
 
+    /** True when the touch event reports two changed fingers. */
     public get isTwoFingers(): boolean {
         return isTwoFingers(this._eventTouch);
     }
 
+    /** True when the touch event reports three changed fingers. */
     public get isThreeFingers(): boolean {
         return isThreeFingers(this._eventTouch);
     }
 
+    /** True when the touch event reports four changed fingers. */
     public get isFourFingers(): boolean {
         return isFourFingers(this._eventTouch);
     }
 
+    /** Master gesture: Ctrl+Enter for keyboard, or primary double for pointing. */
     public get isMaster(): boolean {
         if (this.isTyping) {
             return this.hasCtrl && this.isEnter;
@@ -232,6 +320,7 @@ export class QinEvent {
         }
     }
 
+    /** True when this event belongs to the primary MAIN channel. */
     public get isMain(): boolean {
         if (this._eventKey) {
             return isMainKey(this._eventKey);
@@ -243,22 +332,27 @@ export class QinEvent {
         return false;
     }
 
+    /** True only for a keyboard Enter/Return MAIN event. */
     public get isMainKey(): boolean {
         return isMainKey(this._eventKey);
     }
 
+    /** True only for a primary-mouse MAIN event. */
     public get isMainMouse(): boolean {
         return isMainMouse(this._eventMouse);
     }
 
+    /** True only for a one-finger MAIN event. */
     public get isMainTouch(): boolean {
         return isMainTouch(this._eventTouch);
     }
 
+    /** True for primary-mouse or one-finger pointing channels. */
     public get isMainPoint(): boolean {
         return isMainMouse(this._eventMouse) || isMainTouch(this._eventTouch);
     }
 
+    /** True when this event belongs to the MIDI channel. */
     public get isMidi(): boolean {
         if (this._eventKey) {
             return isMidiKey(this._eventKey);
@@ -270,18 +364,22 @@ export class QinEvent {
         return false;
     }
 
+    /** True for Ctrl+Alt+Space MIDI keyboard input. */
     public get isMidiKey(): boolean {
         return isMidiKey(this._eventKey);
     }
 
+    /** True for middle-mouse MIDI input. */
     public get isMidiMouse(): boolean {
         return isMidiMouse(this._eventMouse);
     }
 
+    /** True for three-finger MIDI touch input. */
     public get isMidiTouch(): boolean {
         return isMidiTouch(this._eventTouch);
     }
 
+    /** True for middle-mouse or three-finger MIDI pointing. */
     public get isMidiPoint(): boolean {
         if (this._eventMouse) {
             return isMidiMouse(this._eventMouse);
@@ -291,6 +389,7 @@ export class QinEvent {
         return false;
     }
 
+    /** True when this event belongs to the MENU channel. */
     public get isMenu(): boolean {
         if (this._eventKey) {
             return isMenuKey(this._eventKey);
@@ -302,18 +401,22 @@ export class QinEvent {
         return false;
     }
 
+    /** True for Ctrl+Space MENU keyboard input. */
     public get isMenuKey(): boolean {
         return isMenuKey(this._eventKey);
     }
 
+    /** True for right-mouse MENU input. */
     public get isMenuMouse(): boolean {
         return isMenuMouse(this._eventMouse);
     }
 
+    /** True for two-finger MENU touch input. */
     public get isMenuTouch(): boolean {
         return isMenuTouch(this._eventTouch);
     }
 
+    /** True for right-mouse or two-finger MENU pointing. */
     public get isMenuPoint(): boolean {
         if (this._eventMouse) {
             return isMenuMouse(this._eventMouse);
@@ -323,40 +426,75 @@ export class QinEvent {
         return false;
     }
 
+    /** True after `done()` requests cancellation of native propagation. */
     public get stop(): boolean {
         return this._stop;
     }
 
+    /**
+     * Marks this event as consumed, causing the native listener wrapper to
+     * prevent the default action and stop propagation.
+     */
     public done() {
         this._stop = true;
     }
 
+    /**
+     * Tests the native keyboard key against a caller-provided uppercase key list.
+     * @param list Key names or values to match case-insensitively by uppercase.
+     */
     public isKeyIn(list: string[]): boolean {
         return isKeyInList(this._eventKey, list);
     }
 }
 
-/** Optional native events used to construct a QinEvent. */
+/**
+ * Optional native events accepted while constructing a QinEvent.
+ * Normally exactly one variant is supplied; the constructor reads keyboard,
+ * mouse, and touch variants independently and prioritizes mouse before touch
+ * for the normalized point.
+ */
 export type QinEventType = {
     eventKey?: KeyboardEvent;
     eventMouse?: MouseEvent;
     eventTouch?: TouchEvent;
 };
 
-/** Callback contract for an action attached through QinArms. */
+/**
+ * Callback contract for an action attached through QinArms.
+ * The callback receives one normalized event and may call `done()` to suppress
+ * the corresponding native event's default behavior and propagation.
+ */
 export type QinAction = (event: QinEvent) => void;
 
+/** Pointer callback receiving the native mouse/touch event, or no argument for scroller start. */
 type QinPointerCaller = (event?: MouseEvent | TouchEvent) => void | boolean;
 
-/** Optional pointer callbacks for double-click, long-press, and drag gestures. */
+/**
+ * Optional callbacks for pointer gesture phases and recognition.
+ * - `onDouble` is checked at gesture start and close.
+ * - `onLong` is checked at gesture start and close.
+ * - `onStart`/`onMove`/`onEnd` wrap drag, resize, and scroll transport.
+ */
 export class QinPointerCalls {
+    /** Called when a pointer sequence matches the double-timing threshold. */
     onDouble?: QinPointerCaller;
+    /** Called when a pointer sequence matches the long-timing threshold. */
     onLong?: QinPointerCaller;
+    /** Called once after a successful drag/resize/scroll gesture begins. */
     onStart?: QinPointerCaller;
+    /** Called after each document-level pointer-move update. */
     onMove?: QinPointerCaller;
+    /** Called after pointer release closes an active transform gesture. */
     onEnd?: QinPointerCaller;
 }
 
+/**
+ * Cancels both the native default action and event propagation.
+ * `preventDefault` is attempted first, followed by `stopPropagation`; the
+ * implementation also sets `cancelBubble` for the legacy bubbling transport.
+ * @returns Always false so callers can conveniently return this result.
+ */
 function stopEvent(event: any) {
     if (event.preventDefault) {
         event.preventDefault();
@@ -364,6 +502,11 @@ function stopEvent(event: any) {
     return stopPropagation(event);
 }
 
+/**
+ * Stops native propagation and marks the legacy bubble flag.
+ * This helper does not call `preventDefault`.
+ * @returns Always false.
+ */
 function stopPropagation(event: any) {
     if (event.stopPropagation) {
         event.stopPropagation();
@@ -372,9 +515,13 @@ function stopPropagation(event: any) {
     return false;
 }
 
+/** Previous mouse event used to derive double/long timing and pointer history. */
 let lastEventMouse: MouseEvent = null;
+/** Previous touch event used to derive double/long timing and pointer history. */
 let lastEventTouch: TouchEvent = null;
+/** Most recently observed mouse event during non-start point normalization. */
 let actualEventMouse: MouseEvent = null;
+/** Most recently observed touch event during non-start point normalization. */
 let actualEventTouch: TouchEvent = null;
 
 function getEventPointerPoint(isStart: boolean, ev: MouseEvent | TouchEvent): QinPoint {
@@ -619,6 +766,11 @@ function isMenuTouch(ev: TouchEvent): boolean {
     return isTwoFingers(ev);
 }
 
+/**
+ * Registers the complete keyboard, mouse, and touch transport on one element.
+ * Each native start/end phase becomes a `QinEvent`; the callback is invoked
+ * directly for every phase, and only `done()` suppresses that native event.
+ */
 function addAction(origin: HTMLElement, action: QinAction) {
     origin.addEventListener("keydown", actKeyDown);
     origin.addEventListener("keyup", actKeyUp);
@@ -970,6 +1122,12 @@ function addActionsKey(keyList: string[], origins: HTMLElement[], action: QinAct
     }
 }
 
+/**
+ * Attaches mouse/touch document-level drag transport to one target.
+ * On start it snapshots target left/top and pointer position, hides iframes,
+ * and clamps subsequent target coordinates to zero or greater. Dragging ends
+ * by clearing document handlers and restoring QinSkin frame/selection state.
+ */
 function addMover(sources: HTMLElement[], target: HTMLElement, pointerCalls?: QinPointerCalls) {
     let dragInitEventX = 0;
     let dragInitEventY = 0;
@@ -1033,6 +1191,11 @@ function addMover(sources: HTMLElement[], target: HTMLElement, pointerCalls?: Qi
     }
 }
 
+/**
+ * Attaches mouse/touch document-level resize transport to one target.
+ * It snapshots initial width/height and pointer position, updates size with
+ * a 10-pixel minimum per dimension, and routes closure through QinSkin cleanup.
+ */
 function addResizer(sources: HTMLElement[], target: HTMLElement, pointerCalls?: QinPointerCalls) {
     let dragInitEventX = 0;
     let dragInitEventY = 0;
@@ -1095,6 +1258,11 @@ function addResizer(sources: HTMLElement[], target: HTMLElement, pointerCalls?: 
     }
 }
 
+/**
+ * Converts pointer movement over a target into scroll-position transport.
+ * Start snapshots pointer and scroll coordinates; movement reverses pointer
+ * delta into `scrollLeft`/`scrollTop`, preserving native drag prevention.
+ */
 function addScroller(target: HTMLElement, pointerCalls?: QinPointerCalls) {
     let dragInitX = 0;
     let dragInitY = 0;
@@ -1151,6 +1319,11 @@ function addScroller(target: HTMLElement, pointerCalls?: QinPointerCalls) {
     }
 }
 
+/**
+ * Shared pointer-transform close sequence.
+ * Removes document move/end handlers, restores QinSkin iframe/selection state,
+ * checks end-phase double/long callbacks, invokes `onEnd`, and cancels the native event.
+ */
 function onTransformCloser(ev: MouseEvent | TouchEvent, pointerCalls?: QinPointerCalls) {
     document.ontouchmove = null;
     document.onmousemove = null;
@@ -1170,6 +1343,13 @@ function onTransformCloser(ev: MouseEvent | TouchEvent, pointerCalls?: QinPointe
     return stopEvent(ev);
 }
 
+/**
+ * Recursively attaches focus-in and focus-out listeners to tab-indexed elements.
+ * Descendants are visited regardless of the parent's tab-stop status.
+ * @param el Root element to inspect.
+ * @param actIn Optional focus-in listener.
+ * @param actOut Optional focus-out listener.
+ */
 function putOnAllTabStop(el: HTMLElement, actIn: (this: HTMLElement, ev: FocusEvent) => any, actOut: (this: HTMLElement, ev: FocusEvent) => any) {
     if (el.tabIndex != null && el.tabIndex != undefined) {
         if (actIn) {
@@ -1186,71 +1366,143 @@ function putOnAllTabStop(el: HTMLElement, actIn: (this: HTMLElement, ev: FocusEv
     }
 }
 
-/** Public keyboard, mouse, touch, drag, resize, scroll, and tab-stop API. */
+/**
+ * Public keyboard, mouse, touch, drag, resize, scroll, and tab-stop API.
+ *
+ * The object is a function registry, not a stateful class: action helpers add
+ * native listeners, pointer helpers install document-level transform handlers,
+ * and classification helpers are pure reads of the supplied native event except
+ * for point and gesture timing functions that maintain module-level history.
+ */
 export const QinArms = {
+    /** Cancels native default behavior and propagation. */
     stopEvent,
+    /** Dispatches mouse or touch point normalization by native event type. */
     getEventPointerPoint,
+    /** Normalizes mouse client coordinates and advances mouse gesture history. */
     getEventMousePoint,
+    /** Normalizes the midpoint of changed touch coordinates and advances touch history. */
     getEventTouchPoint,
+    /** Dispatches the double-timing classifier for mouse or touch. */
     isEventPointerDouble,
+    /** Reports mouse events less than 450 ms after prior mouse history. */
     isEventMouseDouble,
+    /** Reports touch events less than 450 ms after prior touch history. */
     isEventTouchDouble,
+    /** Dispatches the long-timing classifier for mouse or touch. */
     isEventPointerLong,
+    /** Reports mouse events more than 840 ms after prior mouse history. */
     isEventMouseLong,
+    /** Reports touch events more than 840 ms after prior touch history. */
     isEventTouchLong,
+    /** Tests whether a keyboard event key is present in the supplied list. */
     isKeyInList,
+    /** Recognizes Enter/Return by key name or legacy key code 13. */
     isKeyEnter,
+    /** Recognizes Escape/Esc by key name or legacy key code 27. */
     isKeyEscape,
+    /** Recognizes Space/Spacebar by key name or legacy key code 32. */
     isKeySpace,
+    /** Reports native mouse button 0. */
     isFirstButton,
+    /** Reports native mouse button 1. */
     isMiddleButton,
+    /** Reports native mouse button 2. */
     isSecondButton,
+    /** Reports one changed touch finger. */
     isOneFinger,
+    /** Reports two changed touch fingers. */
     isTwoFingers,
+    /** Reports three changed touch fingers. */
     isThreeFingers,
+    /** Reports four changed touch fingers. */
     isFourFingers,
+    /** Reports primary-mouse MAIN transport. */
     isMainMouse,
+    /** Reports one-finger MAIN transport. */
     isMainTouch,
+    /** Reports middle-mouse MIDI transport. */
     isMidiMouse,
+    /** Reports three-finger MIDI transport. */
     isMidiTouch,
+    /** Reports right-mouse MENU transport. */
     isMenuMouse,
+    /** Reports two-finger MENU transport. */
     isMenuTouch,
+    /** Registers every keyboard, mouse, and touch phase on one element. */
     addAction,
+    /** Registers MAIN completion actions for keyboard, mouse, or touch. */
     addActionMain,
+    /** Registers Enter/Return MAIN keyboard completion. */
     addActionMainKey,
+    /** Registers left-mouse MAIN completion. */
     addActionMainMouse,
+    /** Registers one-finger MAIN touch completion. */
     addActionMainTouch,
+    /** Registers left-mouse or one-finger MAIN pointing completion. */
     addActionMainPoint,
+    /** Registers MIDI completion across keyboard, mouse, or touch. */
     addActionMidi,
+    /** Registers Ctrl+Alt+Space MIDI keyboard completion. */
     addActionMidiKey,
+    /** Registers middle-mouse MIDI completion. */
     addActionMidiMouse,
+    /** Registers three-finger MIDI touch completion. */
     addActionMidiTouch,
+    /** Registers middle-mouse or three-finger MIDI pointing completion. */
     addActionMidiPoint,
+    /** Registers MENU completion across keyboard, mouse, or touch. */
     addActionMenu,
+    /** Registers Ctrl+Space MENU keyboard completion. */
     addActionMenuKey,
+    /** Registers right-mouse MENU completion. */
     addActionMenuMouse,
+    /** Registers two-finger MENU touch completion. */
     addActionMenuTouch,
+    /** Registers right-mouse or two-finger MENU pointing completion. */
     addActionMenuPoint,
+    /** Registers completion when key-up or key-down matches a key list. */
     addActionKey,
+    /** Registers an action across multiple origin elements. */
     addActions,
+    /** Registers MAIN completion actions across multiple origins. */
     addActionsMain,
+    /** Registers MAIN keyboard completion across multiple origins. */
     addActionsMainKey,
+    /** Registers MAIN mouse completion across multiple origins. */
     addActionsMainMouse,
+    /** Registers MAIN touch completion across multiple origins. */
     addActionsMainTouch,
+    /** Registers MAIN pointing completion across multiple origins. */
     addActionsMainPoint,
+    /** Registers MIDI completion actions across multiple origins. */
     addActionsMidi,
+    /** Registers MIDI keyboard completion across multiple origins. */
     addActionsMidiKey,
+    /** Registers MIDI mouse completion across multiple origins. */
     addActionsMidiMouse,
+    /** Registers MIDI touch completion across multiple origins. */
     addActionsMidiTouch,
+    /** Registers MIDI pointing completion across multiple origins. */
     addActionsMidiPoint,
+    /** Registers MENU completion actions across multiple origins. */
     addActionsMenu,
+    /** Registers MENU keyboard completion across multiple origins. */
     addActionsMenuKey,
+    /** Registers MENU mouse completion across multiple origins. */
     addActionsMenuMouse,
+    /** Registers MENU touch completion across multiple origins. */
     addActionsMenuTouch,
+    /** Registers MENU pointing completion across multiple origins. */
     addActionsMenuPoint,
+    /** Registers key-list completion across multiple origins. */
     addActionsKey,
+    /** Installs move/resize-like position dragging for mouse or touch sources. */
     addMover,
+    /** Installs minimum-bounded sizing transport for mouse or touch sources. */
     addResizer,
+    /** Installs pointer-to-scroll transport for a scroll target. */
     addScroller,
+    /** Recursively attaches focus listeners to tab stops and their HTMLElement descendants. */
     putOnAllTabStop,
 };
