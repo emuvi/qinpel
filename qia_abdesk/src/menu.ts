@@ -1,47 +1,47 @@
-import { QinButton, Qine, QinLabel, QinColumn } from "qin_case";
-import { Modules } from "./consts";
+import { QinButton, QinColumn, Qine, QinIcon, QinLabel, QinLine } from "qin_case";
+import { QinGrandeur } from "qin_soul";
+import { MODULE_ICONS, Modules } from "./consts";
 
 const qinWindow = Qine.qinpel.window;
 
 export class Menu extends QinColumn {
-    private _buttonAPP = new QinButton({label: new QinLabel("APP")});
-    private _buttonBAS = new QinButton({label: new QinLabel("BAS")});
-    private _buttonCMD = new QinButton({label: new QinLabel("CMD")});
-    private _buttonDIR = new QinButton({label: new QinLabel("DIR")});
-    private _buttonGIZ = new QinButton({label: new QinLabel("GIZ")});
-    private _buttonMIG = new QinButton({label: new QinLabel("MIG")});
-    private _buttonREG = new QinButton({label: new QinLabel("REG")});
-    private _buttonUTL = new QinButton({label: new QinLabel("UTL")});
-    private _buttonWAY = new QinButton({label: new QinLabel("WAY")});
-    
+    private _line = new QinLine();
+    private _buttonAPP = this.newModuleButton(Modules.APP);
+    private _buttonBAS = this.newModuleButton(Modules.BAS);
+    private _buttonCMD = this.newModuleButton(Modules.CMD);
+    private _buttonDIR = this.newModuleButton(Modules.DIR);
+    private _buttonGIZ = this.newModuleButton(Modules.GIZ);
+    private _buttonMIG = this.newModuleButton(Modules.MIG);
+    private _buttonREG = this.newModuleButton(Modules.REG);
+    private _buttonUTL = this.newModuleButton(Modules.UTL);
+    private _buttonWAY = this.newModuleButton(Modules.WAY);
+
     public constructor() {
         super();
-        this._buttonAPP
-            .addActionMain(_ => qinWindow.newFrame("AbDesk APP", "abdesk", {Module: Modules.APP}))
-            .install(this);
-        this._buttonBAS
-            .addActionMain(_ => qinWindow.newFrame("AbDesk BAS", "abdesk", {Module: Modules.BAS}))
-            .install(this);
-        this._buttonCMD
-            .addActionMain(_ => qinWindow.newFrame("AbDesk CMD", "abdesk", {Module: Modules.CMD}))
-            .install(this);
-        this._buttonDIR
-            .addActionMain(_ => qinWindow.newFrame("AbDesk DIR", "abdesk", {Module: Modules.DIR}))
-            .install(this);
-        this._buttonGIZ
-            .addActionMain(_ => qinWindow.newFrame("AbDesk GIZ", "abdesk", {Module: Modules.GIZ}))
-            .install(this);
-        this._buttonMIG
-            .addActionMain(_ => qinWindow.newFrame("AbDesk MIG", "abdesk", {Module: Modules.MIG}))
-            .install(this);
-        this._buttonREG
-            .addActionMain(_ => qinWindow.newFrame("AbDesk REG", "abdesk", {Module: Modules.REG}))
-            .install(this);
-        this._buttonUTL
-            .addActionMain(_ => qinWindow.newFrame("AbDesk UTL", "abdesk", {Module: Modules.UTL}))
-            .install(this);
-        this._buttonWAY
-            .addActionMain(_ => qinWindow.newFrame("AbDesk WAY", "abdesk", {Module: Modules.WAY}))
-            .install(this);
+        this._line.install(this);
+        this._buttonAPP.install(this._line);
+        this._buttonBAS.install(this._line);
+        this._buttonCMD.install(this._line);
+        this._buttonDIR.install(this._line);
+        this._buttonGIZ.install(this._line);
+        this._buttonMIG.install(this._line);
+        this._buttonREG.install(this._line);
+        this._buttonUTL.install(this._line);
+        this._buttonWAY.install(this._line);
+    }
+
+    private newModuleButton(module: Modules): QinButton {
+        const button = new QinButton({
+            icon: new QinIcon(MODULE_ICONS[module], QinGrandeur.MEDIUM),
+            label: new QinLabel(module),
+        });
+        button.styleAsMargin(3);
+        button.styleAsPadding(9);
+        button.styleAsMaxWidth(100);
+        button.putAsColumn();
+        button.addActionMain((_) =>
+            qinWindow.newFrame("AbDesk " + module, "abdesk", { Module: module })
+        );
+        return button;
     }
 }

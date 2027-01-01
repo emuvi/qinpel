@@ -11,10 +11,11 @@ Understanding how these SVGs are processed and displayed explains **why** every 
 1. **Master Source (`qin_desk/design/face-<name>.svg`)**: Vector master authored on a `32 × 32` coordinate grid.
 2. **PNG Rasterization (`qin_desk/design/mkall-face.py`)**: Exported with Inkscape using:
    ```bash
-   inkscape face-<name>.svg -C -d 192 -o ../public/assets/face-<name>.png
+   inkscape face-<name>.svg -C -d 192 --export-background-opacity=0 -o ../public/assets/face-<name>.png
    ```
    - `-d 192` (`2×` the standard `96 DPI` SVG user-unit resolution) rasterizes the `32 × 32` SVG into a **`64 × 64 px` transparent PNG**.
    - `-C` (`--export-area-page`) exports **strictly the `[0, 32] × [0, 32]` page box**. Any geometry or stroke extending `< 0` or `> 32` is **sliced flat**.
+   - `--export-background-opacity=0` is required on Inkscape 1.2–1.4+ so clean SVG 1.1 files without `<sodipodi:namedview inkscape:pageopacity="0.0">` export with a transparent RGBA background instead of an opaque white page background. On Windows, `mkall-face.py` automatically prefers `inkscape.com` (the CLI wrapper).
 3. **TypeScript Indexing (`qin_case/mk_assets.py`)**: Scans `qin_desk/public/assets/` and converts kebab-case filenames into `QinAsset` PascalCase enum members (e.g., `face-bell-disable.png` → `QinAsset.FaceBellDisable`).
 4. **Runtime Display (`QinIcon`)**: Rendered as an `<img>` against light UI surfaces (`#f1f1f1` workspace background, `#ffffff` inputs/cards, hover/selection states). The default display size is **`20 × 20 px`** (`QinGrandeur.SMALL`), scaling down to `15 × 15 px` (`MICRO`) and up to `40 × 40 px` (`MEDIUM`) or `60 × 60 px` (`LARGE`). At `20 × 20 px`, `1` SVG unit equals **`0.625` CSS pixels**—bold wall thickness and generous negative space are essential for legibility.
 
@@ -239,5 +240,5 @@ Before outputting a new `face-<name>.svg`, execute these steps in order:
    - Confirm `width="32" height="32" viewBox="0 0 32 32" fill="none"` on `<svg>`.
    - Confirm **only** `#180027` is used for color, with transparent cutouts (no `#ffffff` fills, no `<text>`, no gradients/filters).
 6. **Build & Register Assets (When Running in Workspace)**:
-   - Run `python mkall-face.py` inside `qin_desk/design/` to export `../public/assets/face-<name>.png` (`64 × 64 px`).
+   - Run `python mkall-face.py` inside `qin_desk/design/` (incremental by default; only exports new or modified icons). Use `python mkall-face.py face-<name>` to target specific icons/globs, `python mkall-face.py --force` to re-export all icons, or `python mkall-face.py --check` to audit SVGs and PNGs without modifying files.
    - Run `python mk_assets.py` (or `python builder.py`) inside `qin_case/` to update `QinAsset` in `qin_case/src/qin-assets.ts`.

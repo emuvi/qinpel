@@ -154,7 +154,6 @@ export class ModuleMIG extends Module implements MigContext {
 
     private _topLine = new QinLine();
     private _baseCombo = new QinCombo();
-    private _baseTitled = new QinTitled({ label: new QinLabel("Base"), items: [this._baseCombo] });
     private _reloadBasesButton = new QinButton({ label: new QinLabel("Reload Bases") });
     private _refreshButton = new QinButton({ label: new QinLabel("Refresh") });
     private _initButton = new QinButton({ label: new QinLabel("Init Schema") });
@@ -220,7 +219,7 @@ export class ModuleMIG extends Module implements MigContext {
         this._initButton.addActionMain((_) => this.actInitSchema());
         this._validateButton.addActionMain((_) => this.actValidate());
 
-        this._baseTitled.install(this._topLine);
+        this._baseCombo.install(this._topLine);
         this._reloadBasesButton.install(this._topLine);
         this._refreshButton.install(this._topLine);
         this._initButton.install(this._topLine);
