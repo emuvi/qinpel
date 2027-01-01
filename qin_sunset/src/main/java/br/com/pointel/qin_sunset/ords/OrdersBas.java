@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 
@@ -12,7 +13,10 @@ import com.google.gson.JsonParseException;
 
 import br.com.pointel.qin_sunset.core.Authed;
 import br.com.pointel.qin_sunset.core.WayToRun;
+import br.com.pointel.qin_sunset.swap.BasStructureExportRes;
 import br.com.pointel.qin_sunset.work.BasException;
+import br.com.pointel.qin_sunset.work.BasStructureExporter;
+import br.com.pointel.qin_sunset.work.Utils;
 import br.com.pointel.wiz_jarch.data.BasedWays;
 import br.com.pointel.wiz_jarch.data.Bases;
 import br.com.pointel.wiz_jarch.mage.WizData;
@@ -127,6 +131,68 @@ public class OrdersBas {
         }
         wayToRun.stores.closeSource(name);
         return removed;
+    }
+
+    public static BasStructureExportRes exportStructure(WayToRun wayToRun, String base, Path folder) throws BasException {
+        return BasStructureExporter.export(wayToRun, base, folder);
+    }
+
+    public static BasStructureExportRes exportStructure(WayToRun wayToRun, String base, File folder) throws BasException {
+        if (folder == null) {
+            throw new BasException(HttpServletResponse.SC_BAD_REQUEST, "INVALID_REQUEST",
+                    "Target folder must not be empty", base);
+        }
+        return BasStructureExporter.export(wayToRun, base, folder.toPath());
+    }
+
+    public static BasStructureExportRes exportStructure(WayToRun wayToRun, String base, String folder) throws BasException {
+        if (folder == null || folder.isBlank()) {
+            throw new BasException(HttpServletResponse.SC_BAD_REQUEST, "INVALID_REQUEST",
+                    "Target folder must not be empty", base);
+        }
+        return BasStructureExporter.export(wayToRun, base, resolveFolderPath(wayToRun, folder));
+    }
+
+    public static BasStructureExportRes represent(WayToRun wayToRun, String base) throws BasException {
+        if (wayToRun == null) {
+            throw new BasException(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "SERVER_MISCONFIGURED",
+                    "Server does not have a way to run");
+        }
+        if (base == null || base.isBlank()) {
+            throw new BasException(HttpServletResponse.SC_BAD_REQUEST, "INVALID_REQUEST",
+                    "Base name must not be empty");
+        }
+        BasedWays basedWays;
+        synchronized (wayToRun.airWays.bases) {
+            basedWays = wayToRun.airWays.bases.getFromName(base);
+        }
+        if (basedWays == null) {
+            throw new BasException(HttpServletResponse.SC_NOT_FOUND, "BASE_NOT_FOUND",
+                    "Base '" + base + "' not found", base);
+        }
+        var targetDir = resolveMigrationsDir(wayToRun, basedWays).resolve("actual");
+        return BasStructureExporter.export(wayToRun, base, targetDir);
+    }
+
+    public static Path resolveMigrationsDir(WayToRun wayToRun, BasedWays basedWays) {
+        if (basedWays.migrationsDir != null && !basedWays.migrationsDir.isBlank()) {
+            return resolveFolderPath(wayToRun, basedWays.migrationsDir);
+        }
+        var currentDir = (wayToRun != null && wayToRun.airWays != null && wayToRun.airWays.setup != null
+                && wayToRun.airWays.setup.serverFolder != null && !wayToRun.airWays.setup.serverFolder.isBlank())
+                ? Path.of(wayToRun.airWays.setup.serverFolder).toAbsolutePath().normalize()
+                : Path.of("").toAbsolutePath().normalize();
+        var safeBaseName = BasStructureExporter.sanitizeFileName(basedWays.getName());
+        return currentDir.resolve("bas").resolve(safeBaseName);
+    }
+
+    private static Path resolveFolderPath(WayToRun wayToRun, String folder) {
+        var trimmed = folder.trim();
+        if (wayToRun != null && wayToRun.airWays != null && wayToRun.airWays.setup != null
+                && wayToRun.airWays.setup.serverFolder != null && !wayToRun.airWays.setup.serverFolder.isBlank()) {
+            return Utils.resolveFile(trimmed, wayToRun.airWays.setup.serverFolder).toPath();
+        }
+        return Path.of(trimmed);
     }
 
     public static Bases loadPersistedBases(WayToRun wayToRun) throws BasException {

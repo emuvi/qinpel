@@ -15,9 +15,11 @@ import br.com.pointel.qin_sunset.core.Authed;
 import br.com.pointel.qin_sunset.core.WayToRun;
 import br.com.pointel.qin_sunset.ords.OrdersBas;
 import br.com.pointel.qin_sunset.swap.BasErrorRes;
+import br.com.pointel.qin_sunset.swap.BasStructureExportReq;
 import br.com.pointel.qin_sunset.work.BasException;
 import br.com.pointel.qin_sunset.work.Runner;
 import br.com.pointel.wiz_jarch.data.BasedWays;
+import br.com.pointel.wiz_jarch.mage.WizData;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,6 +34,8 @@ public class ServesBas {
     public static void init(ServletContextHandler context) {
         initList(context);
         initCrud(context);
+        initStructure(context);
+        initRepresent(context);
     }
 
     private static void initList(ServletContextHandler context) {
@@ -115,6 +119,70 @@ public class ServesBas {
                 });
             }
         }), "/base/*");
+    }
+
+    private static void initStructure(ServletContextHandler context) {
+        context.addServlet(new ServletHolder(new HttpServlet() {
+            @Override
+            protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+                handle(req, resp, (wayToRun, authed) -> {
+                    if (req.getCharacterEncoding() == null) {
+                        req.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                    }
+                    var body = IOUtils.toString(req.getReader());
+                    if (body == null || body.isBlank()) {
+                        throw new BasException(HttpServletResponse.SC_BAD_REQUEST, "INVALID_REQUEST",
+                                "Request body must not be empty");
+                    }
+                    var exportReq = BasStructureExportReq.fromChars(body);
+                    if (exportReq == null) {
+                        throw new BasException(HttpServletResponse.SC_BAD_REQUEST, "INVALID_JSON",
+                                "Invalid JSON payload");
+                    }
+                    var res = OrdersBas.exportStructure(wayToRun, exportReq.base, exportReq.folder);
+                    writeJson(resp, HttpServletResponse.SC_OK, res.toString());
+                });
+            }
+        }), "/bas/structure");
+    }
+
+    private static void initRepresent(ServletContextHandler context) {
+        context.addServlet(new ServletHolder(new HttpServlet() {
+            @Override
+            protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+                handle(req, resp, (wayToRun, authed) -> {
+                    var base = readBaseNameFromBodyOrParam(req);
+                    var res = OrdersBas.represent(wayToRun, base);
+                    writeJson(resp, HttpServletResponse.SC_OK, res.toString());
+                });
+            }
+        }), "/bas/represent");
+    }
+
+    private static String readBaseNameFromBodyOrParam(HttpServletRequest req) throws IOException, BasException {
+        if (req.getCharacterEncoding() == null) {
+            req.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        }
+        var raw = IOUtils.toString(req.getReader());
+        var trimmed = raw != null ? raw.trim() : "";
+        if (trimmed.isEmpty()) {
+            return req.getParameter("base");
+        }
+        if (trimmed.startsWith("{")) {
+            var dto = BasStructureExportReq.fromChars(trimmed);
+            if (dto == null) {
+                throw new BasException(HttpServletResponse.SC_BAD_REQUEST, "INVALID_JSON", "Invalid JSON payload");
+            }
+            return dto.base;
+        }
+        if (trimmed.startsWith("[")) {
+            throw new BasException(HttpServletResponse.SC_BAD_REQUEST, "INVALID_JSON",
+                    "Expected JSON object or base name string");
+        }
+        if (trimmed.startsWith("\"") && trimmed.endsWith("\"")) {
+            return WizData.fromJson(trimmed, String.class);
+        }
+        return trimmed;
     }
 
     @FunctionalInterface

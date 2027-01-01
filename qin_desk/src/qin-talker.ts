@@ -10,6 +10,9 @@ import { QinTalkerUtl } from "./qin-talker-utl";
 import { QinTalkerWay } from "./qin-talker-way";
 import { QinWindow } from "./qin-window";
 
+export * from "./qin-talker-bas-types";
+export { QinTalkerBas } from "./qin-talker-bas";
+export { QinTalkerBasAux } from "./qin-talker-bas-aux";
 export * from "./qin-talker-mig-types";
 export { QinTalkerMig } from "./qin-talker-mig";
 export { QinTalkerMigAux } from "./qin-talker-mig-aux";
@@ -29,7 +32,7 @@ export class QinTalker {
     public constructor(qinWindow: QinWindow) {
         this._qinWindow = qinWindow;
         this._qinTalkerApp = new QinTalkerApp(this);
-        this._qinTalkerBas = new QinTalkerBas(this);
+        this._qinTalkerBas = new QinTalkerBas(this, this._qinWindow);
         this._qinTalkerCmd = new QinTalkerCmd(this);
         this._qinTalkerDir = new QinTalkerDir(this);
         this._qinTalkerGiz = new QinTalkerGiz(this);

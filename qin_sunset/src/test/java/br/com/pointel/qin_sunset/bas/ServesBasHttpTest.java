@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
@@ -37,6 +38,8 @@ import br.com.pointel.qin_sunset.hook.ServesUtl;
 import br.com.pointel.qin_sunset.hook.ServesWay;
 import br.com.pointel.qin_sunset.ords.OrdersBas;
 import br.com.pointel.qin_sunset.swap.BasErrorRes;
+import br.com.pointel.qin_sunset.swap.BasStructureExportReq;
+import br.com.pointel.qin_sunset.swap.BasStructureExportRes;
 import br.com.pointel.qin_sunset.swap.TryAuth;
 import br.com.pointel.wiz_jarch.data.Based;
 import br.com.pointel.wiz_jarch.data.BasedJdbc;
@@ -312,6 +315,128 @@ public class ServesBasHttpTest {
         assertEquals(403, post(rootClient, "/base", "{}").statusCode());
         assertEquals(403, put(rootClient, "/base/base_a", "{}").statusCode());
         assertEquals(403, delete(rootClient, "/base/base_a").statusCode());
+        assertEquals(403, post(rootClient, "/bas/structure",
+                new BasStructureExportReq("base_a", "out").toString()).statusCode());
+        assertEquals(403, post(rootClient, "/bas/represent", "base_a").statusCode());
+    }
+
+    @Test
+    void structureExportEndpointEnforcesAuthValidationAndExportsFiles() throws Exception {
+        startEmbeddedServer(true);
+
+        // Seed schema on base_a
+        try (var conn = wayToRun.stores.getLink("base_a");
+             var st = conn.createStatement()) {
+            st.executeUpdate("CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL)");
+            st.executeUpdate("CREATE VIEW v_products AS SELECT id, name FROM products");
+        }
+
+        // Anonymous -> 403
+        var anonClient = newClient();
+        assertEquals(403, post(anonClient, "/bas/structure",
+                new BasStructureExportReq("base_a", "http_struct").toString()).statusCode());
+
+        // Non-master -> 403
+        var opClient = newClient();
+        login(opClient, "operator", "oppass");
+        assertEquals(403, post(opClient, "/bas/structure",
+                new BasStructureExportReq("base_a", "http_struct").toString()).statusCode());
+
+        // Master -> validation errors & export
+        var rootClient = newClient();
+        login(rootClient, "root", "rootpass");
+
+        assertEquals(400, post(rootClient, "/bas/structure", "{}").statusCode());
+        assertEquals(400, post(rootClient, "/bas/structure",
+                new BasStructureExportReq("base_a", " ").toString()).statusCode());
+        assertEquals(404, post(rootClient, "/bas/structure",
+                new BasStructureExportReq("unknown", "http_struct").toString()).statusCode());
+
+        var exportRes = post(rootClient, "/bas/structure",
+                new BasStructureExportReq("base_a", "http_struct").toString());
+        assertEquals(200, exportRes.statusCode());
+        var parsed = BasStructureExportRes.fromChars(exportRes.body());
+        assertEquals("base_a", parsed.base);
+        assertEquals("SQLITE", parsed.dialect);
+        assertEquals(2, parsed.totalObjects);
+        assertEquals(2, parsed.createdFiles.size());
+        assertTrue(Files.isRegularFile(tempDir.resolve("http_struct/07_tables/products.sql")));
+        assertTrue(Files.isRegularFile(tempDir.resolve("http_struct/09_views/v_products.sql")));
+        assertTrue(Files.isRegularFile(tempDir.resolve("http_struct/manifest.json")));
+
+        // Repeat export -> all unchanged
+        var exportRes2 = post(rootClient, "/bas/structure",
+                new BasStructureExportReq("base_a", "http_struct").toString());
+        assertEquals(200, exportRes2.statusCode());
+        var parsed2 = BasStructureExportRes.fromChars(exportRes2.body());
+        assertTrue(parsed2.createdFiles.isEmpty());
+        assertTrue(parsed2.updatedFiles.isEmpty());
+        assertEquals(2, parsed2.unchangedFiles.size());
+    }
+
+    @Test
+    void representEndpointEnforcesAuthValidationAndExportsToMigrationsDirActual() throws Exception {
+        startEmbeddedServer(true);
+
+        // Configure a base with migrationsDir and seed a table
+        var rootClient = newClient();
+        login(rootClient, "root", "rootpass");
+
+        var repBase = new BasedWays(
+                new BasedLink("rep_base", Based.SQLiteLocal, tempDir.resolve("rep_base.sdb").toAbsolutePath().toString()),
+                0, 2, 4, "rep_migrations");
+        assertEquals(201, post(rootClient, "/base", repBase.toString()).statusCode());
+
+        try (var conn = wayToRun.stores.getLink("rep_base");
+             var st = conn.createStatement()) {
+            st.executeUpdate("CREATE TABLE records (id INTEGER PRIMARY KEY, val TEXT NOT NULL)");
+        }
+
+        // Anonymous -> 403
+        var anonClient = newClient();
+        assertEquals(403, post(anonClient, "/bas/represent", "rep_base").statusCode());
+
+        // Non-master -> 403
+        var opClient = newClient();
+        login(opClient, "operator", "oppass");
+        assertEquals(403, post(opClient, "/bas/represent", "rep_base").statusCode());
+
+        // Missing migrationsDir on base_a defaults to <current_dir>/bas/base_a/actual
+        try (var conn = wayToRun.stores.getLink("base_a");
+             var st = conn.createStatement()) {
+            st.executeUpdate("CREATE TABLE default_items (id INTEGER PRIMARY KEY, title TEXT NOT NULL)");
+        }
+        var defaultRes = post(rootClient, "/bas/represent", "base_a");
+        assertEquals(200, defaultRes.statusCode());
+        var parsedDefault = BasStructureExportRes.fromChars(defaultRes.body());
+        assertEquals("base_a", parsedDefault.base);
+        assertEquals(List.of("07_tables/default_items.sql"), parsedDefault.createdFiles);
+        assertTrue(Files.isRegularFile(tempDir.resolve("bas/base_a/actual/07_tables/default_items.sql")));
+        assertTrue(Files.isRegularFile(tempDir.resolve("bas/base_a/actual/manifest.json")));
+
+        // Blank / missing / unknown base
+        assertEquals(400, post(rootClient, "/bas/represent", "   ").statusCode());
+        assertEquals(400, post(rootClient, "/bas/represent", "{}").statusCode());
+        assertEquals(404, post(rootClient, "/bas/represent", "unknown_base").statusCode());
+
+        // Plain text base name -> 200 OK
+        var resPlain = post(rootClient, "/bas/represent", "rep_base");
+        assertEquals(200, resPlain.statusCode());
+        var parsedPlain = BasStructureExportRes.fromChars(resPlain.body());
+        assertEquals("rep_base", parsedPlain.base);
+        assertEquals(List.of("07_tables/records.sql"), parsedPlain.createdFiles);
+        assertTrue(Files.isRegularFile(tempDir.resolve("rep_migrations/actual/07_tables/records.sql")));
+        assertTrue(Files.isRegularFile(tempDir.resolve("rep_migrations/actual/manifest.json")));
+
+        // JSON object body -> 200 OK (unchanged)
+        var resJson = post(rootClient, "/bas/represent", "{\"base\":\"rep_base\"}");
+        assertEquals(200, resJson.statusCode());
+        assertEquals(List.of("07_tables/records.sql"), BasStructureExportRes.fromChars(resJson.body()).unchangedFiles);
+
+        // Query param with empty body -> 200 OK (unchanged)
+        var resParam = post(rootClient, "/bas/represent?base=rep_base", "");
+        assertEquals(200, resParam.statusCode());
+        assertEquals(List.of("07_tables/records.sql"), BasStructureExportRes.fromChars(resParam.body()).unchangedFiles);
     }
 
 }
