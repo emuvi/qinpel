@@ -1,4 +1,5 @@
 import type { BasedJdbc, BasedLink } from "qin_soul";
+import type { MigExportRes } from "./qin-talker-mig-types";
 
 export type BasConfig = {
     dataJdbc?: Partial<BasedJdbc> | null;
@@ -6,7 +7,7 @@ export type BasConfig = {
     poolMinIdle?: number | null;
     poolMaxIdle?: number | null;
     poolMaxTotal?: number | null;
-    migrationsDir?: string | null;
+    representDir?: string | null;
 };
 
 export type BasErrorRes = {
@@ -79,6 +80,7 @@ export type BasStructureExportRes = {
     unchangedFiles: Array<string>;
     removedFiles: Array<string>;
     items: Array<BasStructureFileInfo>;
+    migrations?: MigExportRes | null;
 };
 
 export type BasRepresentAllItem = {
@@ -89,5 +91,5 @@ export type BasRepresentAllItem = {
 };
 
 export type BasRepresentAllOptions = {
-    skipWithoutMigrationsDir?: boolean;
+    skipWithoutRepresentDir?: boolean;
 };

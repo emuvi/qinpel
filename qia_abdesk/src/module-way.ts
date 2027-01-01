@@ -204,17 +204,17 @@ export class EditBasedWays extends QinEdit<BasedWays> {
     private _poolMaxIdleTitled = new QinTitled({label: new QinLabel("Max Idle"), items: [this._poolMaxIdleInt]});
     private _poolMaxTotalInt = new QinInt();
     private _poolMaxTotalTitled = new QinTitled({label: new QinLabel("Max Total"), items: [this._poolMaxTotalInt]});
-    private _migrationsLine = new QinLine();
-    private _migrationsDirChars = new QinChars();
-    private _migrationsDirTitled = new QinTitled({label: new QinLabel("Migrations Dir"), items: [this._migrationsDirChars]});
+    private _representLine = new QinLine();
+    private _representDirChars = new QinChars();
+    private _representDirTitled = new QinTitled({label: new QinLabel("Represent Dir"), items: [this._representDirChars]});
     
     public constructor() {
         super(undefined, "based-ways", new QinColumn());
         this._basedJdbcTab.styled({ flexWrap: "wrap" });
         this._basedLinkTab.styled({ flexWrap: "wrap" });
         this._poolLine.styled({ flexWrap: "wrap" });
-        this._migrationsLine.styled({ flexWrap: "wrap" });
-        this._migrationsDirChars.styled({ minWidth: "320px" });
+        this._representLine.styled({ flexWrap: "wrap" });
+        this._representDirChars.styled({ minWidth: "320px" });
         this._editKindTabs.install(this);
         this._editKindTabs.addTab({title: "Jdbc", viewer: this._basedJdbcTab});
         this._editKindTabs.addTab({title: "Link", viewer: this._basedLinkTab});
@@ -222,8 +222,8 @@ export class EditBasedWays extends QinEdit<BasedWays> {
         this._poolMinIdleTitled.install(this._poolLine);
         this._poolMaxIdleTitled.install(this._poolLine);
         this._poolMaxTotalTitled.install(this._poolLine);
-        this._migrationsLine.install(this);
-        this._migrationsDirTitled.install(this._migrationsLine);
+        this._representLine.install(this);
+        this._representDirTitled.install(this._representLine);
     }
 
     public override castedQine(): QinColumn {
@@ -251,14 +251,14 @@ export class EditBasedWays extends QinEdit<BasedWays> {
     }
 
     protected override _getData(): BasedWays {
-        const migrationsDir = this._migrationsDirChars.value?.trim() || null;
+        const representDir = this._representDirChars.value?.trim() || null;
         const result = {
             dataJdbc: null,
             dataLink: null,
             poolMinIdle: this._poolMinIdleInt.value,
             poolMaxIdle: this._poolMaxIdleInt.value,
             poolMaxTotal: this._poolMaxTotalInt.value,
-            migrationsDir
+            representDir
         } as BasedWays;
         if (this._editKindTabs.selected === "Jdbc") {
             result.dataJdbc = this._basedJdbcTab.get();
@@ -272,8 +272,8 @@ export class EditBasedWays extends QinEdit<BasedWays> {
         this.loadConfig(data);
     }
 
-    public setMigrationsDir(dir: string | null): void {
-        this._migrationsDirChars.value = dir ?? "";
+    public setRepresentDir(dir: string | null): void {
+        this._representDirChars.value = dir ?? "";
     }
 
     public loadConfig(data: BasConfig | null) {
@@ -290,14 +290,14 @@ export class EditBasedWays extends QinEdit<BasedWays> {
             this._poolMinIdleInt.value = data.poolMinIdle ?? null;
             this._poolMaxIdleInt.value = data.poolMaxIdle ?? null;
             this._poolMaxTotalInt.value = data.poolMaxTotal ?? null;
-            this._migrationsDirChars.value = data.migrationsDir ?? "";
+            this._representDirChars.value = data.representDir ?? "";
             
         } else {
             this._editKindTabs.selected = "Jdbc";
             this._poolMinIdleInt.value = null;
             this._poolMaxIdleInt.value = null;
             this._poolMaxTotalInt.value = null;
-            this._migrationsDirChars.value = "";
+            this._representDirChars.value = "";
         }
     }
 

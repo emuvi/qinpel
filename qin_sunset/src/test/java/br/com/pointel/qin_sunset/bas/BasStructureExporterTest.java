@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -23,18 +24,23 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import br.com.pointel.qin_sunset.core.AirWays;
+import br.com.pointel.qin_sunset.core.Authed;
 import br.com.pointel.qin_sunset.core.Groups;
 import br.com.pointel.qin_sunset.core.Setup;
+import br.com.pointel.qin_sunset.core.User;
 import br.com.pointel.qin_sunset.core.Users;
 import br.com.pointel.qin_sunset.core.WayToRun;
 import br.com.pointel.qin_sunset.ords.OrdersBas;
 import br.com.pointel.qin_sunset.swap.BasStructureManifest;
+import br.com.pointel.qin_sunset.swap.MigRegisterReq;
+import br.com.pointel.qin_sunset.swap.MigUpgradeReq;
 import br.com.pointel.qin_sunset.work.BasException;
 import br.com.pointel.qin_sunset.work.BasStructureExporter;
 import br.com.pointel.qin_sunset.work.BasStructureGenericExtractor;
 import br.com.pointel.qin_sunset.work.BasStructureItem;
 import br.com.pointel.qin_sunset.work.BasStructureKind;
 import br.com.pointel.qin_sunset.work.MigDialect;
+import br.com.pointel.qin_sunset.work.MigEngine;
 import br.com.pointel.wiz_jarch.data.Based;
 import br.com.pointel.wiz_jarch.data.BasedLink;
 import br.com.pointel.wiz_jarch.data.BasedWays;
@@ -385,7 +391,7 @@ public class BasStructureExporterTest {
     }
 
     @Test
-    void representExportsIntoMigrationsDirActualSubfolder() throws Exception {
+    void representExportsIntoRepresentDirActualSubfolder() throws Exception {
         var absMigDir = tempDir.resolve("abs_migrations");
         var absDb = tempDir.resolve("rep_abs.sdb").toAbsolutePath().toString();
         var relDb = tempDir.resolve("rep_rel.sdb").toAbsolutePath().toString();
@@ -409,7 +415,7 @@ public class BasStructureExporterTest {
             st.executeUpdate("CREATE TABLE defaults_tbl (id INTEGER PRIMARY KEY, note TEXT)");
         }
 
-        // Absolute migrationsDir -> <absMigDir>/actual
+        // Absolute representDir -> <absMigDir>/actual
         var res1 = OrdersBas.represent(way, "rep_abs");
         assertEquals("rep_abs", res1.base);
         assertEquals(1, res1.totalObjects);
@@ -427,19 +433,21 @@ public class BasStructureExporterTest {
         assertEquals(List.of("07_tables/accounts.sql"), res2.unchangedFiles);
         assertTrue(Files.isRegularFile(absMigDir.resolve("actual/07_tables/entries.sql")));
 
-        // Relative migrationsDir resolves against setup.serverFolder
+        // Relative representDir resolves against setup.serverFolder
         var resRel = OrdersBas.represent(way, "rep_rel");
         assertEquals(1, resRel.totalObjects);
         assertTrue(Files.isRegularFile(tempDir.resolve("rel_migrations/actual/manifest.json")));
         assertTrue(Files.isRegularFile(tempDir.resolve("rel_migrations/actual/07_tables/ledgers.sql")));
 
-        // Missing migrationsDir defaults to <current_dir>/bas/<name>/actual
+        // Missing representDir defaults to <current_dir>/bas/<name>/actual
         var resDefault = OrdersBas.represent(way, "rep_nodir");
         assertEquals("rep_nodir", resDefault.base);
         assertEquals(1, resDefault.totalObjects);
         assertEquals(List.of("07_tables/defaults_tbl.sql"), resDefault.createdFiles);
         assertTrue(Files.isRegularFile(tempDir.resolve("bas/rep_nodir/actual/manifest.json")));
         assertTrue(Files.isRegularFile(tempDir.resolve("bas/rep_nodir/actual/07_tables/defaults_tbl.sql")));
+        assertNull(resDefault.migrations);
+        assertFalse(Files.exists(tempDir.resolve("bas/rep_nodir/history")));
 
         // Error cases
         var notFound = assertThrows(BasException.class, () -> OrdersBas.represent(way, "missing"));
@@ -447,6 +455,91 @@ public class BasStructureExporterTest {
         assertEquals("BASE_NOT_FOUND", notFound.errorCode);
 
         assertEquals(400, assertThrows(BasException.class, () -> OrdersBas.represent(way, " ")).httpStatus);
+    }
+
+    @Test
+    void representAlsoExportsMigrationsIntoHistorySubfolder() throws Exception {
+        var customMigDir = tempDir.resolve("custom_mig");
+        var customDb = tempDir.resolve("mig_hist_custom.sdb").toAbsolutePath().toString();
+        var defaultDb = tempDir.resolve("mig_hist_default.sdb").toAbsolutePath().toString();
+
+        var way = newWayToRun(
+                new BasedWays(new BasedLink("mig_custom", Based.SQLiteLocal, customDb), 0, 1, 4, customMigDir.toString()),
+                new BasedWays(new BasedLink("mig_default", Based.SQLiteLocal, defaultDb), 0, 1, 4));
+        var rootUser = new User();
+        rootUser.name = "root";
+        rootUser.pass = "secret";
+        rootUser.home = tempDir.resolve("home_root").toString();
+        rootUser.master = true;
+        rootUser.fixNulls();
+        var actor = new Authed(rootUser, null, way);
+        var engine = new MigEngine();
+
+        // Setup custom base with migration history
+        engine.init(way, actor, "mig_custom");
+        var r1 = new MigRegisterReq();
+        r1.base = "mig_custom";
+        r1.version = "001";
+        r1.name = "create_users";
+        r1.upSql = "CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT NOT NULL);";
+        r1.downSql = "DROP TABLE users;";
+        engine.register(way, actor, r1);
+        var u1 = new MigUpgradeReq();
+        u1.base = "mig_custom";
+        u1.toVersion = "latest";
+        engine.upgrade(way, actor, u1);
+
+        // Setup default-dir base with migration history
+        engine.init(way, actor, "mig_default");
+        var rd = new MigRegisterReq();
+        rd.base = "mig_default";
+        rd.version = "001";
+        rd.name = "create_notes";
+        rd.upSql = "CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT);";
+        engine.register(way, actor, rd);
+        var ud = new MigUpgradeReq();
+        ud.base = "mig_default";
+        ud.toVersion = "latest";
+        engine.upgrade(way, actor, ud);
+
+        // Represent custom base -> actual/ + history/
+        var resCustom = OrdersBas.represent(way, "mig_custom");
+        assertNotNull(resCustom.migrations);
+        assertEquals("HEALTHY", resCustom.migrations.state);
+        assertEquals(1, resCustom.migrations.definitionsCount);
+        assertTrue(Files.isRegularFile(customMigDir.resolve("actual/manifest.json")));
+        assertTrue(Files.isRegularFile(customMigDir.resolve("actual/07_tables/users.sql")));
+        assertTrue(Files.isRegularFile(customMigDir.resolve("history/manifest.json")));
+        assertTrue(Files.isRegularFile(customMigDir.resolve("history/state.json")));
+        assertTrue(Files.isRegularFile(customMigDir.resolve("history/definitions/001__create_users/up.sql")));
+        assertTrue(Files.isRegularFile(customMigDir.resolve("history/definitions/001__create_users/down.sql")));
+        assertTrue(Files.isRegularFile(customMigDir.resolve("history/history/log.jsonl")));
+        assertTrue(Files.isDirectory(customMigDir.resolve("history/history/runs")));
+
+        // Represent default base -> bas/<name>/actual + bas/<name>/history
+        var resDefault = OrdersBas.represent(way, "mig_default");
+        assertNotNull(resDefault.migrations);
+        assertTrue(Files.isRegularFile(tempDir.resolve("bas/mig_default/actual/07_tables/notes.sql")));
+        assertTrue(Files.isRegularFile(tempDir.resolve("bas/mig_default/history/manifest.json")));
+        assertTrue(Files.isRegularFile(tempDir.resolve("bas/mig_default/history/definitions/001__create_notes/up.sql")));
+
+        // Add 2nd migration and re-represent -> incremental update on both actual/ and history/
+        var r2 = new MigRegisterReq();
+        r2.base = "mig_custom";
+        r2.version = "002";
+        r2.name = "create_roles";
+        r2.upSql = "CREATE TABLE roles (id INTEGER PRIMARY KEY, name TEXT NOT NULL);";
+        r2.downSql = "DROP TABLE roles;";
+        engine.register(way, actor, r2);
+        engine.upgrade(way, actor, u1);
+
+        var resCustom2 = OrdersBas.represent(way, "mig_custom");
+        assertEquals(List.of("07_tables/roles.sql"), resCustom2.createdFiles);
+        assertTrue(resCustom2.migrations.createdFiles.contains("definitions/002__create_roles/up.sql"));
+        assertTrue(resCustom2.migrations.unchangedFiles.contains("definitions/001__create_users/up.sql"));
+        assertTrue(resCustom2.migrations.updatedFiles.contains("state.json"));
+        assertTrue(Files.isRegularFile(customMigDir.resolve("actual/07_tables/roles.sql")));
+        assertTrue(Files.isRegularFile(customMigDir.resolve("history/definitions/002__create_roles/up.sql")));
     }
 
 }

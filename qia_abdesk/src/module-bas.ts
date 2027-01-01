@@ -24,7 +24,7 @@ import { EditBasedWays } from "./module-way";
 interface BasContext {
     run(action: () => Promise<void>): Promise<void>;
     getActiveBase(): string;
-    onMigrationsDirSaved(base: string, migrationsDir: string | null): void;
+    onRepresentDirSaved(base: string, representDir: string | null): void;
     showInfo(message: string): void;
     showStructureTab(): void;
 }
@@ -171,9 +171,9 @@ export class ModuleBAS extends Module implements BasContext {
         this._bodyTabs.selected = "Structure";
     }
 
-    public onMigrationsDirSaved(base: string, migrationsDir: string | null): void {
+    public onRepresentDirSaved(base: string, representDir: string | null): void {
         if (this._loadedName === base) {
-            this._editor.setMigrationsDir(migrationsDir);
+            this._editor.setRepresentDir(representDir);
             this.markSaved();
         }
     }
@@ -257,7 +257,7 @@ export class ModuleBAS extends Module implements BasContext {
         this._editor.loadConfig(base);
         this._loadedName = name;
         this.qinpel.talk.bas.aux.setSelectedBase(name);
-        this._structureTab.setMigrationsDirValue(base.migrationsDir ?? "");
+        this._structureTab.setRepresentDirValue(base.representDir ?? "");
         this.markSaved();
     }
 
@@ -265,7 +265,7 @@ export class ModuleBAS extends Module implements BasContext {
         if (!await this.mayDiscard()) return;
         this._loadedName = null;
         this._editor.loadConfig(null);
-        this._structureTab.setMigrationsDirValue("");
+        this._structureTab.setRepresentDirValue("");
         this.markSaved();
     }
 
@@ -280,7 +280,7 @@ export class ModuleBAS extends Module implements BasContext {
         this._loadedName = name;
         this._editor.loadConfig(saved);
         this.qinpel.talk.bas.aux.setSelectedBase(name);
-        this._structureTab.setMigrationsDirValue(saved.migrationsDir ?? "");
+        this._structureTab.setRepresentDirValue(saved.representDir ?? "");
         this.markSaved();
         this.setNames([...this._names.filter((item) => item !== previousName && item !== name), name], name);
         this.showInfo("Base saved: " + name);
@@ -293,7 +293,7 @@ export class ModuleBAS extends Module implements BasContext {
         await this.qinpel.talk.bas.delete(name);
         this._loadedName = null;
         this._editor.loadConfig(null);
-        this._structureTab.setMigrationsDirValue("");
+        this._structureTab.setRepresentDirValue("");
         this.markSaved();
         this.setNames(this._names.filter((item) => item !== name), "");
         this.showInfo("Base deleted: " + name);
@@ -306,17 +306,17 @@ class StructureBAS extends QinColumn {
     private readonly _ctx: BasContext;
 
     private _dirLine = new QinLine();
-    private _migrationsDirChars = new QinChars();
-    private _migrationsDirTitled = new QinTitled({
-        label: new QinLabel("Migrations Dir"),
-        items: [this._migrationsDirChars],
+    private _representDirChars = new QinChars();
+    private _representDirTitled = new QinTitled({
+        label: new QinLabel("Represent Dir"),
+        items: [this._representDirChars],
     });
     private _loadDirButton = new QinButton({ label: new QinLabel("Load Dir") });
     private _saveDirButton = new QinButton({ label: new QinLabel("Save Dir") });
     private _representButton = new QinButton({ label: new QinLabel("Represent") });
     private _skipWithoutDirBool = new QinBool();
     private _skipWithoutDirTitled = new QinTitled({
-        label: new QinLabel("Skip Without Migrations Dir"),
+        label: new QinLabel("Skip Without Represent Dir"),
         items: [this._skipWithoutDirBool],
     });
     private _representAllButton = new QinButton({ label: new QinLabel("Represent All") });
@@ -376,9 +376,9 @@ class StructureBAS extends QinColumn {
         this.styleAsWhole();
 
         this._dirLine.styled({ flexWrap: "wrap", alignItems: "end" });
-        this._migrationsDirChars.styled({ minWidth: "280px" });
+        this._representDirChars.styled({ minWidth: "280px" });
         this._skipWithoutDirBool.value = false;
-        this._migrationsDirTitled.install(this._dirLine);
+        this._representDirTitled.install(this._dirLine);
         this._loadDirButton.install(this._dirLine);
         this._saveDirButton.install(this._dirLine);
         this._representButton.install(this._dirLine);
@@ -456,8 +456,8 @@ class StructureBAS extends QinColumn {
         this._btnJson.addActionMain(() => this.showResponseJson());
     }
 
-    public setMigrationsDirValue(dir: string): void {
-        this._migrationsDirChars.value = dir ?? "";
+    public setRepresentDirValue(dir: string): void {
+        this._representDirChars.value = dir ?? "";
     }
 
     public updateControls(busy: boolean, activeBase: string): void {
@@ -467,7 +467,7 @@ class StructureBAS extends QinColumn {
         this._representButton.castedQine().disabled = busy || noBase;
         this._exportButton.castedQine().disabled = busy || noBase;
         this._representAllButton.castedQine().disabled = busy;
-        this._migrationsDirChars.castedQine().disabled = busy;
+        this._representDirChars.castedQine().disabled = busy;
         this._targetFolderChars.castedQine().disabled = busy;
         if (busy) {
             this._skipWithoutDirBool.qinedHTML.setAttribute("inert", "");
@@ -489,26 +489,26 @@ class StructureBAS extends QinColumn {
     private async actLoadDir(): Promise<void> {
         const base = this._ctx.getActiveBase();
         const resolved = await this.qinpel.talk.bas.aux.resolveBase(base || undefined);
-        const dir = await this.qinpel.talk.bas.aux.getMigrationsDir(resolved);
-        this._migrationsDirChars.value = dir ?? "";
+        const dir = await this.qinpel.talk.bas.aux.getRepresentDir(resolved);
+        this._representDirChars.value = dir ?? "";
         this._ctx.showInfo(
             dir
-                ? `Loaded migrationsDir for '${resolved}': ${dir}`
-                : `Base '${resolved}' has no custom migrationsDir (Represent defaults to bas/${resolved}/actual).`
+                ? `Loaded representDir for '${resolved}': ${dir}`
+                : `Base '${resolved}' has no custom representDir (Represent defaults to bas/${resolved}/actual & history).`
         );
     }
 
     private async actSaveDir(): Promise<void> {
         const base = this._ctx.getActiveBase();
         const resolved = await this.qinpel.talk.bas.aux.resolveBase(base || undefined);
-        const raw = this._migrationsDirChars.value?.trim() || null;
-        const saved = await this.qinpel.talk.bas.aux.setMigrationsDir(resolved, raw);
-        this._migrationsDirChars.value = saved.migrationsDir ?? "";
-        this._ctx.onMigrationsDirSaved(resolved, saved.migrationsDir ?? null);
+        const raw = this._representDirChars.value?.trim() || null;
+        const saved = await this.qinpel.talk.bas.aux.setRepresentDir(resolved, raw);
+        this._representDirChars.value = saved.representDir ?? "";
+        this._ctx.onRepresentDirSaved(resolved, saved.representDir ?? null);
         this._ctx.showInfo(
-            saved.migrationsDir
-                ? `Saved migrationsDir for '${resolved}': ${saved.migrationsDir}`
-                : `Cleared migrationsDir for '${resolved}'.`
+            saved.representDir
+                ? `Saved representDir for '${resolved}': ${saved.representDir}`
+                : `Cleared representDir for '${resolved}'.`
         );
     }
 
@@ -525,13 +525,13 @@ class StructureBAS extends QinColumn {
     }
 
     private async actRepresentAll(): Promise<void> {
-        const skipWithoutMigrationsDir = Boolean(this._skipWithoutDirBool.value);
-        const items = await this.qinpel.talk.bas.aux.representAll({ skipWithoutMigrationsDir });
+        const skipWithoutRepresentDir = Boolean(this._skipWithoutDirBool.value);
+        const items = await this.qinpel.talk.bas.aux.representAll({ skipWithoutRepresentDir });
         this._lastRepresentAll = items;
         this._representAllTable.setLines(
             items.map((item) => {
                 if (item.skipped) {
-                    return [item.base, "SKIPPED", "-", "No migrationsDir configured"];
+                    return [item.base, "SKIPPED", "-", "No representDir configured"];
                 }
                 if (item.error) {
                     return [item.base, "ERROR", "-", item.error];
@@ -627,6 +627,15 @@ class StructureBAS extends QinColumn {
             `Supported Kinds: ${(res.supportedKinds || []).join(", ")}`,
             `Counts By Kind:  ${JSON.stringify(res.countsByKind || {})}`,
         ];
+        if (res.migrations) {
+            const m = res.migrations;
+            lines.push(
+                "",
+                `Migrations:      ${m.state} (${m.definitionsCount ?? 0} definitions, ${m.runsCount ?? 0} runs, ${m.logCount ?? 0} logs)`,
+                `History Dir:     ${m.targetDir}`,
+                `Mig Changes:     created=${m.createdFiles?.length ?? 0}, updated=${m.updatedFiles?.length ?? 0}, unchanged=${m.unchangedFiles?.length ?? 0}, removed=${m.removedFiles?.length ?? 0}`
+            );
+        }
         this._detailText.value = lines.join("\n");
     }
 

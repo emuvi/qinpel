@@ -11,6 +11,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.PreparedStatement;
 import java.util.List;
@@ -39,6 +40,8 @@ import br.com.pointel.qin_sunset.swap.MigDefinitionsRes;
 import br.com.pointel.qin_sunset.swap.MigDowngradeReq;
 import br.com.pointel.qin_sunset.swap.MigErrorRes;
 import br.com.pointel.qin_sunset.swap.MigExecRes;
+import br.com.pointel.qin_sunset.swap.MigExportReq;
+import br.com.pointel.qin_sunset.swap.MigExportRes;
 import br.com.pointel.qin_sunset.swap.MigHistoryRes;
 import br.com.pointel.qin_sunset.swap.MigInitRes;
 import br.com.pointel.qin_sunset.swap.MigPlanReq;
@@ -288,6 +291,75 @@ public class ServesMigHttpTest {
         var err = MigErrorRes.fromChars(resp.body());
         assertNotNull(err);
         assertEquals("FORBIDDEN", err.errorCode);
+        assertEquals(403, post(client, "/mig/export",
+                new MigExportReq("base_a", "http_mig_exp").toString()).statusCode());
+    }
+
+    @Test
+    void exportEndpointEnforcesAuthValidationAndExportsFiles() throws Exception {
+        startEmbeddedServer(true);
+
+        // Unauthenticated -> 403
+        var anonClient = newClient();
+        assertEquals(403, post(anonClient, "/mig/export",
+                new MigExportReq("base_a", "http_mig_exp").toString()).statusCode());
+
+        // Non-master viewer -> 403
+        var viewerClient = newClient();
+        login(viewerClient, "viewer", "viewpass");
+        assertEquals(403, post(viewerClient, "/mig/export",
+                new MigExportReq("base_a", "http_mig_exp").toString()).statusCode());
+
+        // Master -> validation & lifecycle
+        var rootClient = newClient();
+        login(rootClient, "root", "rootpass");
+
+        // Uninitialized -> 409
+        var uninitRes = post(rootClient, "/mig/export",
+                new MigExportReq("base_a", "http_mig_exp").toString());
+        assertEquals(409, uninitRes.statusCode());
+        assertEquals("SCHEMA_NOT_INITIALIZED", MigErrorRes.fromChars(uninitRes.body()).errorCode);
+
+        // Missing folder -> 400
+        assertEquals(400, post(rootClient, "/mig/export",
+                new MigExportReq("base_a", " ").toString()).statusCode());
+
+        // Init, register, upgrade, export
+        assertEquals(201, post(rootClient, "/mig/init", new MigBaseReq("base_a").toString()).statusCode());
+        var reg = new MigRegisterReq();
+        reg.base = "base_a";
+        reg.version = "001";
+        reg.name = "create_docs";
+        reg.upSql = "CREATE TABLE docs (id INTEGER PRIMARY KEY, title TEXT NOT NULL);";
+        reg.downSql = "DROP TABLE docs;";
+        assertEquals(201, post(rootClient, "/mig/register", reg.toString()).statusCode());
+        var up = new MigUpgradeReq();
+        up.base = "base_a";
+        up.toVersion = "latest";
+        assertEquals(200, post(rootClient, "/mig/upgrade", up.toString()).statusCode());
+
+        var expResp = post(rootClient, "/mig/export",
+                new MigExportReq("base_a", "http_mig_exp").toString());
+        assertEquals(200, expResp.statusCode());
+        var expRes = MigExportRes.fromChars(expResp.body());
+        assertEquals("base_a", expRes.base);
+        assertEquals("HEALTHY", expRes.state);
+        assertEquals(1, expRes.definitionsCount);
+        assertTrue(Files.isRegularFile(tempDir.resolve("http_mig_exp/manifest.json")));
+        assertTrue(Files.isRegularFile(tempDir.resolve("http_mig_exp/state.json")));
+        assertTrue(Files.isRegularFile(tempDir.resolve("http_mig_exp/definitions/001__create_docs/up.sql")));
+        assertTrue(Files.isRegularFile(tempDir.resolve("http_mig_exp/definitions/001__create_docs/down.sql")));
+        assertTrue(Files.isRegularFile(tempDir.resolve("http_mig_exp/history/log.jsonl")));
+
+        // Repeat export -> all unchanged
+        var expResp2 = post(rootClient, "/mig/export",
+                new MigExportReq("base_a", "http_mig_exp").toString());
+        assertEquals(200, expResp2.statusCode());
+        var expRes2 = MigExportRes.fromChars(expResp2.body());
+        assertTrue(expRes2.createdFiles.isEmpty());
+        assertTrue(expRes2.updatedFiles.isEmpty());
+        assertTrue(expRes2.removedFiles.isEmpty());
+        assertEquals(expRes.files.size(), expRes2.unchangedFiles.size());
     }
 
 }

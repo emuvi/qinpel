@@ -19,6 +19,8 @@ import type {
     MigAppliedInfo,
     MigDefinitionInfo,
     MigExecRes,
+    MigExportFileInfo,
+    MigExportRes,
     MigHistoryReq,
     MigLogEntry,
     MigPlanRes,
@@ -179,6 +181,7 @@ export class ModuleMIG extends Module implements MigContext {
     private _historyTab: HistoryMIG;
     private _maintenanceTab: MaintenanceMIG;
     private _ensureTab: EnsureMIG;
+    private _exportTab: ExportMIG;
 
     private _currentBase = "";
     private _currentStatus: MigStatusRes | null = null;
@@ -194,6 +197,7 @@ export class ModuleMIG extends Module implements MigContext {
         this._historyTab = new HistoryMIG(this);
         this._maintenanceTab = new MaintenanceMIG(this);
         this._ensureTab = new EnsureMIG(this);
+        this._exportTab = new ExportMIG(this);
 
         this.initTopBar();
         this.initSummaryBar();
@@ -212,6 +216,7 @@ export class ModuleMIG extends Module implements MigContext {
                 this.qinpel.talk.mig.aux.setSelectedBase(this._currentBase);
             }
             this._historyTab.resetPagination();
+            this._exportTab.onBaseChanged(this._currentBase);
             this.refreshAll();
         });
         this._reloadBasesButton.addActionMain((_) => this.loadBases());
@@ -266,6 +271,7 @@ export class ModuleMIG extends Module implements MigContext {
         this._bodyTabs.addTab({ title: "History", viewer: this._historyTab });
         this._bodyTabs.addTab({ title: "Maintenance", viewer: this._maintenanceTab });
         this._bodyTabs.addTab({ title: "Ensure", viewer: this._ensureTab });
+        this._bodyTabs.addTab({ title: "Export", viewer: this._exportTab });
         this._bodyTabs.install(this._rootColumn);
     }
 
@@ -327,6 +333,7 @@ export class ModuleMIG extends Module implements MigContext {
                 this.qinpel.talk.mig.aux.setSelectedBase(this._currentBase);
             }
             this._baseCombo.value = this._currentBase;
+            this._exportTab.onBaseChanged(this._currentBase);
             await this.refreshAll();
         } catch (err) {
             this.notifyError(err, "ef1c408c-4159-4370-b6ae-efb845b9fa47");
@@ -1685,5 +1692,281 @@ class EnsureMIG extends QinColumn {
             this._ctx.notifyError(err, "86676cc9-5388-4dfd-9c14-1ee05cf7d6e3");
             await this._ctx.refreshAll();
         }
+    }
+}
+
+type ExportChangeRow = { status: string; relativePath: string };
+
+class ExportMIG extends QinColumn {
+    private readonly _ctx: MigContext;
+
+    private _actionLine = new QinLine();
+    private _folderChars = new QinChars();
+    private _folderTitled = new QinTitled({
+        label: new QinLabel("Export Target Folder"),
+        items: [this._folderChars],
+    });
+    private _useBaseDirButton = new QinButton({ label: new QinLabel("Use Base Represent Dir") });
+    private _exportButton = new QinButton({ label: new QinLabel("Export Migrations") });
+
+    private _summaryLine = new QinLine();
+    private _pillDefs = createStatPill("Definitions");
+    private _pillRuns = createStatPill("Runs");
+    private _pillLogs = createStatPill("Log Entries");
+    private _pillCreated = createStatPill("Created");
+    private _pillUpdated = createStatPill("Updated");
+    private _pillUnchanged = createStatPill("Unchanged");
+    private _pillRemoved = createStatPill("Removed");
+
+    private _resultsTabs = new QinTabs();
+    private _filesTable = styleFullTable(
+        new QinTable({
+            head: ["Kind", "Version", "Name", "Run ID", "Relative Path", "Checksum"],
+            singleSelection: true,
+        })
+    );
+    private _changesTable = styleFullTable(
+        new QinTable({
+            head: ["Status", "Relative Path"],
+            singleSelection: true,
+        })
+    );
+
+    private _bottomColumn = fillWholeSplitPane(new QinColumn());
+    private _detailActionLine = new QinLine();
+    private _btnSummary = new QinButton({ label: new QinLabel("Summary") });
+    private _btnJson = new QinButton({ label: new QinLabel("Response JSON") });
+    private _detailText = createMonospaceText(true);
+    private _splitter: QinSplitter;
+
+    private _lastExport: MigExportRes | null = null;
+    private _fileRows: Array<MigExportFileInfo> = [];
+    private _changeRows: Array<ExportChangeRow> = [];
+    private _busy = false;
+    private _activeBase = "";
+
+    public constructor(ctx: MigContext) {
+        super();
+        this._ctx = ctx;
+        this.styleAsWhole();
+
+        this._actionLine.styled({ flexWrap: "wrap", alignItems: "end" });
+        this._folderChars.styled({ minWidth: "320px" });
+        this._folderTitled.install(this._actionLine);
+        this._useBaseDirButton.install(this._actionLine);
+        this._exportButton.install(this._actionLine);
+        this._actionLine.install(this);
+
+        this._summaryLine.styled({ flexWrap: "wrap", padding: "2px 0px" });
+        this._pillDefs.box.install(this._summaryLine);
+        this._pillRuns.box.install(this._summaryLine);
+        this._pillLogs.box.install(this._summaryLine);
+        this._pillCreated.box.install(this._summaryLine);
+        this._pillUpdated.box.install(this._summaryLine);
+        this._pillUnchanged.box.install(this._summaryLine);
+        this._pillRemoved.box.install(this._summaryLine);
+        this._summaryLine.install(this);
+
+        this._resultsTabs.styleAsWhole();
+        this._resultsTabs.styled({ width: "100%", height: "100%", boxSizing: "border-box" });
+        this._resultsTabs.addTab({ title: "Files", viewer: this._filesTable });
+        this._resultsTabs.addTab({ title: "Changes", viewer: this._changesTable });
+
+        this._filesTable.addOnLineMainAct((row) => {
+            this._filesTable.select(row);
+            const item = this._fileRows[row];
+            if (item) {
+                this._detailText.value = JSON.stringify(item, null, 2);
+            }
+        });
+        this._changesTable.addOnLineMainAct((row) => {
+            this._changesTable.select(row);
+            const item = this._changeRows[row];
+            if (item) {
+                this._detailText.value = JSON.stringify(item, null, 2);
+            }
+        });
+
+        this._btnSummary.install(this._detailActionLine);
+        this._btnJson.install(this._detailActionLine);
+        this._detailActionLine.install(this._bottomColumn);
+        this._detailText.install(this._bottomColumn);
+
+        this._splitter = new QinSplitter({
+            horizontal: false,
+            sideA: this._resultsTabs,
+            sideB: this._bottomColumn,
+        });
+        this._splitter.styleAsWhole();
+        this._splitter.install(this);
+
+        this._useBaseDirButton.addActionMain(() => this.actUseBaseDir());
+        this._exportButton.addActionMain(() => this.actExport());
+        this._btnSummary.addActionMain(() => this.showSummary());
+        this._btnJson.addActionMain(() => this.showResponseJson());
+    }
+
+    public onBaseChanged(base: string): void {
+        if (this._activeBase === base) {
+            return;
+        }
+        this._activeBase = base || "";
+        this.clearResults();
+    }
+
+    private clearResults(): void {
+        this._lastExport = null;
+        this._fileRows = [];
+        this._changeRows = [];
+        this._filesTable.setLines([]);
+        this._changesTable.setLines([]);
+        this._pillDefs.valueLabel.castedQine().innerText = "-";
+        this._pillRuns.valueLabel.castedQine().innerText = "-";
+        this._pillLogs.valueLabel.castedQine().innerText = "-";
+        this._pillCreated.valueLabel.castedQine().innerText = "-";
+        this._pillUpdated.valueLabel.castedQine().innerText = "-";
+        this._pillUnchanged.valueLabel.castedQine().innerText = "-";
+        this._pillRemoved.valueLabel.castedQine().innerText = "-";
+        this._detailText.value = "";
+    }
+
+    private setBusy(busy: boolean): void {
+        this._busy = busy;
+        this._folderChars.castedQine().disabled = busy;
+        this._useBaseDirButton.castedQine().disabled = busy;
+        this._exportButton.castedQine().disabled = busy;
+    }
+
+    private async actUseBaseDir(): Promise<void> {
+        if (this._busy) {
+            return;
+        }
+        const base = this._ctx.getBase();
+        if (!base) {
+            this._ctx.notifyError(new Error("Select a base first."), "qia_abdesk.mig.export");
+            return;
+        }
+        this.setBusy(true);
+        try {
+            const configured = await this.qinpel.talk.bas.aux.getRepresentDir(base);
+            const target = configured || `bas/${base}`;
+            this._folderChars.value = target;
+            this._ctx.notifyInfo(
+                configured
+                    ? `Using configured representDir for '${base}': ${configured}`
+                    : `No representDir configured for '${base}'; using default '${target}'.`,
+                "qia_abdesk.mig.export"
+            );
+        } catch (err) {
+            this._ctx.notifyError(err, "qia_abdesk.mig.export");
+        } finally {
+            this.setBusy(false);
+        }
+    }
+
+    private async actExport(): Promise<void> {
+        if (this._busy) {
+            return;
+        }
+        const base = this._ctx.getBase();
+        if (!base) {
+            this._ctx.notifyError(new Error("Select a base first."), "qia_abdesk.mig.export");
+            return;
+        }
+        const folder = (this._folderChars.value || "").trim();
+        if (!folder) {
+            this._ctx.notifyError(
+                new Error("Enter an export target folder (or click 'Use Base Represent Dir')."),
+                "qia_abdesk.mig.export"
+            );
+            return;
+        }
+        this.setBusy(true);
+        try {
+            const res = await this.qinpel.talk.mig.aux.export(base, folder);
+            this._activeBase = base;
+            this.renderExport(res);
+            this._resultsTabs.selected = "Files";
+            const summary = this.qinpel.talk.mig.aux.summarizeExport(res);
+            this._ctx.notifyInfo(summary, "qia_abdesk.mig.export");
+            this.qinpel.frame.showInfo(summary, "qia_abdesk.mig.export");
+        } catch (err) {
+            this._ctx.notifyError(err, "qia_abdesk.mig.export");
+        } finally {
+            this.setBusy(false);
+        }
+    }
+
+    private renderExport(res: MigExportRes): void {
+        this._lastExport = res;
+        this._pillDefs.valueLabel.castedQine().innerText = String(res.definitionsCount ?? 0);
+        this._pillRuns.valueLabel.castedQine().innerText = String(res.runsCount ?? 0);
+        this._pillLogs.valueLabel.castedQine().innerText = String(res.logCount ?? 0);
+        this._pillCreated.valueLabel.castedQine().innerText = String(res.createdFiles?.length ?? 0);
+        this._pillUpdated.valueLabel.castedQine().innerText = String(res.updatedFiles?.length ?? 0);
+        this._pillUnchanged.valueLabel.castedQine().innerText = String(res.unchangedFiles?.length ?? 0);
+        this._pillRemoved.valueLabel.castedQine().innerText = String(res.removedFiles?.length ?? 0);
+
+        this._fileRows = res.files || [];
+        this._filesTable.setLines(
+            this._fileRows.map((item) => [
+                item.kind || "-",
+                item.version || "-",
+                item.name || "-",
+                item.runId ? shortHash(item.runId) : "-",
+                item.relativePath || "-",
+                shortHash(item.checksum),
+            ])
+        );
+
+        const changes: Array<ExportChangeRow> = [];
+        for (const p of res.createdFiles || []) {
+            changes.push({ status: "CREATED", relativePath: p });
+        }
+        for (const p of res.updatedFiles || []) {
+            changes.push({ status: "UPDATED", relativePath: p });
+        }
+        for (const p of res.removedFiles || []) {
+            changes.push({ status: "REMOVED", relativePath: p });
+        }
+        for (const p of res.unchangedFiles || []) {
+            changes.push({ status: "UNCHANGED", relativePath: p });
+        }
+        this._changeRows = changes;
+        this._changesTable.setLines(changes.map((c) => [c.status, c.relativePath]));
+
+        this.showSummary();
+    }
+
+    private showSummary(): void {
+        if (!this._lastExport) {
+            this._detailText.value = "(no migration export executed yet)";
+            return;
+        }
+        const res = this._lastExport;
+        const lines: Array<string> = [
+            this.qinpel.talk.mig.aux.summarizeExport(res),
+            "",
+            `Base:            ${res.base}`,
+            `Dialect:         ${res.dialect}`,
+            `State:           ${res.state}`,
+            `Current Version: ${res.currentVersion || "(none)"}`,
+            `Database:        ${res.databaseProductName || "-"} ${res.databaseProductVersion || ""}`.trim(),
+            `Driver:          ${res.driverName || "-"} ${res.driverVersion || ""}`.trim(),
+            `Target Dir:      ${res.targetDir}`,
+            `Manifest File:   ${res.manifestFile}`,
+            `Exported At:     ${res.exportedAt}`,
+            `Has Changes:     ${boolText(this.qinpel.talk.mig.aux.hasExportChanges(res))}`,
+            `Counts:          definitions=${res.definitionsCount ?? 0}, applied=${res.appliedCount ?? 0}, pending=${res.pendingCount ?? 0}, dirty=${res.dirtyCount ?? 0}, logs=${res.logCount ?? 0}, runs=${res.runsCount ?? 0}`,
+        ];
+        this._detailText.value = lines.join("\n");
+    }
+
+    private showResponseJson(): void {
+        if (!this._lastExport) {
+            this._detailText.value = "(no response loaded)";
+            return;
+        }
+        this._detailText.value = JSON.stringify(this._lastExport, null, 2);
     }
 }

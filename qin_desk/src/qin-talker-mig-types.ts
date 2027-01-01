@@ -273,3 +273,119 @@ export type MigEnsureResult = {
     status: MigStatusRes;
 };
 
+export type MigExportFileKind =
+    | "STATE"
+    | "DEFINITION_META"
+    | "DEFINITION_UP"
+    | "DEFINITION_DOWN"
+    | "HISTORY_LOG"
+    | "HISTORY_RUN";
+
+export type MigExportReq = {
+    base: string;
+    folder: string;
+};
+
+export type MigExportFileInfo = {
+    kind: MigExportFileKind | string;
+    version?: string;
+    name?: string;
+    runId?: string;
+    relativePath: string;
+    checksum: string;
+};
+
+export type MigExportDefinitionMeta = {
+    version: string;
+    name: string;
+    description?: string;
+    author: string;
+    transactional: boolean;
+    reversible: boolean;
+    destructiveUp: boolean;
+    destructiveDown: boolean;
+    upChecksum: string;
+    downChecksum?: string;
+    registeredBy: string;
+    registeredAt: string;
+    detectedRisks: Array<string>;
+    upFile: string;
+    downFile?: string;
+    appliedState?: MigAppliedInfo;
+};
+
+export type MigExportState = {
+    base: string;
+    dialect: string;
+    state: MigStatusState | string;
+    currentVersion?: string;
+    appliedCount: number;
+    pendingCount: number;
+    dirtyCount: number;
+    applied: Array<MigAppliedInfo>;
+    dirty: Array<MigAppliedInfo>;
+    pending: Array<MigDefinitionInfo>;
+    lock?: MigLockInfo;
+};
+
+export type MigExportRun = {
+    runNumber: number;
+    runId: string;
+    direction: string;
+    status: string;
+    versions: Array<string>;
+    executedBy: string;
+    startedAt: string;
+    finishedAt: string;
+    totalExecutionMs: number;
+    entryCount: number;
+    reason?: string;
+    entries: Array<MigLogEntry>;
+};
+
+export type MigExportManifest = {
+    formatVersion: number;
+    base: string;
+    dialect: string;
+    databaseProductName?: string;
+    databaseProductVersion?: string;
+    driverName?: string;
+    driverVersion?: string;
+    exportedAt: string;
+    state: MigStatusState | string;
+    currentVersion?: string;
+    definitionsCount: number;
+    appliedCount: number;
+    pendingCount: number;
+    dirtyCount: number;
+    logCount: number;
+    runsCount: number;
+    hasActiveLock: boolean;
+    files: Array<MigExportFileInfo>;
+};
+
+export type MigExportRes = {
+    base: string;
+    dialect: string;
+    databaseProductName?: string;
+    databaseProductVersion?: string;
+    driverName?: string;
+    driverVersion?: string;
+    targetDir: string;
+    manifestFile: string;
+    exportedAt: string;
+    state: MigStatusState | string;
+    currentVersion?: string;
+    definitionsCount: number;
+    appliedCount: number;
+    pendingCount: number;
+    dirtyCount: number;
+    logCount: number;
+    runsCount: number;
+    createdFiles: Array<string>;
+    updatedFiles: Array<string>;
+    unchangedFiles: Array<string>;
+    removedFiles: Array<string>;
+    files: Array<MigExportFileInfo>;
+};
+

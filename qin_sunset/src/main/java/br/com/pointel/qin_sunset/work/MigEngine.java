@@ -1224,7 +1224,7 @@ public class MigEngine {
                 "Invalid direction '" + raw + "'. Use 'UPGRADE' or 'DOWNGRADE'", base);
     }
 
-    private static BasedWays resolveBase(WayToRun wayToRun, String base) throws MigException {
+    static BasedWays resolveBase(WayToRun wayToRun, String base) throws MigException {
         if (wayToRun == null || wayToRun.airWays == null || wayToRun.airWays.bases == null) {
             throw new MigException(500, "SERVER_MISCONFIGURED", "Server bases configuration is not available");
         }
@@ -1246,7 +1246,7 @@ public class MigEngine {
         return "system";
     }
 
-    private static boolean isInitialized(Connection conn, MigDialect dialect) throws SQLException {
+    static boolean isInitialized(Connection conn, MigDialect dialect) throws SQLException {
         for (var tbl : dialect.allTableNames()) {
             if (!dialect.tableExists(conn, tbl)) {
                 return false;
@@ -1255,7 +1255,7 @@ public class MigEngine {
         return true;
     }
 
-    private static void requireInitialized(Connection conn, MigDialect dialect, String base)
+    static void requireInitialized(Connection conn, MigDialect dialect, String base)
             throws SQLException, MigException {
         if (!isInitialized(conn, dialect)) {
             throw new MigException(409, "SCHEMA_NOT_INITIALIZED",
@@ -1297,7 +1297,7 @@ public class MigEngine {
         }
     }
 
-    private static List<MigDefinitionInfo> loadAllDefinitions(Connection conn, boolean includeSql) throws SQLException {
+    static List<MigDefinitionInfo> loadAllDefinitions(Connection conn, boolean includeSql) throws SQLException {
         var list = new ArrayList<MigDefinitionInfo>();
         try (PreparedStatement stmt = conn.prepareStatement(
                 "SELECT version, name, description, author, transactional, reversible, destructive_up, destructive_down,"
@@ -1332,7 +1332,7 @@ public class MigEngine {
         return info;
     }
 
-    private static List<MigAppliedInfo> loadAllState(Connection conn) throws SQLException {
+    static List<MigAppliedInfo> loadAllState(Connection conn) throws SQLException {
         var list = new ArrayList<MigAppliedInfo>();
         try (PreparedStatement stmt = conn.prepareStatement(
                 "SELECT version, name, checksum, applied_order, execution_ms, applied_by, applied_at, status FROM "
@@ -1349,6 +1349,20 @@ public class MigEngine {
                 info.appliedAt = rs.getString("applied_at");
                 info.status = rs.getString("status");
                 list.add(info);
+            }
+        }
+        return list;
+    }
+
+    static List<MigLogEntry> loadAllLogs(Connection conn) throws SQLException {
+        var list = new ArrayList<MigLogEntry>();
+        try (PreparedStatement stmt = conn.prepareStatement(
+                "SELECT id, run_id, version, direction, statement_order, sql_executed, sql_checksum,"
+                        + " status, error_message, execution_ms, reason, executed_by, executed_at FROM "
+                        + MigDialect.TABLE_LOG + " ORDER BY id ASC");
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                list.add(readLogRow(rs));
             }
         }
         return list;

@@ -26,6 +26,7 @@ public class BasStructureExportRes implements Data {
     public List<String> unchangedFiles = new ArrayList<>();
     public List<String> removedFiles = new ArrayList<>();
     public List<BasStructureFileInfo> items = new ArrayList<>();
+    public MigExportRes migrations;
 
     public BasStructureExportRes() {
     }

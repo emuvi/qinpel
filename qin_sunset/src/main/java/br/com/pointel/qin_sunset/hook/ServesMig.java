@@ -18,6 +18,7 @@ import br.com.pointel.qin_sunset.swap.MigBaselineReq;
 import br.com.pointel.qin_sunset.swap.MigDefinitionsReq;
 import br.com.pointel.qin_sunset.swap.MigDowngradeReq;
 import br.com.pointel.qin_sunset.swap.MigErrorRes;
+import br.com.pointel.qin_sunset.swap.MigExportReq;
 import br.com.pointel.qin_sunset.swap.MigHistoryReq;
 import br.com.pointel.qin_sunset.swap.MigPlanReq;
 import br.com.pointel.qin_sunset.swap.MigRegisterReq;
@@ -54,6 +55,7 @@ public class ServesMig {
         initMigRepair(context);
         initMigUnlock(context);
         initMigLock(context);
+        initMigExport(context);
     }
 
     private static void initMigInit(ServletContextHandler context) {
@@ -281,6 +283,19 @@ public class ServesMig {
                 });
             }
         }), "/mig/lock");
+    }
+
+    private static void initMigExport(ServletContextHandler context) {
+        context.addServlet(new ServletHolder(new HttpServlet() {
+            @Override
+            protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+                handle(req, resp, true, (wayToRun, authed) -> {
+                    var bodyReq = readJsonBody(req, MigExportReq.class);
+                    var res = OrdersMig.export(wayToRun, bodyReq.base, bodyReq.folder);
+                    writeJson(resp, HttpServletResponse.SC_OK, res.toString());
+                });
+            }
+        }), "/mig/export");
     }
 
     @FunctionalInterface

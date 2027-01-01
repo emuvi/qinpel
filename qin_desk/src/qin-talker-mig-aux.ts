@@ -10,6 +10,8 @@ import {
     MigEnsureResult,
     MigErrorRes,
     MigExecRes,
+    MigExportReq,
+    MigExportRes,
     MigHistoryReq,
     MigInitRes,
     MigPlanDirection,
@@ -395,5 +397,53 @@ export class QinTalkerMigAux {
 
     public newUnlockReq(base: string, force: boolean = false, reason?: string): MigUnlockReq {
         return { base, force, reason };
+    }
+
+    public async export(
+        baseOrReq: string | { base?: string; folder: string },
+        folder?: string
+    ): Promise<MigExportRes> {
+        let explicitBase: string = undefined;
+        let targetFolder: string = undefined;
+        if (typeof baseOrReq === "string") {
+            explicitBase = baseOrReq;
+            targetFolder = folder;
+        } else if (baseOrReq && typeof baseOrReq === "object") {
+            explicitBase = baseOrReq.base;
+            targetFolder = baseOrReq.folder;
+        }
+        const resolvedBase = await this.resolveBase(explicitBase);
+        return this._mig.export(resolvedBase, targetFolder);
+    }
+
+    public newExportReq(base: string, folder: string): MigExportReq {
+        return { base, folder };
+    }
+
+    public hasExportChanges(res: MigExportRes): boolean {
+        if (!res) {
+            return false;
+        }
+        return (
+            (res.createdFiles && res.createdFiles.length > 0) ||
+            (res.updatedFiles && res.updatedFiles.length > 0) ||
+            (res.removedFiles && res.removedFiles.length > 0)
+        );
+    }
+
+    public summarizeExport(res: MigExportRes): string {
+        if (!res) {
+            return "";
+        }
+        const created = res.createdFiles ? res.createdFiles.length : 0;
+        const updated = res.updatedFiles ? res.updatedFiles.length : 0;
+        const unchanged = res.unchangedFiles ? res.unchangedFiles.length : 0;
+        const removed = res.removedFiles ? res.removedFiles.length : 0;
+        const defs = res.definitionsCount ?? 0;
+        const runs = res.runsCount ?? 0;
+        return (
+            `[${res.base}] ${res.dialect} (${res.state}) - ${defs} definitions, ${runs} runs ` +
+            `(created: ${created}, updated: ${updated}, unchanged: ${unchanged}, removed: ${removed}) -> ${res.targetDir}`
+        );
     }
 }

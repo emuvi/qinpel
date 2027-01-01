@@ -64,25 +64,25 @@ export class QinTalkerBasAux {
         return null;
     }
 
-    public hasMigrationsDir(base: BasConfig): boolean {
-        return Boolean(base && base.migrationsDir && base.migrationsDir.trim().length > 0);
+    public hasRepresentDir(base: BasConfig): boolean {
+        return Boolean(base && base.representDir && base.representDir.trim().length > 0);
     }
 
-    public async getMigrationsDir(base?: string): Promise<string | null> {
+    public async getRepresentDir(base?: string): Promise<string | null> {
         const resolved = await this.resolveBase(base);
         const cfg = await this._bas.get(resolved);
-        if (cfg && cfg.migrationsDir && cfg.migrationsDir.trim().length > 0) {
-            return cfg.migrationsDir.trim();
+        if (cfg && cfg.representDir && cfg.representDir.trim().length > 0) {
+            return cfg.representDir.trim();
         }
         return null;
     }
 
-    public async setMigrationsDir(base: string, migrationsDir: string | null): Promise<BasConfig> {
+    public async setRepresentDir(base: string, representDir: string | null): Promise<BasConfig> {
         const resolved = await this.resolveBase(base);
         const current = await this._bas.get(resolved);
         const updated: BasConfig = {
             ...current,
-            migrationsDir: migrationsDir === null ? null : migrationsDir,
+            representDir: representDir === null ? null : representDir,
         };
         return this._bas.update(resolved, updated);
     }
@@ -112,7 +112,7 @@ export class QinTalkerBasAux {
     }
 
     public async representAll(options?: BasRepresentAllOptions): Promise<Array<BasRepresentAllItem>> {
-        const skipWithoutMigrationsDir = options?.skipWithoutMigrationsDir === true;
+        const skipWithoutRepresentDir = options?.skipWithoutRepresentDir === true;
         const allBases = await this._bas.getAll();
         const results: Array<BasRepresentAllItem> = [];
 
@@ -125,8 +125,8 @@ export class QinTalkerBasAux {
             if (!name) {
                 continue;
             }
-            if (!this.hasMigrationsDir(cfg)) {
-                if (skipWithoutMigrationsDir) {
+            if (!this.hasRepresentDir(cfg)) {
+                if (skipWithoutRepresentDir) {
                     results.push({ base: name, skipped: true });
                     continue;
                 }
@@ -150,10 +150,21 @@ export class QinTalkerBasAux {
         if (!res) {
             return false;
         }
-        return (
+        const structChanged =
             (res.createdFiles && res.createdFiles.length > 0) ||
             (res.updatedFiles && res.updatedFiles.length > 0) ||
-            (res.removedFiles && res.removedFiles.length > 0)
+            (res.removedFiles && res.removedFiles.length > 0);
+        if (structChanged) {
+            return true;
+        }
+        const mig = res.migrations;
+        if (!mig) {
+            return false;
+        }
+        return (
+            (mig.createdFiles && mig.createdFiles.length > 0) ||
+            (mig.updatedFiles && mig.updatedFiles.length > 0) ||
+            (mig.removedFiles && mig.removedFiles.length > 0)
         );
     }
 
@@ -166,10 +177,20 @@ export class QinTalkerBasAux {
         const unchanged = res.unchangedFiles ? res.unchangedFiles.length : 0;
         const removed = res.removedFiles ? res.removedFiles.length : 0;
         const total = res.totalObjects ?? 0;
-        return (
+        let text =
             `[${res.base}] ${res.dialect} - ${total} objects ` +
-            `(created: ${created}, updated: ${updated}, unchanged: ${unchanged}, removed: ${removed}) -> ${res.targetDir}`
-        );
+            `(created: ${created}, updated: ${updated}, unchanged: ${unchanged}, removed: ${removed}) -> ${res.targetDir}`;
+        if (res.migrations) {
+            const m = res.migrations;
+            const mc = m.createdFiles ? m.createdFiles.length : 0;
+            const mu = m.updatedFiles ? m.updatedFiles.length : 0;
+            const mn = m.unchangedFiles ? m.unchangedFiles.length : 0;
+            const mr = m.removedFiles ? m.removedFiles.length : 0;
+            text +=
+                ` | migrations: ${m.definitionsCount ?? 0} defs, ${m.runsCount ?? 0} runs ` +
+                `(created: ${mc}, updated: ${mu}, unchanged: ${mn}, removed: ${mr}) -> ${m.targetDir}`;
+        }
+        return text;
     }
 
     public parseError(err: any): BasErrorRes | null {

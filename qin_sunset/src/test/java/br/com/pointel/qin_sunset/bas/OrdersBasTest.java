@@ -437,35 +437,35 @@ public class OrdersBasTest {
     }
 
     @Test
-    void preservesAndResolvesMigrationsDirField() throws Exception {
+    void preservesAndResolvesRepresentDirField() throws Exception {
         // Constructors & fluent API
         var jdbcBase = new BasedWays(
                 new BasedJdbc("mig_jdbc", "jdbc:sqlite::memory:"),
                 1, 5, 10, "/var/migrations/jdbc");
-        assertTrue(jdbcBase.hasMigrationsDir());
-        assertEquals("/var/migrations/jdbc", jdbcBase.migrationsDir);
+        assertTrue(jdbcBase.hasRepresentDir());
+        assertEquals("/var/migrations/jdbc", jdbcBase.representDir);
 
         var linkBase = new BasedWays(
                 new BasedLink("mig_link", Based.SQLiteMemory),
                 1, 5, 10, "/var/migrations/link");
-        assertTrue(linkBase.hasMigrationsDir());
-        assertEquals("/var/migrations/link", linkBase.migrationsDir);
+        assertTrue(linkBase.hasRepresentDir());
+        assertEquals("/var/migrations/link", linkBase.representDir);
 
         // upon* returns a clone without mutating original
-        var uponChanged = linkBase.uponMigrationsDir("/other/dir");
-        assertEquals("/other/dir", uponChanged.migrationsDir);
-        assertEquals("/var/migrations/link", linkBase.migrationsDir);
+        var uponChanged = linkBase.uponRepresentDir("/other/dir");
+        assertEquals("/other/dir", uponChanged.representDir);
+        assertEquals("/var/migrations/link", linkBase.representDir);
 
-        var uponCleared = uponChanged.uponNoMigrationsDir();
-        assertNull(uponCleared.migrationsDir);
-        assertFalse(uponCleared.hasMigrationsDir());
-        assertEquals("/other/dir", uponChanged.migrationsDir);
+        var uponCleared = uponChanged.uponNoRepresentDir();
+        assertNull(uponCleared.representDir);
+        assertFalse(uponCleared.hasRepresentDir());
+        assertEquals("/other/dir", uponChanged.representDir);
 
         // with* mutates in place
-        assertEquals("/mutated/dir", uponCleared.withMigrationsDir("/mutated/dir").migrationsDir);
-        assertTrue(uponCleared.hasMigrationsDir());
-        assertNull(uponCleared.withNoMigrationsDir().migrationsDir);
-        assertFalse(uponCleared.hasMigrationsDir());
+        assertEquals("/mutated/dir", uponCleared.withRepresentDir("/mutated/dir").representDir);
+        assertTrue(uponCleared.hasRepresentDir());
+        assertNull(uponCleared.withNoRepresentDir().representDir);
+        assertFalse(uponCleared.hasRepresentDir());
 
         // clone, equals, hashCode, JSON round-trip
         var cloned = jdbcBase.clone();
@@ -473,10 +473,10 @@ public class OrdersBasTest {
         assertEquals(jdbcBase.hashCode(), cloned.hashCode());
         var roundTripped = BasedWays.fromChars(jdbcBase.toString());
         assertEquals(jdbcBase, roundTripped);
-        assertEquals("/var/migrations/jdbc", roundTripped.migrationsDir);
+        assertEquals("/var/migrations/jdbc", roundTripped.representDir);
 
-        // Empty string is treated as absent by hasMigrationsDir()
-        assertFalse(new BasedWays().withMigrationsDir("").hasMigrationsDir());
+        // Empty string is treated as absent by hasRepresentDir()
+        assertFalse(new BasedWays().withRepresentDir("").hasRepresentDir());
 
         // Persistence & @NotFixNulls + env var resolution via OrdersBas
         var envEntry = System.getenv().entrySet().stream()
@@ -491,28 +491,28 @@ public class OrdersBasTest {
         var basesFile = tempDir.resolve("bases.json");
         var way = newWayToRun(basesFile, null);
 
-        // Omitted migrationsDir remains null after OrdersBas.create (verifies @NotFixNulls)
+        // Omitted representDir remains null after OrdersBas.create (verifies @NotFixNulls)
         var withoutDir = OrdersBas.create(way, new BasedWays(new BasedLink("no_mig_dir", Based.SQLiteMemory)));
-        assertNull(withoutDir.migrationsDir);
-        assertNull(way.airWays.bases.getFromName("no_mig_dir").migrationsDir);
+        assertNull(withoutDir.representDir);
+        assertNull(way.airWays.bases.getFromName("no_mig_dir").representDir);
 
         // Env placeholder preserved on disk and resolved in runtime memory
         var withEnvDir = new BasedWays(
                 new BasedJdbc("env_mig_dir", "jdbc:sqlite::memory:"),
                 1, 5, 10, envPlaceholder + "/migrations");
         var created = OrdersBas.create(way, withEnvDir);
-        assertEquals(envPlaceholder + "/migrations", created.migrationsDir);
-        assertEquals(envValue + "/migrations", way.airWays.bases.getFromName("env_mig_dir").migrationsDir);
+        assertEquals(envPlaceholder + "/migrations", created.representDir);
+        assertEquals(envValue + "/migrations", way.airWays.bases.getFromName("env_mig_dir").representDir);
 
         var rawDisk = Files.readString(basesFile, StandardCharsets.UTF_8);
         assertTrue(rawDisk.contains(envPlaceholder + "/migrations"));
 
-        // Update migrationsDir cleanly
+        // Update representDir cleanly
         var updated = OrdersBas.update(way, "env_mig_dir",
-                withEnvDir.uponMigrationsDir("/updated/migrations"));
-        assertEquals("/updated/migrations", updated.migrationsDir);
-        assertEquals("/updated/migrations", OrdersBas.get(way, "env_mig_dir").migrationsDir);
-        assertEquals("/updated/migrations", way.airWays.bases.getFromName("env_mig_dir").migrationsDir);
+                withEnvDir.uponRepresentDir("/updated/migrations"));
+        assertEquals("/updated/migrations", updated.representDir);
+        assertEquals("/updated/migrations", OrdersBas.get(way, "env_mig_dir").representDir);
+        assertEquals("/updated/migrations", way.airWays.bases.getFromName("env_mig_dir").representDir);
     }
 
     private static void assertNoTempFiles(Path dir) throws Exception {

@@ -28,6 +28,7 @@ import br.com.pointel.qin_sunset.Service;
 import br.com.pointel.qin_sunset.core.AirWays;
 import br.com.pointel.qin_sunset.core.Allow;
 import br.com.pointel.qin_sunset.core.AllowBas;
+import br.com.pointel.qin_sunset.core.Authed;
 import br.com.pointel.qin_sunset.core.Groups;
 import br.com.pointel.qin_sunset.core.Setup;
 import br.com.pointel.qin_sunset.core.User;
@@ -40,7 +41,10 @@ import br.com.pointel.qin_sunset.ords.OrdersBas;
 import br.com.pointel.qin_sunset.swap.BasErrorRes;
 import br.com.pointel.qin_sunset.swap.BasStructureExportReq;
 import br.com.pointel.qin_sunset.swap.BasStructureExportRes;
+import br.com.pointel.qin_sunset.swap.MigRegisterReq;
+import br.com.pointel.qin_sunset.swap.MigUpgradeReq;
 import br.com.pointel.qin_sunset.swap.TryAuth;
+import br.com.pointel.qin_sunset.work.MigEngine;
 import br.com.pointel.wiz_jarch.data.Based;
 import br.com.pointel.wiz_jarch.data.BasedJdbc;
 import br.com.pointel.wiz_jarch.data.BasedLink;
@@ -375,10 +379,10 @@ public class ServesBasHttpTest {
     }
 
     @Test
-    void representEndpointEnforcesAuthValidationAndExportsToMigrationsDirActual() throws Exception {
+    void representEndpointEnforcesAuthValidationAndExportsToRepresentDirActual() throws Exception {
         startEmbeddedServer(true);
 
-        // Configure a base with migrationsDir and seed a table
+        // Configure a base with representDir and seed a table
         var rootClient = newClient();
         login(rootClient, "root", "rootpass");
 
@@ -392,6 +396,22 @@ public class ServesBasHttpTest {
             st.executeUpdate("CREATE TABLE records (id INTEGER PRIMARY KEY, val TEXT NOT NULL)");
         }
 
+        // Also initialize & apply a migration on rep_base so represent exports history/ too
+        var rootUser = wayToRun.airWays.users.get(0);
+        var rootAuthed = new Authed(rootUser, null, wayToRun);
+        var migEngine = new MigEngine();
+        migEngine.init(wayToRun, rootAuthed, "rep_base");
+        var migReg = new MigRegisterReq();
+        migReg.base = "rep_base";
+        migReg.version = "001";
+        migReg.name = "create_audits";
+        migReg.upSql = "CREATE TABLE audits (id INTEGER PRIMARY KEY, note TEXT);";
+        migEngine.register(wayToRun, rootAuthed, migReg);
+        var migUp = new MigUpgradeReq();
+        migUp.base = "rep_base";
+        migUp.toVersion = "latest";
+        migEngine.upgrade(wayToRun, rootAuthed, migUp);
+
         // Anonymous -> 403
         var anonClient = newClient();
         assertEquals(403, post(anonClient, "/bas/represent", "rep_base").statusCode());
@@ -401,7 +421,7 @@ public class ServesBasHttpTest {
         login(opClient, "operator", "oppass");
         assertEquals(403, post(opClient, "/bas/represent", "rep_base").statusCode());
 
-        // Missing migrationsDir on base_a defaults to <current_dir>/bas/base_a/actual
+        // Missing representDir on base_a defaults to <current_dir>/bas/base_a/actual
         try (var conn = wayToRun.stores.getLink("base_a");
              var st = conn.createStatement()) {
             st.executeUpdate("CREATE TABLE default_items (id INTEGER PRIMARY KEY, title TEXT NOT NULL)");
@@ -419,24 +439,32 @@ public class ServesBasHttpTest {
         assertEquals(400, post(rootClient, "/bas/represent", "{}").statusCode());
         assertEquals(404, post(rootClient, "/bas/represent", "unknown_base").statusCode());
 
-        // Plain text base name -> 200 OK
+        // Plain text base name -> 200 OK (exports actual/ and history/)
         var resPlain = post(rootClient, "/bas/represent", "rep_base");
         assertEquals(200, resPlain.statusCode());
         var parsedPlain = BasStructureExportRes.fromChars(resPlain.body());
         assertEquals("rep_base", parsedPlain.base);
-        assertEquals(List.of("07_tables/records.sql"), parsedPlain.createdFiles);
+        assertTrue(parsedPlain.createdFiles.contains("07_tables/records.sql"));
+        assertTrue(parsedPlain.createdFiles.contains("07_tables/audits.sql"));
+        assertNotNull(parsedPlain.migrations);
+        assertEquals(1, parsedPlain.migrations.definitionsCount);
         assertTrue(Files.isRegularFile(tempDir.resolve("rep_migrations/actual/07_tables/records.sql")));
         assertTrue(Files.isRegularFile(tempDir.resolve("rep_migrations/actual/manifest.json")));
+        assertTrue(Files.isRegularFile(tempDir.resolve("rep_migrations/history/manifest.json")));
+        assertTrue(Files.isRegularFile(tempDir.resolve("rep_migrations/history/definitions/001__create_audits/up.sql")));
 
         // JSON object body -> 200 OK (unchanged)
         var resJson = post(rootClient, "/bas/represent", "{\"base\":\"rep_base\"}");
         assertEquals(200, resJson.statusCode());
-        assertEquals(List.of("07_tables/records.sql"), BasStructureExportRes.fromChars(resJson.body()).unchangedFiles);
+        var parsedJson = BasStructureExportRes.fromChars(resJson.body());
+        assertTrue(parsedJson.unchangedFiles.contains("07_tables/records.sql"));
+        assertTrue(parsedJson.migrations.createdFiles.isEmpty());
+        assertTrue(parsedJson.migrations.updatedFiles.isEmpty());
 
         // Query param with empty body -> 200 OK (unchanged)
         var resParam = post(rootClient, "/bas/represent?base=rep_base", "");
         assertEquals(200, resParam.statusCode());
-        assertEquals(List.of("07_tables/records.sql"), BasStructureExportRes.fromChars(resParam.body()).unchangedFiles);
+        assertTrue(BasStructureExportRes.fromChars(resParam.body()).unchangedFiles.contains("07_tables/records.sql"));
     }
 
 }

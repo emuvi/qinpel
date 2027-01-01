@@ -24,9 +24,9 @@ public class BasedWays implements Data {
     /** The maximum total pool size. */
     @FixInt(10)
     public Integer poolMaxTotal;
-    /** The directory where the migration scripts of this base are stored. */
+    /** The directory where the representation (structure and migration history) of this base is stored. */
     @NotFixNulls
-    public String migrationsDir;
+    public String representDir;
 
     /**
      * Creates an empty configuration bundle.
@@ -92,39 +92,39 @@ public class BasedWays implements Data {
     }
 
     /**
-     * Creates a JDBC-backed bundle with explicit pool values and migrations directory.
+     * Creates a JDBC-backed bundle with explicit pool values and represent directory.
      *
      * @param dataJdbc the JDBC configuration
      * @param poolMinIdle the minimum idle count
      * @param poolMaxIdle the maximum idle count
      * @param poolMaxTotal the maximum total count
-     * @param migrationsDir the directory where migration scripts are stored
+     * @param representDir the directory where base representation files are stored
      */
-    public BasedWays(BasedJdbc dataJdbc, Integer poolMinIdle, Integer poolMaxIdle, Integer poolMaxTotal, String migrationsDir) {
+    public BasedWays(BasedJdbc dataJdbc, Integer poolMinIdle, Integer poolMaxIdle, Integer poolMaxTotal, String representDir) {
         this.dataJdbc = dataJdbc;
         this.dataLink = null;
         this.poolMinIdle = poolMinIdle;
         this.poolMaxIdle = poolMaxIdle;
         this.poolMaxTotal = poolMaxTotal;
-        this.migrationsDir = migrationsDir;
+        this.representDir = representDir;
     }
 
     /**
-     * Creates a link-backed bundle with explicit pool values and migrations directory.
+     * Creates a link-backed bundle with explicit pool values and represent directory.
      *
      * @param dataLink the link configuration
      * @param poolMinIdle the minimum idle count
      * @param poolMaxIdle the maximum idle count
      * @param poolMaxTotal the maximum total count
-     * @param migrationsDir the directory where migration scripts are stored
+     * @param representDir the directory where base representation files are stored
      */
-    public BasedWays(BasedLink dataLink, Integer poolMinIdle, Integer poolMaxIdle, Integer poolMaxTotal, String migrationsDir) {
+    public BasedWays(BasedLink dataLink, Integer poolMinIdle, Integer poolMaxIdle, Integer poolMaxTotal, String representDir) {
         this.dataJdbc = null;
         this.dataLink = dataLink;
         this.poolMinIdle = poolMinIdle;
         this.poolMaxIdle = poolMaxIdle;
         this.poolMaxTotal = poolMaxTotal;
-        this.migrationsDir = migrationsDir;
+        this.representDir = representDir;
     }
 
     /**
@@ -173,12 +173,12 @@ public class BasedWays implements Data {
     }
 
     /**
-     * Indicates whether the migrations directory is set.
+     * Indicates whether the represent directory is set.
      *
      * @return {@code true} when the value is non-empty; otherwise {@code false}
      */
-    public boolean hasMigrationsDir() {
-        return this.migrationsDir != null && !this.migrationsDir.isEmpty();
+    public boolean hasRepresentDir() {
+        return this.representDir != null && !this.representDir.isEmpty();
     }
 
     /**
@@ -287,23 +287,23 @@ public class BasedWays implements Data {
     }
 
     /**
-     * Updates the migrations directory and returns this bundle.
+     * Updates the represent directory and returns this bundle.
      *
-     * @param migrationsDir the new migrations directory
+     * @param representDir the new represent directory
      * @return this bundle
      */
-    public BasedWays withMigrationsDir(String migrationsDir) {
-        this.migrationsDir = migrationsDir;
+    public BasedWays withRepresentDir(String representDir) {
+        this.representDir = representDir;
         return this;
     }
 
     /**
-     * Clears the migrations directory and returns this bundle.
+     * Clears the represent directory and returns this bundle.
      *
      * @return this bundle
      */
-    public BasedWays withNoMigrationsDir() {
-        this.migrationsDir = null;
+    public BasedWays withNoRepresentDir() {
+        this.representDir = null;
         return this;
     }
 
@@ -423,25 +423,25 @@ public class BasedWays implements Data {
     }
 
     /**
-     * Returns a cloned bundle with the given migrations directory.
+     * Returns a cloned bundle with the given represent directory.
      *
-     * @param migrationsDir the replacement migrations directory
-     * @return a cloned bundle with the migrations directory updated
+     * @param representDir the replacement represent directory
+     * @return a cloned bundle with the represent directory updated
      */
-    public BasedWays uponMigrationsDir(String migrationsDir) {
+    public BasedWays uponRepresentDir(String representDir) {
         var clone = this.clone();
-        clone.migrationsDir = migrationsDir;
+        clone.representDir = representDir;
         return clone;
     }
 
     /**
-     * Returns a cloned bundle without a migrations directory.
+     * Returns a cloned bundle without a represent directory.
      *
-     * @return a cloned bundle with the migrations directory cleared
+     * @return a cloned bundle with the represent directory cleared
      */
-    public BasedWays uponNoMigrationsDir() {
+    public BasedWays uponNoRepresentDir() {
         var clone = this.clone();
-        clone.migrationsDir = null;
+        clone.representDir = null;
         return clone;
     }
 

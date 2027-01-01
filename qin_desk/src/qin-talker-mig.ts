@@ -8,6 +8,8 @@ import {
     MigDefinitionsRes,
     MigDowngradeReq,
     MigExecRes,
+    MigExportReq,
+    MigExportRes,
     MigHistoryReq,
     MigHistoryRes,
     MigInitRes,
@@ -101,6 +103,26 @@ export class QinTalkerMig {
             query += "&reason=" + encodeURIComponent(reason);
         }
         return this._talker._delete<MigUnlockRes>("/mig/lock?" + query);
+    }
+
+    public export(baseOrReq: string | MigExportReq, folder?: string): Promise<MigExportRes> {
+        let base: string;
+        let targetFolder: string;
+        if (typeof baseOrReq === "string") {
+            base = baseOrReq;
+            targetFolder = folder;
+        } else if (baseOrReq && typeof baseOrReq === "object") {
+            base = baseOrReq.base;
+            targetFolder = baseOrReq.folder;
+        }
+        if (!base || !base.trim()) {
+            return Promise.reject(new Error("Base name must not be empty"));
+        }
+        if (!targetFolder || !targetFolder.trim()) {
+            return Promise.reject(new Error("Target folder must not be empty"));
+        }
+        const req: MigExportReq = { base: base.trim(), folder: targetFolder.trim() };
+        return this._talker._post<MigExportRes>("/mig/export", req);
     }
 }
 

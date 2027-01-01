@@ -16,6 +16,8 @@ import br.com.pointel.qin_sunset.core.WayToRun;
 import br.com.pointel.qin_sunset.swap.BasStructureExportRes;
 import br.com.pointel.qin_sunset.work.BasException;
 import br.com.pointel.qin_sunset.work.BasStructureExporter;
+import br.com.pointel.qin_sunset.work.MigException;
+import br.com.pointel.qin_sunset.work.MigExporter;
 import br.com.pointel.qin_sunset.work.Utils;
 import br.com.pointel.wiz_jarch.data.BasedWays;
 import br.com.pointel.wiz_jarch.data.Bases;
@@ -170,13 +172,25 @@ public class OrdersBas {
             throw new BasException(HttpServletResponse.SC_NOT_FOUND, "BASE_NOT_FOUND",
                     "Base '" + base + "' not found", base);
         }
-        var targetDir = resolveMigrationsDir(wayToRun, basedWays).resolve("actual");
-        return BasStructureExporter.export(wayToRun, base, targetDir);
+        var migDir = resolveRepresentDir(wayToRun, basedWays);
+        try (var conn = wayToRun.stores.getLink(base)) {
+            conn.setAutoCommit(true);
+            var res = BasStructureExporter.export(basedWays, conn, migDir.resolve("actual"));
+            res.migrations = MigExporter.exportIfInitialized(basedWays, conn, migDir.resolve("history"));
+            return res;
+        } catch (BasException e) {
+            throw e;
+        } catch (MigException e) {
+            throw new BasException(e.httpStatus, e.errorCode, e.getMessage(), base, e);
+        } catch (Exception e) {
+            throw new BasException(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "EXPORT_FAILED",
+                    "Failed to represent base '" + base + "': " + e.getMessage(), base, e);
+        }
     }
 
-    public static Path resolveMigrationsDir(WayToRun wayToRun, BasedWays basedWays) {
-        if (basedWays.migrationsDir != null && !basedWays.migrationsDir.isBlank()) {
-            return resolveFolderPath(wayToRun, basedWays.migrationsDir);
+    public static Path resolveRepresentDir(WayToRun wayToRun, BasedWays basedWays) {
+        if (basedWays.representDir != null && !basedWays.representDir.isBlank()) {
+            return resolveFolderPath(wayToRun, basedWays.representDir);
         }
         var currentDir = (wayToRun != null && wayToRun.airWays != null && wayToRun.airWays.setup != null
                 && wayToRun.airWays.setup.serverFolder != null && !wayToRun.airWays.setup.serverFolder.isBlank())
