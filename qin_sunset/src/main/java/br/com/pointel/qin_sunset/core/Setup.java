@@ -10,6 +10,9 @@ import br.com.pointel.wiz_jarch.flow.FixInt;
 import br.com.pointel.wiz_jarch.flow.FixLong;
 import br.com.pointel.wiz_jarch.flow.FixObject;
 
+/**
+ * QinSunset server configuration, service flags, thread settings, and limits.
+ */
 public class Setup implements Data {
     
     @FixChars("QinSunset")
@@ -60,6 +63,9 @@ public class Setup implements Data {
 
     @Override
     public void fixDefaults() throws Exception{
+        if (this.serverFolder == null) {
+            this.serverFolder = "";
+        }
         this.serverFolder = new File(this.serverFolder).getAbsolutePath();
     }
 

@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Registered migration metadata, checksums, and optionally included SQL. */
 public class MigDefinitionInfo implements Data {
 
     public String version;

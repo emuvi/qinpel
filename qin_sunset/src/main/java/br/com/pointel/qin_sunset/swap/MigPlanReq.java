@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Requests a migration plan for a direction and target version or step count. */
 public class MigPlanReq implements Data {
 
     public String base;

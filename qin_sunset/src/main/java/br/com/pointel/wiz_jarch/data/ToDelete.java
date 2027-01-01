@@ -1,5 +1,8 @@
 package br.com.pointel.wiz_jarch.data;
 
+/**
+ * Describes delete criteria used in higher-level database operations.
+ */
 public class ToDelete implements Data {
 
     public String base;

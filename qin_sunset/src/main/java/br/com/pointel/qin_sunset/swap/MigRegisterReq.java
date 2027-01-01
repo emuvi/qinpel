@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Migration definition and SQL submitted for registration in a base. */
 public class MigRegisterReq implements Data {
 
     public String base;

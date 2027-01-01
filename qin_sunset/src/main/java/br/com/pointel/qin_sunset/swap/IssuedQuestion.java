@@ -2,16 +2,27 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/**
+ * Selects fields to retrieve for an issued task. True flags request their
+ * corresponding fields; nonnegative output and error start indexes request
+ * line ranges with an optional exclusive end index.
+ *
+ * @see IssuedAnswer
+ */
 public class IssuedQuestion implements Data {
 
     public String token;
     public Boolean askCreatedAt;
     public Boolean askOutLines;
+    /** Inclusive start index of output lines, or null to omit the range. */
     public Integer askOutLinesFrom;
+    /** Exclusive end index of output lines, or null for the remaining lines. */
     public Integer askOutLinesUntil;
     public Boolean askOutLinesSize;
     public Boolean askErrLines;
+    /** Inclusive start index of error lines, or null to omit the range. */
     public Integer askErrLinesFrom;
+    /** Exclusive end index of error lines, or null for the remaining lines. */
     public Integer askErrLinesUntil;
     public Boolean askErrLinesSize;
     public Boolean askResultCode;

@@ -4,11 +4,19 @@ import com.google.gson.Gson;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/**
+ * File-read request with optional Base64 output and byte range. When a start
+ * offset is provided, {@code rangeLength} specifies the maximum bytes to read.
+ */
 public class PathRead implements Data {
 
+    /** File path to read. */
     public String path;
+    /** Whether the response contains Base64-encoded bytes. */
     public Boolean base64;
+    /** Zero-based byte offset, or null to read the whole file. */
     public Integer rangeStart;
+    /** Maximum byte count for a ranged read. */
     public Integer rangeLength;
 
     public PathRead() {

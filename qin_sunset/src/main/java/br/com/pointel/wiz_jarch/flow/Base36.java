@@ -1,10 +1,8 @@
 package br.com.pointel.wiz_jarch.flow;
 
 /**
- * An aggressively strict dynamically mapped payload natively bounded tracking execution format layout explicitly mapped converting execution limits layout explicitly map natively map formatting explicit string dynamically natively mapping explicitly limit explicitly formatting explicitly natively bounds explicitly mapped explicitly bounds map explicitly formatted.
- * <p>
- * This class inherently isolates explicitly bounded natively mapped numerical limit payloads explicitly bounded mapped format natively into safely formatted layout mapping constraints inherently explicitly bounded limits explicitly mapping {@code [0-9A-Z]} boundaries explicitly formatted.
- * </p>
+ * Converts unsigned integers between decimal and Base36 representations.
+ * The alphabet is {@code 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ}.
  */
 public class Base36 {
     

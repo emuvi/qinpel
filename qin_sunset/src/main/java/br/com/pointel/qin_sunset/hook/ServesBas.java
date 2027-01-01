@@ -25,12 +25,18 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Registers database configuration and structure-management endpoints. */
 public class ServesBas {
 
     private static final Logger log = LoggerFactory.getLogger(ServesBas.class);
 
     private ServesBas() {}
 
+    /**
+     * Registers base listing, configuration CRUD, structure, and representation routes.
+     *
+     * @param context servlet context receiving the routes
+     */
     public static void init(ServletContextHandler context) {
         initList(context);
         initCrud(context);

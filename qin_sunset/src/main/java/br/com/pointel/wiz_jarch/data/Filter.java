@@ -1,5 +1,8 @@
 package br.com.pointel.wiz_jarch.data;
 
+/**
+ * A reusable WHERE-clause descriptor.
+ */
 public class Filter implements Data {
 
     public FilterSeems seems;

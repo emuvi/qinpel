@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Migration lock ownership, acquisition, expiration, and run metadata. */
 public class MigLockInfo implements Data {
 
     public String lockKey;

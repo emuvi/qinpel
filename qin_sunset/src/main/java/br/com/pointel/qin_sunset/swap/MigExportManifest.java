@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Manifest describing a migration export, its source state, and files. */
 public class MigExportManifest implements Data {
 
     public Integer formatVersion = 1;

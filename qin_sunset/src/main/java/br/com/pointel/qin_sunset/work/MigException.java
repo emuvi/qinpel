@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.qin_sunset.swap.MigErrorRes;
 
+/** Migration failure with HTTP status, structured context, and optional details. */
 public class MigException extends Exception {
 
     private static final long serialVersionUID = 1L;
@@ -52,6 +53,11 @@ public class MigException extends Exception {
         this.details = details != null ? new ArrayList<>(details) : new ArrayList<>();
     }
 
+    /**
+     * Creates an error response with an independent copy of the details list.
+     *
+     * @return structured error response
+     */
     public MigErrorRes toErrorRes() {
         var res = new MigErrorRes();
         res.status = this.httpStatus;

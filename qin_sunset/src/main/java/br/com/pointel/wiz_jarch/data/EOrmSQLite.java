@@ -2,6 +2,9 @@ package br.com.pointel.wiz_jarch.data;
 
 import java.sql.Connection;
 
+/**
+ * ORM adapter for SQLite connections.
+ */
 public class EOrmSQLite extends EOrmBase {
 
     public EOrmSQLite(Connection link) {

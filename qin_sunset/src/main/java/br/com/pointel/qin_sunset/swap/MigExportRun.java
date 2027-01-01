@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Exported summary of a migration run and its associated log entries. */
 public class MigExportRun implements Data {
 
     public Integer runNumber;

@@ -1,5 +1,8 @@
 package br.com.pointel.wiz_jarch.data;
 
+/**
+ * Pairs an incoming foreign-key column with an outgoing referenced column.
+ */
 public class Match implements Data {
 
     public Integer ord;

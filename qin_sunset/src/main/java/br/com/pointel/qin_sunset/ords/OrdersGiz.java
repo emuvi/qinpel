@@ -12,10 +12,20 @@ import br.com.pointel.qin_sunset.swap.Execute;
 import br.com.pointel.qin_sunset.work.Utils;
 import br.com.pointel.wiz_jarch.flow.Pace;
 
+/** Lists and runs Giz scripts. */
 public class OrdersGiz {
 
     private OrdersGiz() {}
     
+    /**
+     * Lists script paths visible to the user, one per line. Master listings
+     * recursively include Giz files with a leading file separator; other
+     * listings include existing granted paths as configured.
+     *
+     * @param wayToRun server runtime
+     * @param forAuthed user whose permissions determine visibility
+     * @return newline-delimited script paths
+     */
     public static String list(WayToRun wayToRun, Authed forAuthed) {
         var gizDir = new File(wayToRun.airWays.setup.serverFolder, "giz");
         if (forAuthed.isMaster()) {
@@ -33,6 +43,15 @@ public class OrdersGiz {
         return result.toString();
     }
 
+    /**
+     * Loads a script and starts it asynchronously. The caller must authorize
+     * the requested script before invoking this method.
+     *
+     * @param forAuthed user context and script cache
+     * @param execute script path, arguments, and execution options
+     * @return task state capturing output and the eventual result
+     * @throws Exception if the script cannot be loaded
+     */
     public static Issued run(Authed forAuthed, Execute execute) throws Exception {
         var gizMap = forAuthed.getGizMap();
         var script = gizMap.getScript(execute.name);

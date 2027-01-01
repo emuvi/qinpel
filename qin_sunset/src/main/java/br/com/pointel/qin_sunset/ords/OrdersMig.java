@@ -31,6 +31,11 @@ import br.com.pointel.qin_sunset.work.MigExporter;
 import br.com.pointel.qin_sunset.work.MigImporter;
 import br.com.pointel.qin_sunset.work.Utils;
 
+/**
+ * Facade for migration engine operations and migration import/export.
+ * String folder paths are resolved against the configured server folder when
+ * available, or used directly otherwise.
+ */
 public class OrdersMig {
 
     private static final MigEngine ENGINE = new MigEngine();

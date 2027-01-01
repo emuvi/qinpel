@@ -2,6 +2,11 @@ package br.com.pointel.wiz_jarch.data;
 
 import java.util.LinkedHashSet;
 
+/**
+ * A LinkedHashSet implementation that participates in the Data contract.
+ *
+ * @param <T> the element type
+ */
 public class DataSetLinked<T> extends LinkedHashSet<T> implements Data {
 
     @Override

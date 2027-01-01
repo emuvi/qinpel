@@ -3,6 +3,7 @@ package br.com.pointel.qin_sunset.swap;
 import br.com.pointel.wiz_jarch.data.Data;
 import br.com.pointel.wiz_jarch.data.DataListArray;
 
+/** A directory path and its immediate entries. */
 public class PathList implements Data {
 
     public String path;

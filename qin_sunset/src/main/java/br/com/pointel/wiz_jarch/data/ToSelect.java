@@ -1,5 +1,8 @@
 package br.com.pointel.wiz_jarch.data;
 
+/**
+ * Describes fields and filters used by a higher-level select operation.
+ */
 public class ToSelect implements Data {
 
     public String base;

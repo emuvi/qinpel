@@ -5,6 +5,12 @@ import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+/**
+ * Base abstraction for database-specific ORM implementations.
+ *
+ * <p>Convenience methods delegate to overloads that accept an optional
+ * {@link Strain} context.</p>
+ */
 public abstract class EOrm implements Closeable {
 
     private final Connection link;

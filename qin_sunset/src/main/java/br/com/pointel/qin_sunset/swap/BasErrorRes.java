@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Error response for a base operation, including its status, code, and base. */
 public class BasErrorRes implements Data {
 
     public Integer status;

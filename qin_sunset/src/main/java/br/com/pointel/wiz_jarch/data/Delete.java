@@ -2,6 +2,9 @@ package br.com.pointel.wiz_jarch.data;
 
 import java.util.List;
 
+/**
+ * Describes a DELETE operation, including target table, filters, and limit.
+ */
 public class Delete implements Data {
 
     public TableHead tableHead;

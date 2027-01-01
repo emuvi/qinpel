@@ -1,5 +1,8 @@
 package br.com.pointel.wiz_jarch.data;
 
+/**
+ * Describes values used by a higher-level insert operation.
+ */
 public class ToInsert implements Data {
 
     public String base;

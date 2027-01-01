@@ -14,8 +14,11 @@ public class Users extends DataListArray<User> {
     public void fixDefaults() {
         var hasRoot = false;
         for (var user : this) {
+            if (user == null) {
+                continue;
+            }
             user.fixDefaults();
-            if (user.name.equals("root")) {
+            if ("root".equals(user.name)) {
                 hasRoot = true;
             }
         }
@@ -31,7 +34,7 @@ public class Users extends DataListArray<User> {
             }
             this.add(root);
         }
-        this.removeIf(user -> user.name.isEmpty());
+        this.removeIf(user -> user == null || user.name == null || user.name.isEmpty());
     }
 
     @Override

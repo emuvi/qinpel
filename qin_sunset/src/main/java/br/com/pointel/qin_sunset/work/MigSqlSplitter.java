@@ -7,11 +7,18 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 
+/** Normalizes migration SQL and splits it into executable statements. */
 public final class MigSqlSplitter {
 
     private MigSqlSplitter() {
     }
 
+    /**
+     * Normalizes CRLF and CR line endings to LF.
+     *
+     * @param sql SQL text, possibly null
+     * @return normalized text, or an empty string for null
+     */
     public static String normalizeSql(String sql) {
         if (sql == null) {
             return "";
@@ -19,6 +26,13 @@ public final class MigSqlSplitter {
         return sql.replace("\r\n", "\n").replace('\r', '\n');
     }
 
+    /**
+     * Computes the SHA-256 checksum of normalized UTF-8 text.
+     *
+     * @param text text to checksum, possibly null
+     * @return lowercase hexadecimal checksum
+     * @throws IllegalStateException if SHA-256 is unavailable
+     */
     public static String sha256(String text) {
         try {
             var digest = MessageDigest.getInstance("SHA-256");
@@ -29,6 +43,14 @@ public final class MigSqlSplitter {
         }
     }
 
+    /**
+     * Splits on semicolons outside recognized comments, quotes, and
+     * PostgreSQL dollar-quoted blocks. Comment-only fragments are omitted;
+     * retained statements are trimmed and exclude their terminating semicolon.
+     *
+     * @param sql SQL text, possibly null
+     * @return statements in input order
+     */
     public static List<String> split(String sql) {
         var result = new ArrayList<String>();
         if (sql == null || sql.isEmpty()) {

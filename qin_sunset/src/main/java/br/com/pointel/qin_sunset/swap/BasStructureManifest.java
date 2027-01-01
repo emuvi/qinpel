@@ -7,6 +7,7 @@ import java.util.Map;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Manifest of exported base structure files and source database metadata. */
 public class BasStructureManifest implements Data {
 
     public Integer formatVersion = 1;

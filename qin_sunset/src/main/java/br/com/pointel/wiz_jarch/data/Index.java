@@ -2,6 +2,9 @@ package br.com.pointel.wiz_jarch.data;
 
 import java.util.List;
 
+/**
+ * Describes a database index and the fields included in it.
+ */
 public class Index implements Data {
 
     public String name;

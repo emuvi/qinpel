@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Describes an exported database object and its relative file path and checksum. */
 public class BasStructureFileInfo implements Data {
 
     public String kind;

@@ -2,6 +2,9 @@ package br.com.pointel.wiz_jarch.data;
 
 import java.sql.Connection;
 
+/**
+ * ORM adapter for PostgreSQL connections.
+ */
 public class EOrmPostgre extends EOrmBase {
 
     public EOrmPostgre(Connection link) {

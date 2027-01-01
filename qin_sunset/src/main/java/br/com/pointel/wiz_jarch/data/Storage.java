@@ -10,6 +10,10 @@ import org.slf4j.LoggerFactory;
 
 import br.com.pointel.wiz_jarch.mage.WizString;
 
+/**
+ * Pool and connection manager for the databases described by a {@link Bases}
+ * collection.
+ */
 public class Storage {
 
     private static final Logger log = LoggerFactory.getLogger(Storage.class);

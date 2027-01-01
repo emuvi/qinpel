@@ -22,6 +22,9 @@ import br.com.pointel.wiz_jarch.flow.Base36;
 import br.com.pointel.wiz_jarch.mage.WizData;
 import br.com.pointel.wiz_jarch.mage.WizString;
 
+/**
+ * JDBC implementation shared by the database-specific ORM adapters.
+ */
 public class EOrmBase extends EOrm {
 
     private static final Logger log = LoggerFactory.getLogger(EOrmBase.class);

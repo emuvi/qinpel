@@ -10,6 +10,7 @@ import jakarta.servlet.ServletException;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
+/** Ping and liveness operations backed by the Tel SQLite database. */
 public class OrdersTel {
 
     public static String telPing(WayToRun wayToRun) throws ServletException {
@@ -20,6 +21,14 @@ public class OrdersTel {
         }
     }
 
+    /**
+     * Records the current UTC liveness timestamp for a UID.
+     *
+     * @param wayToRun server runtime
+     * @param uid identifier to insert or update
+     * @return {@code lived} after the database update
+     * @throws ServletException if the database update fails
+     */
     public static String telLive(WayToRun wayToRun, String uid) throws ServletException {
         String lived = Instant.now().atOffset(ZoneOffset.UTC).format(WizInstant.formatDateTimeMach);
         try (var connection = ServesTel.connectDatabase()) {

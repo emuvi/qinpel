@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Outcome of a migration unlock request and the previous lock, if present. */
 public class MigUnlockRes implements Data {
 
     public String base;

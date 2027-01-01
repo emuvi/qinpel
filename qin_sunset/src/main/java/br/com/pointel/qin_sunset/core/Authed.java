@@ -7,6 +7,10 @@ import java.util.Objects;
 import br.com.pointel.wiz_jarch.data.Deeds;
 import br.com.pointel.wiz_jarch.data.Registry;
 
+/**
+ * Authorization state combining a user, optional group, and effective resource
+ * permissions.
+ */
 public class Authed {
 
     private final User user;
@@ -39,11 +43,11 @@ public class Authed {
     }
 
     public String getUserName() {
-        return user.name;
+        return user != null ? user.name : "";
     }
 
     public String getHome() {
-        if (!this.user.home.isEmpty()) {
+        if (this.user != null && this.user.home != null && !this.user.home.isEmpty()) {
             return this.user.home;
         } else if (this.group != null) {
             return this.group.home;
@@ -53,7 +57,7 @@ public class Authed {
     }
 
     public String getLang() {
-        if (!this.user.lang.isEmpty()) {
+        if (this.user != null && this.user.lang != null && !this.user.lang.isEmpty()) {
             return this.user.lang;
         } else if (this.group != null) {
             return this.group.lang;

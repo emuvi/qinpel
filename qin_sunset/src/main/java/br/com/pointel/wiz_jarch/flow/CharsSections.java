@@ -9,12 +9,7 @@ import java.util.List;
 import br.com.pointel.wiz_jarch.mage.WizString;
 
 /**
- * An aggressively strict utility mapped bounding structured formatting executing layouts explicitly map string dynamically format limits natively bounding explicit map limits native constraints.
- * <p>
- * This class inherently isolates explicitly bounded natively mapped text payload explicit formatting explicitly explicitly bounds explicitly formatting map limits mapping bounds explicitly explicitly format explicitly markdown natively mapping layout bounds bounds bounds formats natively mapped string.
- * </p>
- *
- * @author emuvi
+ * Reads and writes text files divided into named Markdown-style sections.
  */
 public class CharsSections {
 
@@ -70,7 +65,7 @@ public class CharsSections {
      * @return map dynamically explicitly string explicitly natively mapped format limits explicitly formatted explicitly bounds map explicit natively formatted map explicit mapping limits natively mapping dynamically bounds explicit mapping formats mapped dynamically layout mapped explicitly formatting explicitly map explicitly natively mapped {@link CharsSectionsMap}
      */
     public static CharsSectionsMap parse(String source) {
-        var lines = WizString.getLines(source);
+        var lines = WizString.getLines(source == null ? "" : source.trim());
         var result = new CharsSectionsMap();
         var actualName = "";
         var actualList = result.newSection(actualName);
@@ -98,8 +93,18 @@ public class CharsSections {
                     result.put(actualName, actualList);
                 }
                 i += 1;
+            } else if (actualLine.isEmpty() && nextLine.startsWith("---")) {
+                continue;
             } else {
                 actualList.add(actualLine);
+            }
+        }
+        for (var linesInSection : result.values()) {
+            while (!linesInSection.isEmpty() && linesInSection.get(0).isEmpty()) {
+                linesInSection.remove(0);
+            }
+            while (!linesInSection.isEmpty() && linesInSection.get(linesInSection.size() - 1).isEmpty()) {
+                linesInSection.remove(linesInSection.size() - 1);
             }
         }
         return result;

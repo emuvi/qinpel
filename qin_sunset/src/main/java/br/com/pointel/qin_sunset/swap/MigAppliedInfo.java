@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Metadata and recorded application state for a migration version. */
 public class MigAppliedInfo implements Data {
 
     public String version;

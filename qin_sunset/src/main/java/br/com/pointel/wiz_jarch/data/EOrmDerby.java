@@ -2,6 +2,9 @@ package br.com.pointel.wiz_jarch.data;
 
 import java.sql.Connection;
 
+/**
+ * ORM adapter for Apache Derby connections.
+ */
 public class EOrmDerby extends EOrmBase {
 
     public EOrmDerby(Connection link) {

@@ -1,5 +1,8 @@
 package br.com.pointel.wiz_jarch.data;
 
+/**
+ * Identifies a field name and optional filter used to retrieve an identifier.
+ */
 public class ToGetID implements Data {
 
     public String name;

@@ -14,10 +14,16 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Registers Giz script listing and execution endpoints. */
 public class ServesGiz {
 
     private ServesGiz() {}
 
+    /**
+     * Registers {@code GET /list/giz} and {@code POST /giz/run}.
+     *
+     * @param context servlet context receiving the routes
+     */
     public static void init(ServletContextHandler context) {
         initList(context);
         initRun(context);

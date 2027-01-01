@@ -2,6 +2,9 @@ package br.com.pointel.wiz_jarch.data;
 
 import java.util.List;
 
+/**
+ * Describes a foreign-key constraint and its column matches.
+ */
 public class KeyForeign implements Data {
 
     public String inName;

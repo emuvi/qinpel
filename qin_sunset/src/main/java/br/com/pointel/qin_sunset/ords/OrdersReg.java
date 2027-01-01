@@ -18,6 +18,7 @@ import br.com.pointel.wiz_jarch.flow.CSVMaker;
 import br.com.pointel.wiz_jarch.flow.CSVWrite;
 import jakarta.servlet.ServletException;
 
+/** Registry metadata, permission-summary, and data operations. */
 public class OrdersReg {
 
     private OrdersReg() {}
@@ -38,6 +39,15 @@ public class OrdersReg {
         }
     }
 
+    /**
+     * Summarizes matching registry permission flags in allow-list order. Later
+     * non-null flags override earlier values; master users receive all flags.
+     * This method does not check the separate base-access permission.
+     *
+     * @param authed user whose permissions are summarized
+     * @param registry registry to match
+     * @return the resulting per-operation flags
+     */
     public static AllowReg regCan(Authed authed, Registry registry) {
         var result = new AllowReg();
         result.registry = registry;
@@ -86,6 +96,15 @@ public class OrdersReg {
         }
     }
 
+    /**
+     * Executes a registry selection and formats its rows as CSV.
+     *
+     * @param wayToRun server runtime
+     * @param toSelect base and selection descriptor
+     * @param strain optional constraints
+     * @return CSV rows without a header
+     * @throws ServletException if selection or formatting fails
+     */
     public static String regAsk(WayToRun wayToRun, ToSelect toSelect, Strain strain) throws ServletException {
         try (var eOrm = wayToRun.stores.getEOrm(toSelect.base)) {
             var resultSet = eOrm.select(toSelect.select, strain).resultSet;

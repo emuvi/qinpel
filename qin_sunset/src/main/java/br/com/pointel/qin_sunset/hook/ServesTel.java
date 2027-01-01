@@ -15,12 +15,19 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Registers the optional Tel ping and live endpoints. */
 public class ServesTel {
 
     private static final String DATABASE_URL = "jdbc:sqlite:serves_tel.sdb";
 
     private ServesTel() {}
 
+    /**
+     * Opens the Tel SQLite database once and registers the Tel routes.
+     *
+     * @param context servlet context receiving the routes
+     * @throws SQLException if the database connection cannot be opened
+     */
     public static void init(ServletContextHandler context) throws SQLException {
         initDatabase();
         initPing(context);
@@ -70,6 +77,13 @@ public class ServesTel {
         }), "/tel/live");
     }
 
+    /**
+     * Opens a connection to the Tel SQLite database in the working directory.
+     * The caller must close the returned connection.
+     *
+     * @return an open database connection
+     * @throws SQLException if the connection cannot be opened
+     */
     public static Connection connectDatabase() throws SQLException {
         return DriverManager.getConnection(DATABASE_URL);
     }

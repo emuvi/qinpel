@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Authentication request containing a user name and password. */
 public class TryAuth implements Data {
 
     public String name;

@@ -2,6 +2,9 @@ package br.com.pointel.wiz_jarch.data;
 
 import java.sql.Connection;
 
+/**
+ * ORM adapter for MySQL connections.
+ */
 public class EOrmMySQL extends EOrmBase {
 
     public EOrmMySQL(Connection link) {

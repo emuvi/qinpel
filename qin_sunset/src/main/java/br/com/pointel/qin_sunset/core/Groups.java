@@ -7,7 +7,7 @@ public class Groups extends DataListArray<Group> {
     
     @Override
     public void fixDefaults() {
-        this.removeIf(group -> group.name.isEmpty());
+        this.removeIf(group -> group == null || group.name == null || group.name.isEmpty());
     }
 
     @Override

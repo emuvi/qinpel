@@ -17,10 +17,16 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Registers directory and file operation endpoints. */
 public class ServesDir {
 
     private ServesDir() {}
 
+    /**
+     * Registers the {@code /dir/*} and {@code /file/*} operation routes.
+     *
+     * @param context servlet context receiving the routes
+     */
     public static void init(ServletContextHandler context) {
         initDirList(context);
         initDirNew(context);

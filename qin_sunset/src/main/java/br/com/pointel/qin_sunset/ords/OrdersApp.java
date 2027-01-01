@@ -10,10 +10,18 @@ import br.com.pointel.qin_sunset.core.WayToRun;
 import br.com.pointel.qin_sunset.work.Utils;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Operations for listing applications and sending an application file. */
 public class OrdersApp {
 
     private OrdersApp() {}
 
+    /**
+     * Writes an existing application file to the response.
+     *
+     * @param file file to send
+     * @param resp response to populate
+     * @throws IOException if the file or response cannot be read or written
+     */
     public static void send(File file, HttpServletResponse resp) throws IOException {
         resp.setContentType(Utils.getMimeType(file.getName()));
         resp.setContentLength((int) file.length());
@@ -22,6 +30,13 @@ public class OrdersApp {
         }
     }
 
+    /**
+     * Lists application names visible to the user, one per line.
+     *
+     * @param wayToRun server runtime
+     * @param forAuthed user whose permissions determine visibility
+     * @return newline-delimited application names
+     */
     public static String list(WayToRun wayToRun, Authed forAuthed) {
         var appsDir = new File(wayToRun.airWays.setup.serverFolder, "app");
         if (forAuthed.isMaster()) {

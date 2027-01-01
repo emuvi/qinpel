@@ -35,6 +35,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Registers database migration management endpoints. */
 public class ServesMig {
 
     private static final Logger log = LoggerFactory.getLogger(ServesMig.class);
@@ -42,6 +43,12 @@ public class ServesMig {
     private ServesMig() {
     }
 
+    /**
+     * Registers the migration definition, execution, history, lock, and
+     * import/export routes under {@code /mig}.
+     *
+     * @param context servlet context receiving the routes
+     */
     public static void init(ServletContextHandler context) {
         initMigInit(context);
         initMigRegister(context);

@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Recorded migration statement or operation and its execution outcome. */
 public class MigLogEntry implements Data {
 
     public Long id;

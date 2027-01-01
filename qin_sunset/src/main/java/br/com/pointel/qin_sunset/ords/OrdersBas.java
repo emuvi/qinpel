@@ -24,10 +24,21 @@ import br.com.pointel.wiz_jarch.data.Bases;
 import br.com.pointel.wiz_jarch.mage.WizData;
 import jakarta.servlet.http.HttpServletResponse;
 
+/**
+ * Database configuration persistence and structure export operations.
+ * Mutating configuration also updates runtime bases and closes affected pools.
+ */
 public class OrdersBas {
 
     private OrdersBas() {}
 
+    /**
+     * Lists runtime base names the user may read.
+     *
+     * @param wayToRun server runtime
+     * @param forAuthed user whose permissions determine visibility
+     * @return newline-delimited base names
+     */
     public static String list(WayToRun wayToRun, Authed forAuthed) {
         var result = new StringBuilder();
         synchronized (wayToRun.airWays.bases) {
@@ -41,12 +52,27 @@ public class OrdersBas {
         return result.toString();
     }
 
+    /**
+     * Reads all persisted base configurations.
+     *
+     * @param wayToRun server runtime
+     * @return persisted configurations, or runtime configurations if no file exists
+     * @throws BasException if the file cannot be read or parsed
+     */
     public static Bases getAll(WayToRun wayToRun) throws BasException {
         synchronized (wayToRun.airWays.bases) {
             return loadPersistedBases(wayToRun);
         }
     }
 
+    /**
+     * Finds a persisted base by name.
+     *
+     * @param wayToRun server runtime
+     * @param name base name
+     * @return matching configuration
+     * @throws BasException if the name is invalid, missing, or cannot be read
+     */
     public static BasedWays get(WayToRun wayToRun, String name) throws BasException {
         if (name == null || name.isBlank()) {
             throw new BasException(HttpServletResponse.SC_BAD_REQUEST, "INVALID_REQUEST", "Base name must not be empty");
@@ -62,6 +88,14 @@ public class OrdersBas {
         }
     }
 
+    /**
+     * Validates and persists a new base, then adds its runtime configuration.
+     *
+     * @param wayToRun server runtime
+     * @param incoming base configuration
+     * @return a copy of the persisted configuration
+     * @throws BasException if validation or persistence fails
+     */
     public static BasedWays create(WayToRun wayToRun, BasedWays incoming) throws BasException {
         var prepared = prepareAndValidate(incoming, null);
         var name = prepared.persisted.getName();
@@ -79,6 +113,15 @@ public class OrdersBas {
         return prepared.persisted.clone();
     }
 
+    /**
+     * Replaces a persisted and runtime base configuration, optionally renaming it.
+     *
+     * @param wayToRun server runtime
+     * @param currentName existing base name
+     * @param incoming replacement configuration
+     * @return a copy of the persisted configuration
+     * @throws BasException if validation, lookup, or persistence fails
+     */
     public static BasedWays update(WayToRun wayToRun, String currentName, BasedWays incoming) throws BasException {
         if (currentName == null || currentName.isBlank()) {
             throw new BasException(HttpServletResponse.SC_BAD_REQUEST, "INVALID_REQUEST", "Base name must not be empty");
@@ -115,6 +158,14 @@ public class OrdersBas {
         return prepared.persisted.clone();
     }
 
+    /**
+     * Removes a base configuration and closes its pool.
+     *
+     * @param wayToRun server runtime
+     * @param name base name
+     * @return the removed persisted configuration
+     * @throws BasException if lookup or persistence fails
+     */
     public static BasedWays delete(WayToRun wayToRun, String name) throws BasException {
         if (name == null || name.isBlank()) {
             throw new BasException(HttpServletResponse.SC_BAD_REQUEST, "INVALID_REQUEST", "Base name must not be empty");

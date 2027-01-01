@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+/** Extracts SQLite object definitions from the schema catalog. */
 public class BasStructureSqliteExtractor extends BasStructureExtractor {
 
     private static final Set<BasStructureKind> SUPPORTED = Collections.unmodifiableSet(EnumSet.of(

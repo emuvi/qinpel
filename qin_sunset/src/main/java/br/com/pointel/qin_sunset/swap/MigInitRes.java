@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Result of initializing migration support for a base. */
 public class MigInitRes implements Data {
 
     public String base;

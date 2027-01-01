@@ -1,4 +1,4 @@
-package br.com.pointel.qin_sunset.bas;
+package br.com.pointel.qin_sunset.hook;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -34,9 +34,6 @@ import br.com.pointel.qin_sunset.core.Setup;
 import br.com.pointel.qin_sunset.core.User;
 import br.com.pointel.qin_sunset.core.Users;
 import br.com.pointel.qin_sunset.core.WayToRun;
-import br.com.pointel.qin_sunset.hook.ServesBas;
-import br.com.pointel.qin_sunset.hook.ServesUtl;
-import br.com.pointel.qin_sunset.hook.ServesWay;
 import br.com.pointel.qin_sunset.ords.OrdersBas;
 import br.com.pointel.qin_sunset.swap.BasErrorRes;
 import br.com.pointel.qin_sunset.swap.BasStructureExportReq;

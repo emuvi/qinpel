@@ -11,6 +11,10 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/**
+ * Serves GET and HEAD requests for files in the server's {@code pub} directory
+ * when public serving is enabled.
+ */
 public class ServesPub extends HttpServlet {
 
     @Override

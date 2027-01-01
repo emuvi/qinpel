@@ -16,6 +16,10 @@ import br.com.pointel.qin_sunset.core.WayToRun;
 import br.com.pointel.qin_sunset.swap.MigLockInfo;
 import br.com.pointel.qin_sunset.swap.MigUnlockRes;
 
+/**
+ * Coordinates per-base JVM locks with database leases and, where supported,
+ * database advisory locks. Handles must be closed by the acquiring thread.
+ */
 public class MigLockManager {
 
     public static final String LOCK_KEY = "MIGRATION_LOCK";
@@ -35,10 +39,23 @@ public class MigLockManager {
         return UTC_FMT.format(Instant.now().plusSeconds(seconds));
     }
 
+    /**
+     * Gets this manager's reentrant lock for a base.
+     *
+     * @param base base name
+     * @return per-base lock
+     */
     public ReentrantLock getJvmLock(String base) {
         return jvmLocks.computeIfAbsent(base, k -> new ReentrantLock());
     }
 
+    /**
+     * Acquires the per-base JVM lock without waiting.
+     *
+     * @param base base name
+     * @return handle to close on the acquiring thread
+     * @throws MigException if another thread holds the lock
+     */
     public JvmLockHandle acquireJvmOnly(String base) throws MigException {
         var jvmLock = getJvmLock(base);
         if (!jvmLock.tryLock()) {
@@ -48,6 +65,17 @@ public class MigLockManager {
         return new JvmLockHandle(jvmLock);
     }
 
+    /**
+     * Acquires a JVM lock, database lease, and supported advisory lock.
+     *
+     * @param wayToRun server runtime
+     * @param base base name
+     * @param dialect database dialect
+     * @param runId migration run identifier
+     * @param actor actor recorded with the lease
+     * @return handle to close on the acquiring thread
+     * @throws Exception if a lock cannot be acquired or database access fails
+     */
     public MigLockHandle acquire(WayToRun wayToRun, String base, MigDialect dialect, String runId, String actor)
             throws Exception {
         var jvmLock = getJvmLock(base);
@@ -140,6 +168,14 @@ public class MigLockManager {
         }
     }
 
+    /**
+     * Reads the lease row, including expired leases, and marks its expiration.
+     *
+     * @param conn open JDBC connection
+     * @param nowIso current UTC time in the lease timestamp format
+     * @return lease information, or null if no row exists
+     * @throws SQLException if the query fails
+     */
     public static MigLockInfo readActiveLock(Connection conn, String nowIso) throws SQLException {
         try (PreparedStatement stmt = conn.prepareStatement(
                 "SELECT lock_key, owner_token, run_id, acquired_by, acquired_at, expires_at FROM "
@@ -170,6 +206,19 @@ public class MigLockManager {
         }
     }
 
+    /**
+     * Removes an expired lease or, when forced, an active lease and logs the
+     * removal. An absent lease is reported without modification.
+     *
+     * @param wayToRun server runtime
+     * @param base base name
+     * @param dialect database dialect
+     * @param force whether an unexpired lease may be removed
+     * @param actor actor recorded in the log
+     * @param reason reason recorded in the log
+     * @return unlock outcome and previous lease when present
+     * @throws Exception if locking or database access fails
+     */
     public MigUnlockRes forceUnlock(WayToRun wayToRun, String base, MigDialect dialect, boolean force, String actor, String reason)
             throws Exception {
         try (var jvmHandle = acquireJvmOnly(base);
@@ -227,6 +276,7 @@ public class MigLockManager {
         }
     }
 
+    /** Idempotent close handle for a JVM lock, bound to its acquiring thread. */
     public static final class JvmLockHandle implements AutoCloseable {
         private final ReentrantLock jvmLock;
         private boolean closed = false;
@@ -244,6 +294,7 @@ public class MigLockManager {
         }
     }
 
+    /** Close handle that attempts lease and advisory-lock cleanup and releases the JVM lock. */
     public static final class MigLockHandle implements AutoCloseable {
         private final WayToRun wayToRun;
         private final String base;
@@ -268,6 +319,11 @@ public class MigLockManager {
             this.jvmLock = jvmLock;
         }
 
+        /**
+         * Returns the connection held for the advisory lock, if any.
+         *
+         * @return advisory connection, or null for dialects without one
+         */
         public Connection getAuditConnection() {
             return advisoryConn;
         }

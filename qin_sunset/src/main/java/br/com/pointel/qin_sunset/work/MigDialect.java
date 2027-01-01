@@ -15,6 +15,10 @@ import java.util.Locale;
 import br.com.pointel.wiz_jarch.data.Based;
 import br.com.pointel.wiz_jarch.data.BasedWays;
 
+/**
+ * Database-specific migration SQL, metadata checks, lock operations, and
+ * timeout handling.
+ */
 public enum MigDialect {
 
     POSTGRESQL,
@@ -39,6 +43,13 @@ public enum MigDialect {
     public record IndexDef(String name, String ddl) {
     }
 
+    /**
+     * Detects a dialect from the configured base or URL, then JDBC metadata.
+     *
+     * @param basedWays optional base configuration
+     * @param conn optional connection for metadata detection
+     * @return detected dialect, or {@link #GENERIC} when not recognized
+     */
     public static MigDialect detect(BasedWays basedWays, Connection conn) {
         if (basedWays != null) {
             if (basedWays.dataLink != null && basedWays.dataLink.base != null) {

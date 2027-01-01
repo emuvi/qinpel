@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Current migration state, version counts, lock, and latest log entry. */
 public class MigStatusRes implements Data {
 
     public String base;

@@ -16,6 +16,10 @@ import br.com.pointel.wiz_jarch.data.Bases;
 import br.com.pointel.wiz_jarch.mage.WizThread;
 import jakarta.servlet.ServletException;
 
+/**
+ * Persists administrative configuration changes and schedules service restarts.
+ * Restart work runs asynchronously after the update has been written.
+ */
 public class OrdersWay {
 
     private static final Logger log = LoggerFactory.getLogger(OrdersWay.class);

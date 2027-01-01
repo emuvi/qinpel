@@ -13,10 +13,16 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Registers application listing and file-serving endpoints. */
 public class ServesApp {
 
     private ServesApp() {}
 
+    /**
+     * Registers {@code GET /list/app} and {@code GET /app/*}.
+     *
+     * @param context servlet context receiving the routes
+     */
     public static void init(ServletContextHandler context) {
         initList(context);
         initGet(context);

@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Requests migration definitions for a base, optionally including SQL. */
 public class MigDefinitionsReq implements Data {
 
     public String base;

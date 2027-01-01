@@ -4,6 +4,10 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/**
+ * Command or Giz execution request. Arguments and input are separate lists;
+ * {@code joinErrs} controls output capture and {@code logLevel} configures logging.
+ */
 public class Execute implements Data {
 
     public String name;

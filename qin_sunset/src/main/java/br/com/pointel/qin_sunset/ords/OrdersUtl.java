@@ -6,10 +6,19 @@ import br.com.pointel.qin_sunset.core.WayToRun;
 import br.com.pointel.qin_sunset.swap.IssuedAnswer;
 import br.com.pointel.qin_sunset.swap.IssuedQuestion;
 
+/** Resolves configuration values and selects issued-task status fields. */
 public class OrdersUtl {
 
     private OrdersUtl() {}
 
+    /**
+     * Resolves a setting from the user/group first and then server configuration.
+     *
+     * @param wayToRun server runtime
+     * @param authed user context, or {@code null}
+     * @param name setting name
+     * @return the matching value, or an empty string if none exists
+     */
     public static String askConfig(WayToRun wayToRun, Authed authed, String name) {
         String result = null;
         if (authed != null) {
@@ -24,6 +33,14 @@ public class OrdersUtl {
         return result;
     }
 
+    /**
+     * Copies the fields requested by a question from an issued task.
+     * Fields not requested remain {@code null}.
+     *
+     * @param issued task state
+     * @param question requested fields and output ranges
+     * @return selected task state
+     */
     public static IssuedAnswer askIssued(Issued issued, IssuedQuestion question) {
         var answer = new IssuedAnswer();
         if (question.askIsDone != null && question.askIsDone) {

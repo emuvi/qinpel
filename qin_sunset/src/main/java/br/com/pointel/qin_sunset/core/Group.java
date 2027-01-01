@@ -12,6 +12,9 @@ import br.com.pointel.wiz_jarch.data.DataListArray;
 import br.com.pointel.wiz_jarch.flow.FixBool;
 import br.com.pointel.wiz_jarch.flow.FixObject;
 
+/**
+ * A named group that supplies default home, language, privileges, and access.
+ */
 public class Group implements Data {
 
     private static Logger log = LoggerFactory.getLogger(Group.class);
@@ -38,8 +41,8 @@ public class Group implements Data {
     }
 
     public void fixDefaults() {
-        if (this.home.isEmpty()) {
-            this.home = "dir/" + this.name;
+        if (this.home == null || this.home.isEmpty()) {
+            this.home = "dir/" + (this.name != null ? this.name : "group");
         }
         var homeDir = new File(this.home);
         this.home = homeDir.getAbsolutePath();
@@ -70,8 +73,8 @@ public class Group implements Data {
         return this.toChars();
     }
 
-    public static User fromChars(String chars) {
-        return Data.fromChars(chars, User.class);
+    public static Group fromChars(String chars) {
+        return Data.fromChars(chars, Group.class);
     }
     
 }

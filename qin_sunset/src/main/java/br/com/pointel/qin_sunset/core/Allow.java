@@ -5,6 +5,10 @@ import java.util.Objects;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/**
+ * One permission entry covering an application, directory, command, base,
+ * registry, or Giz resource.
+ */
 public class Allow implements Data {
 
     public AllowApp allowApp;
@@ -27,6 +31,9 @@ public class Allow implements Data {
     }
 
     public boolean isOnSameResource(Allow than) {
+        if (than == null) {
+            return false;
+        }
         if (this.allowApp != null && than.allowApp != null) {
             return Objects.equals(this.allowApp.name, than.allowApp.name);
         }

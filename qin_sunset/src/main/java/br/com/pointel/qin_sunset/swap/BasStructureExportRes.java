@@ -7,6 +7,10 @@ import java.util.Map;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/**
+ * Result of a base structure export, including object counts, file changes,
+ * exported items, and any migration export result.
+ */
 public class BasStructureExportRes implements Data {
 
     public String base;

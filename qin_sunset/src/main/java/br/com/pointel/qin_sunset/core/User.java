@@ -12,6 +12,9 @@ import br.com.pointel.wiz_jarch.data.DataListArray;
 import br.com.pointel.wiz_jarch.flow.FixBool;
 import br.com.pointel.wiz_jarch.flow.FixObject;
 
+/**
+ * A server user and its inherited or directly granted access configuration.
+ */
 public class User implements Data {
 
     private static Logger log = LoggerFactory.getLogger(User.class);
@@ -46,8 +49,8 @@ public class User implements Data {
 
     @Override
     public void fixDefaults() {
-        if (this.home.isEmpty()) {
-            this.home = "dir/" + this.name;
+        if (this.home == null || this.home.isEmpty()) {
+            this.home = "dir/" + (this.name != null ? this.name : "user");
         }
         var homeDir = new File(this.home);
         this.home = homeDir.getAbsolutePath();

@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
 
+/** Extracts MySQL and MariaDB structure definitions. */
 public class BasStructureMySqlExtractor extends BasStructureExtractor {
 
     private static final Set<BasStructureKind> BASE_SUPPORTED = Collections.unmodifiableSet(EnumSet.of(
@@ -39,6 +40,13 @@ public class BasStructureMySqlExtractor extends BasStructureExtractor {
         return BASE_SUPPORTED;
     }
 
+    /**
+     * Includes sequence support when the connection identifies MariaDB.
+     * Metadata failures fall back to the MySQL set.
+     *
+     * @param conn open JDBC connection
+     * @return supported object kinds
+     */
     public Set<BasStructureKind> supportedKinds(Connection conn) {
         try {
             if (isMariaDb(conn)) {

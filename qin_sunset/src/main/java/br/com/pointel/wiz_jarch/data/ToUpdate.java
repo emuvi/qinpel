@@ -1,5 +1,8 @@
 package br.com.pointel.wiz_jarch.data;
 
+/**
+ * Describes values and filters used by a higher-level update operation.
+ */
 public class ToUpdate implements Data {
 
     public String base;

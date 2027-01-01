@@ -2,6 +2,9 @@ package br.com.pointel.wiz_jarch.data;
 
 import java.util.ArrayList;
 
+/**
+ * A list of table metadata descriptors.
+ */
 public class Heads extends ArrayList<TableHead> implements Data {
 
     public Heads() {

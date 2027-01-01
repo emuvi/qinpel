@@ -2,6 +2,9 @@ package br.com.pointel.wiz_jarch.data;
 
 import java.util.List;
 
+/**
+ * Describes a primary-key constraint and its columns.
+ */
 public class KeyPrimary implements Data {
 
     public String name;

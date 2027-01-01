@@ -10,6 +10,9 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.mage.WizBased;
 
+/**
+ * Small JDBC convenience wrapper for transactions and parameterized SQL.
+ */
 public class ESql implements Closeable {
 
     private final Connection link;
@@ -38,9 +41,10 @@ public class ESql implements Closeable {
 
     public boolean execute(String sql, Object... params) throws Exception {
         if (params != null && params.length > 0) {
-            var statement = this.link.prepareStatement(sql);
-            WizBased.setParams(statement, params);
-            return statement.execute();
+            try (var statement = this.link.prepareStatement(sql)) {
+                WizBased.setParams(statement, params);
+                return statement.execute();
+            }
         } else {
             try (var statement = this.link.createStatement()) {
                 return statement.execute(sql);
@@ -50,9 +54,10 @@ public class ESql implements Closeable {
 
     public int update(String sql, Object... params) throws Exception {
         if (params != null && params.length > 0) {
-            var statement = this.link.prepareStatement(sql);
-            WizBased.setParams(statement, params);
-            return statement.executeUpdate();
+            try (var statement = this.link.prepareStatement(sql)) {
+                WizBased.setParams(statement, params);
+                return statement.executeUpdate();
+            }
         } else {
             try (var statement = this.link.createStatement()) {
                 return statement.executeUpdate(sql);
@@ -61,16 +66,21 @@ public class ESql implements Closeable {
     }
 
     public List<List<Object>> select(String sql, Object... params) throws Exception {
-        ResultSet rst;
         if (params != null && params.length > 0) {
-            var statement = this.link.prepareStatement(sql);
-            WizBased.setParams(statement, params);
-            rst = statement.executeQuery();
-        } else {
-            try (var statement = this.link.createStatement()) {
-                rst = statement.executeQuery(sql);
+            try (var statement = this.link.prepareStatement(sql)) {
+                WizBased.setParams(statement, params);
+                try (var rst = statement.executeQuery()) {
+                    return readRows(rst);
+                }
             }
         }
+        try (var statement = this.link.createStatement();
+                var rst = statement.executeQuery(sql)) {
+            return readRows(rst);
+        }
+    }
+
+    private List<List<Object>> readRows(ResultSet rst) throws SQLException {
         List<List<Object>> result = new ArrayList<>();
         var count = rst.getMetaData().getColumnCount();
         while (rst.next()) {
@@ -84,16 +94,21 @@ public class ESql implements Closeable {
     }
 
     public List<Object> selectRow(String sql, Object... params) throws Exception {
-        ResultSet rst;
         if (params != null && params.length > 0) {
-            var statement = this.link.prepareStatement(sql);
-            WizBased.setParams(statement, params);
-            rst = statement.executeQuery();
-        } else {
-            try (var statement = this.link.createStatement()) {
-                rst = statement.executeQuery(sql);
+            try (var statement = this.link.prepareStatement(sql)) {
+                WizBased.setParams(statement, params);
+                try (var rst = statement.executeQuery()) {
+                    return readRow(rst);
+                }
             }
         }
+        try (var statement = this.link.createStatement();
+                var rst = statement.executeQuery(sql)) {
+            return readRow(rst);
+        }
+    }
+
+    private List<Object> readRow(ResultSet rst) throws SQLException {
         List<Object> result = new ArrayList<>();
         var count = rst.getMetaData().getColumnCount();
         if (rst.next()) {
@@ -105,16 +120,21 @@ public class ESql implements Closeable {
     }
 
     public Object selectOne(String sql, Object... params) throws Exception {
-        ResultSet rst;
         if (params != null && params.length > 0) {
-            var statement = this.link.prepareStatement(sql);
-            WizBased.setParams(statement, params);
-            rst = statement.executeQuery();
-        } else {
-            try (var statement = this.link.createStatement()) {
-                rst = statement.executeQuery(sql);
+            try (var statement = this.link.prepareStatement(sql)) {
+                WizBased.setParams(statement, params);
+                try (var rst = statement.executeQuery()) {
+                    return readOne(rst);
+                }
             }
         }
+        try (var statement = this.link.createStatement();
+                var rst = statement.executeQuery(sql)) {
+            return readOne(rst);
+        }
+    }
+
+    private Object readOne(ResultSet rst) throws SQLException {
         if (rst.next()) {
             return rst.getObject(1);
         }

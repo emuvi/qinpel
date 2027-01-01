@@ -1,5 +1,8 @@
 package br.com.pointel.wiz_jarch.data;
 
+/**
+ * Database column types and their preferred Java mappings.
+ */
 public enum Nature {
 
     Bool(Boolean.class, Byte.class, Number.class),

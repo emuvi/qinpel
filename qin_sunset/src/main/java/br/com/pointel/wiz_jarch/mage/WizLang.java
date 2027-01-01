@@ -11,6 +11,7 @@ import java.lang.reflect.Modifier;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.ArrayList;
 
 import org.apache.commons.lang3.SerializationUtils;
 import org.slf4j.Logger;
@@ -394,19 +395,21 @@ public class WizLang {
             return null;
         }
         var fields = ofObject.getClass().getDeclaredFields();
-        var values = new Object[fields.length];
-        for (int i = 0; i < fields.length; i++) {
-            var field = fields[i];
+        var values = new ArrayList<Object>();
+        for (var field : fields) {
+            if (Modifier.isStatic(field.getModifiers())) {
+                continue;
+            }
             var accessible = field.canAccess(ofObject);
             if (!accessible) {
                 field.setAccessible(true);
             }
-            values[i] = field.get(ofObject);
+            values.add(field.get(ofObject));
             if (!accessible) {
                 field.setAccessible(false);
             }
         }
-        return values;
+        return values.toArray();
     }
 
     /**

@@ -3,6 +3,7 @@ package br.com.pointel.qin_sunset.work;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/** Object categories and folder names used by structure exports. */
 public enum BasStructureKind {
 
     SCHEMA("01_schemas", "SCHEMA"),
@@ -29,6 +30,11 @@ public enum BasStructureKind {
         this.label = label;
     }
 
+    /**
+     * Returns all category folder names in declaration order.
+     *
+     * @return a new set of folder names
+     */
     public static Set<String> allFolderNames() {
         var names = new LinkedHashSet<String>();
         for (var kind : values()) {

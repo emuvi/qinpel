@@ -6,6 +6,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+/**
+ * Heuristically tags migration SQL risks after removing comments and
+ * single-quoted literals. This is not a full SQL parser.
+ */
 public final class MigRiskAnalyzer {
 
     private static final Pattern DROP_TABLE = Pattern.compile("\\bDROP\\s+TABLE\\b", Pattern.CASE_INSENSITIVE);
@@ -38,6 +42,12 @@ public final class MigRiskAnalyzer {
     private MigRiskAnalyzer() {
     }
 
+    /**
+     * Identifies recognized risk tags in statement order without duplicates.
+     *
+     * @param sql SQL text, possibly null
+     * @return detected risk tags
+     */
     public static List<String> analyze(String sql) {
         var risks = new LinkedHashSet<String>();
         if (sql == null || sql.isBlank()) {
@@ -83,6 +93,13 @@ public final class MigRiskAnalyzer {
         return new ArrayList<>(risks);
     }
 
+    /**
+     * Checks whether any tag belongs to the destructive category. Some
+     * reported risks, such as unqualified deletes, are not in that category.
+     *
+     * @param risks risk tags, possibly null
+     * @return whether a destructive tag is present
+     */
     public static boolean isDestructive(List<String> risks) {
         if (risks == null || risks.isEmpty()) {
             return false;
@@ -95,10 +112,22 @@ public final class MigRiskAnalyzer {
         return false;
     }
 
+    /**
+     * Analyzes SQL and checks its tags for destructive operations.
+     *
+     * @param sql SQL text, possibly null
+     * @return whether a destructive tag is detected
+     */
     public static boolean isDestructiveSql(String sql) {
         return isDestructive(analyze(sql));
     }
 
+    /**
+     * Removes line and block comments and replaces single-quoted literals.
+     *
+     * @param sql SQL text, possibly null
+     * @return normalized text with comments and literals removed
+     */
     public static String stripCommentsAndLiterals(String sql) {
         if (sql == null || sql.isEmpty()) {
             return "";

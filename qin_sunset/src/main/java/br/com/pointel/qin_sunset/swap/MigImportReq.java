@@ -2,10 +2,15 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/**
+ * Requests migration definitions from a folder. A null
+ * {@code verifyChecksums} value enables verification in the import operation.
+ */
 public class MigImportReq implements Data {
 
     public String base;
     public String folder;
+    /** Whether to verify checksums; null selects the import operation's default. */
     public Boolean verifyChecksums;
 
     public MigImportReq() {

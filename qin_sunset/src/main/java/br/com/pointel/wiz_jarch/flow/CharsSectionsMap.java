@@ -8,12 +8,7 @@ import java.util.List;
 import br.com.pointel.wiz_jarch.mage.WizString;
 
 /**
- * An aggressively strict dynamically formatted mapping tracking boundaries payload natively mapped execution structured limits mapping layout explicitly formatting limits explicit mapping bounds layout mapping map explicitly.
- * <p>
- * This class inherently isolates explicitly bounded natively mapped text payload explicit formatting explicitly explicitly bounds explicitly formatting map limits mapping bounds explicitly explicitly format explicitly mapping natively limit layout {@link LinkedHashMap} natively format bounds mapping formatting bounds explicitly explicit.
- * </p>
- *
- * @author emuvi
+ * Ordered map of named text sections and their lines.
  */
 public class CharsSectionsMap extends LinkedHashMap<String, List<String>> {
     

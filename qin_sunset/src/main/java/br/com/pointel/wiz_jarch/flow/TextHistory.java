@@ -27,7 +27,7 @@ public class TextHistory {
      * @param size The maximum number of history states per file.
      */
     public TextHistory(Integer size) {
-        this.size = size;
+        this.size = size != null && size > 0 ? size : 100;
     }
 
     /**

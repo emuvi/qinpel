@@ -14,6 +14,7 @@ import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Writes public files to servlet responses, including conditional and range responses. */
 public class OrdersPub {
 
     private OrdersPub() {}
@@ -22,6 +23,16 @@ public class OrdersPub {
     private static final long DEFAULT_EXPIRE_TIME = 86400000L; // ..ms = 1 day.
     private static final String MULTIPART_BOUNDARY = "MULTIPART_BYTERANGES";
 
+    /**
+     * Sends file metadata and, when requested, content. Conditional and byte
+     * range request headers are evaluated before writing the response.
+     *
+     * @param req incoming request
+     * @param resp response to populate
+     * @param file file to serve
+     * @param content whether to write the response body
+     * @throws IOException if the file or response cannot be read or written
+     */
     public static void send(HttpServletRequest req, HttpServletResponse resp, File file, boolean content) throws IOException {
         var fileName = file.getName();
         long length = file.length();

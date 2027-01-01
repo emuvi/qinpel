@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Requests a downgrade by steps or target version, with execution options. */
 public class MigDowngradeReq implements Data {
 
     public String base;

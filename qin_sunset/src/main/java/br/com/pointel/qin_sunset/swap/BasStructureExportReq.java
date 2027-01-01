@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Requests a base structure export to the specified folder. */
 public class BasStructureExportReq implements Data {
 
     public String base;

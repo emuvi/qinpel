@@ -6,12 +6,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * A highly performant, thread-safe utility class for aggressively generating random numbers, 
- * booleans, characters, strings, {@link UUID} structures, and securely shuffling native collections.
- * <p>
- * This class fundamentally relies on {@link ThreadLocalRandom} to entirely isolate concurrency execution,
- * structurally bypassing native thread-contention bottlenecks typically associated with standard math libraries.
- * </p>
+ * Thread-safe random value generation and collection shuffling utilities.
  */
 public class WizRand {
 

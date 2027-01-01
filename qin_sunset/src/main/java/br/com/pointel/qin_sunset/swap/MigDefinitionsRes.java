@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Migration definitions returned for a base and their count. */
 public class MigDefinitionsRes implements Data {
 
     public String base;

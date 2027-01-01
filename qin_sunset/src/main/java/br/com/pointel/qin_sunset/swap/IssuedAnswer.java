@@ -2,6 +2,14 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/**
+ * Selected status and output fields for an issued task. Unrequested fields
+ * remain null. Creation and finish values use the task's monotonic clock, not
+ * wall-clock timestamps.
+ *
+ * @see IssuedQuestion
+ * @see br.com.pointel.qin_sunset.core.Issued
+ */
 public class IssuedAnswer implements Data {
 
     public Long createdAt;

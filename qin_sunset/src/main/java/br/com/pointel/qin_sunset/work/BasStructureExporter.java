@@ -29,6 +29,10 @@ import br.com.pointel.wiz_jarch.data.BasedWays;
 import br.com.pointel.wiz_jarch.mage.WizData;
 import jakarta.servlet.http.HttpServletResponse;
 
+/**
+ * Exports database structure and a manifest, updating managed files and
+ * pruning previously managed files that no longer correspond to objects.
+ */
 public class BasStructureExporter {
 
     public static final String MANIFEST_FILE_NAME = "manifest.json";
@@ -42,6 +46,12 @@ public class BasStructureExporter {
     private BasStructureExporter() {
     }
 
+    /**
+     * Selects an extractor for a dialect, falling back to JDBC metadata.
+     *
+     * @param dialect database dialect, or null for the generic extractor
+     * @return a new extractor
+     */
     public static BasStructureExtractor extractorFor(MigDialect dialect) {
         if (dialect == null) {
             return new BasStructureGenericExtractor();
@@ -57,6 +67,15 @@ public class BasStructureExporter {
         };
     }
 
+    /**
+     * Exports a configured base using a connection acquired and closed here.
+     *
+     * @param wayToRun server runtime
+     * @param base configured base name
+     * @param targetDir output directory
+     * @return export details and file changes
+     * @throws BasException if validation or export fails
+     */
     public static BasStructureExportRes export(WayToRun wayToRun, String base, Path targetDir) throws BasException {
         if (wayToRun == null) {
             throw new BasException(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "SERVER_MISCONFIGURED",
@@ -88,6 +107,15 @@ public class BasStructureExporter {
         }
     }
 
+    /**
+     * Exports using a caller-owned connection, which remains open.
+     *
+     * @param basedWays base configuration
+     * @param conn open JDBC connection
+     * @param targetDir output directory
+     * @return export details and file changes
+     * @throws BasException if validation or export fails
+     */
     public static BasStructureExportRes export(BasedWays basedWays, Connection conn, Path targetDir) throws BasException {
         String baseName = basedWays != null ? basedWays.getName() : null;
         if (baseName == null || baseName.isBlank()) {
@@ -244,6 +272,13 @@ public class BasStructureExporter {
         }
     }
 
+    /**
+     * Produces a portable filename component, replacing invalid characters
+     * and handling Windows reserved names.
+     *
+     * @param raw original name
+     * @return sanitized name, or {@code unnamed} for an empty input
+     */
     public static String sanitizeFileName(String raw) {
         if (raw == null || raw.isBlank()) {
             return "unnamed";
@@ -266,6 +301,13 @@ public class BasStructureExporter {
         return sanitized;
     }
 
+    /**
+     * Assigns category-relative SQL file paths, disambiguating collisions
+     * without changing the order of the input items.
+     *
+     * @param items objects to name
+     * @return one relative path for each input object
+     */
     public static List<String> assignRelativePaths(List<BasStructureItem> items) {
         var result = new ArrayList<String>(items.size());
         var rawCounts = new LinkedHashMap<String, Integer>();

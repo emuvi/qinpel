@@ -14,10 +14,18 @@ import br.com.pointel.qin_sunset.swap.Execute;
 import br.com.pointel.qin_sunset.work.Utils;
 import br.com.pointel.wiz_jarch.flow.Pace;
 
+/** Lists available commands and starts command processes. */
 public class OrdersCmd {
 
     private OrdersCmd() {}
 
+    /**
+     * Lists command names visible to the user, one per line.
+     *
+     * @param wayToRun server runtime
+     * @param forAuthed user whose permissions determine visibility
+     * @return newline-delimited command names
+     */
     public static String list(WayToRun wayToRun, Authed forAuthed) {
         var cmdsDir = new File(wayToRun.airWays.setup.serverFolder, "cmd");
         if (forAuthed.isMaster()) {
@@ -35,6 +43,15 @@ public class OrdersCmd {
         return result.toString();
     }
 
+    /**
+     * Starts a command and captures its output and result asynchronously.
+     * The caller must authorize the command before calling this method.
+     *
+     * @param wayToRun server runtime
+     * @param execution command name, arguments, and execution options
+     * @return mutable task state for the started process
+     * @throws Exception if the process cannot be started
+     */
     public static Issued run(WayToRun wayToRun, Execute execution) throws Exception {
         var joinErrs = execution.joinErrs != null ? execution.joinErrs : false;
         var issued = new Issued(joinErrs);

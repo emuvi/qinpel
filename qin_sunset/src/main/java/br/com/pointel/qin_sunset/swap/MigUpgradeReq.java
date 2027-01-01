@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Requests an upgrade to a target version with execution and safety options. */
 public class MigUpgradeReq implements Data {
 
     public String base;

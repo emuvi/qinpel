@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Migration error response with optional run, version, statement, and dirty state. */
 public class MigErrorRes implements Data {
 
     public Integer status;

@@ -8,11 +8,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.List;
 
 /**
- * An aggressive, strictly bounded utility class isolating native file textual I/O payloads dynamically mapped safely execution formats.
- * <p>
- * Implements natively formatted executing mapping constraints safely isolating {@code UTF-8} encoding boundaries tracking reading, writing, and appending explicitly mapped 
- * natively safely isolating {@link File} boundaries explicit parent layout map formatting explicitly map layout explicitly.
- * </p>
+ * UTF-8 text file reading, writing, appending, and line utilities.
  */
 public class WizText {
 

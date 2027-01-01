@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Migration validation result, checked count, state, and reported issues. */
 public class MigValidateRes implements Data {
 
     public String base;

@@ -19,10 +19,16 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Registers administrative endpoints for server configuration files. */
 public class ServesWay {
 
     private ServesWay() {}
 
+    /**
+     * Registers setup, bases, users, and groups routes under {@code /way}.
+     *
+     * @param context servlet context receiving the routes
+     */
     public static void init(ServletContextHandler context) {
         initSetup(context);
         initBases(context);

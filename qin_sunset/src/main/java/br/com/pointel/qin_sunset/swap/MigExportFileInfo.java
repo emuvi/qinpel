@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Identifies a migration export file and its relative path and checksum. */
 public class MigExportFileInfo implements Data {
 
     public String kind;

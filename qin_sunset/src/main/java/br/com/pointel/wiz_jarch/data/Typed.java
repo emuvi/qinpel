@@ -1,5 +1,8 @@
 package br.com.pointel.wiz_jarch.data;
 
+/**
+ * Associates a field or expression name with its database nature.
+ */
 public class Typed implements Data {
 
     public String name;

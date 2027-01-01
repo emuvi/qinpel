@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** One migration step in a plan, including direction and execution attributes. */
 public class MigPlanItem implements Data {
 
     public String version;

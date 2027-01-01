@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Result counts and individual outcomes for a migration import. */
 public class MigImportRes implements Data {
 
     public String base;

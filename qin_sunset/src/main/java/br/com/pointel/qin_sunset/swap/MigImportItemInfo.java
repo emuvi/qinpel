@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Outcome and metadata for one imported migration definition. */
 public class MigImportItemInfo implements Data {
 
     public String version;

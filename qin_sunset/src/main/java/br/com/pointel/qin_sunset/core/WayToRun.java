@@ -3,6 +3,9 @@ package br.com.pointel.qin_sunset.core;
 import br.com.pointel.wiz_jarch.data.Bases;
 import br.com.pointel.wiz_jarch.data.Storage;
 
+/**
+ * Shared runtime wiring for configuration, authorization, and data stores.
+ */
 public class WayToRun {
 
     public final AirWays airWays;

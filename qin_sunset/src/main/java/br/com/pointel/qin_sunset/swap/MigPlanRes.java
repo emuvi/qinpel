@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Migration plan with ordered items, warnings, and reasons execution is blocked. */
 public class MigPlanRes implements Data {
 
     public String base;

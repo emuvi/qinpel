@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Exported migration definition metadata, SQL file paths, and applied state. */
 public class MigExportDefinitionMeta implements Data {
 
     public String version;

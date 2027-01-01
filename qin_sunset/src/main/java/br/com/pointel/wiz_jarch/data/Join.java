@@ -2,6 +2,9 @@ package br.com.pointel.wiz_jarch.data;
 
 import java.util.List;
 
+/**
+ * Describes a JOIN clause for a SELECT operation.
+ */
 public class Join implements Data {
 
     public TableHead tableHead;

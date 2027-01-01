@@ -30,12 +30,7 @@ import com.google.gson.reflect.TypeToken;
 import br.com.pointel.wiz_jarch.data.Nature;
 
 /**
- * A comprehensive utility class facilitating robust data serialization, dynamic type mapping, and structural formatting.
- * <p>
- * {@code WizData} encompasses methods for efficiently translating complex objects across persistent binary forms 
- * (files, {@code byte[]} arrays, Base64 strings) and JSON payloads. Additionally, it provides critical routing 
- * for formatting dynamically typed values heavily reliant on the custom {@link Nature} system.
- * </p>
+ * Serialization, JSON, Base64, binary, and formatted-value utilities.
  */
 public class WizData {
 

@@ -1,4 +1,4 @@
-package br.com.pointel.qin_sunset.bas;
+package br.com.pointel.qin_sunset.work;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -34,13 +34,6 @@ import br.com.pointel.qin_sunset.ords.OrdersBas;
 import br.com.pointel.qin_sunset.swap.BasStructureManifest;
 import br.com.pointel.qin_sunset.swap.MigRegisterReq;
 import br.com.pointel.qin_sunset.swap.MigUpgradeReq;
-import br.com.pointel.qin_sunset.work.BasException;
-import br.com.pointel.qin_sunset.work.BasStructureExporter;
-import br.com.pointel.qin_sunset.work.BasStructureGenericExtractor;
-import br.com.pointel.qin_sunset.work.BasStructureItem;
-import br.com.pointel.qin_sunset.work.BasStructureKind;
-import br.com.pointel.qin_sunset.work.MigDialect;
-import br.com.pointel.qin_sunset.work.MigEngine;
 import br.com.pointel.wiz_jarch.data.Based;
 import br.com.pointel.wiz_jarch.data.BasedLink;
 import br.com.pointel.wiz_jarch.data.BasedWays;

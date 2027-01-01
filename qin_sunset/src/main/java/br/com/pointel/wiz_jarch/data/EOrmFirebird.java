@@ -2,6 +2,9 @@ package br.com.pointel.wiz_jarch.data;
 
 import java.sql.Connection;
 
+/**
+ * ORM adapter for Firebird connections.
+ */
 public class EOrmFirebird extends EOrmBase {
 
     public EOrmFirebird(Connection link) {

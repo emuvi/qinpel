@@ -7,6 +7,10 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import br.com.pointel.wiz_jarch.flow.Pace;
 
+/**
+ * Thread-safe capture of command or task standard output, errors, status,
+ * timing, and optional pause/stop control.
+ */
 public class Issued {
 
     private final Long createdAt;
@@ -60,13 +64,12 @@ public class Issued {
     public String[] getOutLinesFrom(Integer from, Integer until) {
         try {
             this.outLock.readLock().lock();
-            if (until == null) {
-                until = this.outLines.size();
-            }
-            var length = Math.min(this.outLines.size(), until) - from;
+            int start = normalizeFrom(from);
+            int end = normalizeUntil(until, start, this.outLines.size());
+            var length = end - start;
             var result = new String[length];
             var index = 0;
-            for (int i = from; i < length + from; i++) {
+            for (int i = start; i < end; i++) {
                 result[index] = this.outLines.get(i);
                 index++;
             }
@@ -120,13 +123,12 @@ public class Issued {
         }
         try {
             this.errLock.readLock().lock();
-            if (until == null) {
-                until = this.errLines.size();
-            }
-            var length = Math.min(this.errLines.size(), until) - from;
+            int start = normalizeFrom(from);
+            int end = normalizeUntil(until, start, this.errLines.size());
+            var length = end - start;
             var result = new String[length];
             var index = 0;
-            for (int i = from; i < length + from; i++) {
+            for (int i = start; i < end; i++) {
                 result[index] = this.errLines.get(i);
                 index++;
             }
@@ -197,5 +199,20 @@ public class Issued {
 
     public void setPace(Pace pace) {
         this.pace = pace;
+    }
+
+    private int normalizeFrom(Integer from) {
+        if (from == null || from < 0) {
+            return 0;
+        }
+        return from;
+    }
+
+    private int normalizeUntil(Integer until, int start, int size) {
+        int end = until == null ? size : Math.min(until, size);
+        if (end < start) {
+            return start;
+        }
+        return end;
     }
 }

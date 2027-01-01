@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+/** Extracts Derby structure definitions from system catalogs and JDBC metadata. */
 public class BasStructureDerbyExtractor extends BasStructureExtractor {
 
     private static final Set<BasStructureKind> SUPPORTED = Collections.unmodifiableSet(EnumSet.of(

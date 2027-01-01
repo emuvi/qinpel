@@ -12,10 +12,7 @@ import br.com.pointel.wiz_jarch.data.Select;
 import br.com.pointel.wiz_jarch.data.TableHead;
 
 /**
- * An aggressively strict dynamically formatted background execution task natively bounding schema explicit tracking explicitly map explicit format execution bounds mapping database mapping explicit constraints mapping dynamically tracking limits.
- * <p>
- * This class inherently isolates explicitly bounded natively mapped execution bounds as a {@link Runnable} explicitly layout explicitly mapping natively schema extraction limits map explicitly explicitly format explicit map limits tracking bounded explicitly mapped {@link Pace} natively formatted map.
- * </p>
+ * Exports database tables to CSV files as a {@link Runnable} task.
  */
 public class CSVExport implements Runnable {
 

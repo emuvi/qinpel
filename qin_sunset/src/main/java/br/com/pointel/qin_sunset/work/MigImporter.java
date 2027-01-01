@@ -21,6 +21,10 @@ import br.com.pointel.qin_sunset.swap.MigImportItemInfo;
 import br.com.pointel.qin_sunset.swap.MigImportRes;
 import br.com.pointel.qin_sunset.swap.MigRegisterReq;
 
+/**
+ * Reads migration definitions from a folder, validates them, and registers them
+ * with the migration engine. Registration may modify the destination database.
+ */
 public class MigImporter {
 
     private static final Set<String> HEADER_KEYS = Set.of(
@@ -30,6 +34,17 @@ public class MigImporter {
     private MigImporter() {
     }
 
+    /**
+     * Imports definitions with a new migration engine.
+     *
+     * @param wayToRun server runtime
+     * @param authed authenticated actor
+     * @param base destination base name
+     * @param sourceDir folder containing migration definitions
+     * @param verifyChecksums whether to validate provided checksums
+     * @return import counts and per-definition results
+     * @throws Exception if validation or registration fails
+     */
     public static MigImportRes importFromFolder(
             WayToRun wayToRun,
             Authed authed,
@@ -39,6 +54,19 @@ public class MigImporter {
         return importFromFolder(wayToRun, authed, new MigEngine(), base, sourceDir, verifyChecksums);
     }
 
+    /**
+     * Imports definitions using the supplied migration engine.
+     * All definitions are parsed and validated before registration starts.
+     *
+     * @param wayToRun server runtime
+     * @param authed authenticated actor
+     * @param engine engine used for registration
+     * @param base destination base name
+     * @param sourceDir folder containing migration definitions
+     * @param verifyChecksums whether to validate provided checksums
+     * @return import counts and per-definition results
+     * @throws Exception if validation or registration fails
+     */
     public static MigImportRes importFromFolder(
             WayToRun wayToRun,
             Authed authed,

@@ -25,10 +25,16 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Registers registry metadata and data-operation endpoints. */
 public class ServesReg {
 
     private ServesReg() {}
 
+    /**
+     * Registers the registry operation routes under {@code /reg}.
+     *
+     * @param context servlet context receiving the routes
+     */
     public static void init(ServletContextHandler context) {
         initRegTop(context);
         initRegSee(context);

@@ -42,20 +42,34 @@ import br.com.pointel.qin_sunset.swap.MigValidateIssue;
 import br.com.pointel.qin_sunset.swap.MigValidateRes;
 import br.com.pointel.wiz_jarch.data.BasedWays;
 
+/**
+ * Coordinates migration initialization, definition management, planning,
+ * execution, validation, history, and repair for configured bases.
+ *
+ * <p>Mutating operations may modify the database and migration history.
+ * Authorization is the caller's responsibility.</p>
+ */
 public class MigEngine {
 
     private static final Pattern VERSION_PATTERN = Pattern.compile("^[A-Za-z0-9._-]+$");
 
     private final MigLockManager lockManager;
 
+    /** Creates an engine with its own lock manager. */
     public MigEngine() {
         this(new MigLockManager());
     }
 
+    /**
+     * Creates an engine using the supplied lock manager.
+     *
+     * @param lockManager lock manager shared with the caller
+     */
     public MigEngine(MigLockManager lockManager) {
         this.lockManager = lockManager;
     }
 
+    /** Initializes missing migration tables and indexes and records an initialization event. */
     public MigInitRes init(WayToRun wayToRun, Authed authed, String base) throws Exception {
         var basedWays = resolveBase(wayToRun, base);
         var actor = actorName(authed);
@@ -97,6 +111,10 @@ public class MigEngine {
         }
     }
 
+    /**
+     * Validates and registers a definition, or returns an existing version
+     * when its SQL checksums and reversibility match.
+     */
     public MigDefinitionInfo register(WayToRun wayToRun, Authed authed, MigRegisterReq req) throws Exception {
         if (req == null) {
             throw new MigException(400, "INVALID_REQUEST", "Request body must not be empty");
@@ -222,6 +240,7 @@ public class MigEngine {
         }
     }
 
+    /** Lists registered definitions, optionally including SQL. */
     public MigDefinitionsRes listDefinitions(WayToRun wayToRun, String base, boolean includeSql) throws Exception {
         var basedWays = resolveBase(wayToRun, base);
         try (var conn = wayToRun.stores.getLink(base)) {
@@ -238,6 +257,7 @@ public class MigEngine {
         }
     }
 
+    /** Reads migration status, version information, and any lease. */
     public MigStatusRes status(WayToRun wayToRun, String base) throws Exception {
         var basedWays = resolveBase(wayToRun, base);
         try (var conn = wayToRun.stores.getLink(base)) {
@@ -303,6 +323,7 @@ public class MigEngine {
         }
     }
 
+    /** Validates migration definitions and state without executing migrations. */
     public MigValidateRes validate(WayToRun wayToRun, String base) throws Exception {
         var basedWays = resolveBase(wayToRun, base);
         try (var conn = wayToRun.stores.getLink(base)) {
@@ -316,6 +337,7 @@ public class MigEngine {
         }
     }
 
+    /** Builds a migration plan without executing it. */
     public MigPlanRes plan(WayToRun wayToRun, MigPlanReq req) throws Exception {
         if (req == null) {
             throw new MigException(400, "INVALID_REQUEST", "Request body must not be empty");
@@ -348,6 +370,7 @@ public class MigEngine {
         }
     }
 
+    /** Plans and executes an upgrade under the migration lock. */
     public MigExecRes upgrade(WayToRun wayToRun, Authed authed, MigUpgradeReq req) throws Exception {
         if (req == null) {
             throw new MigException(400, "INVALID_REQUEST", "Request body must not be empty");
@@ -417,6 +440,7 @@ public class MigEngine {
         }
     }
 
+    /** Plans and executes a downgrade under the migration lock. */
     public MigExecRes downgrade(WayToRun wayToRun, Authed authed, MigDowngradeReq req) throws Exception {
         if (req == null) {
             throw new MigException(400, "INVALID_REQUEST", "Request body must not be empty");
@@ -499,6 +523,7 @@ public class MigEngine {
         }
     }
 
+    /** Returns filtered and paginated migration log entries. */
     public MigHistoryRes history(WayToRun wayToRun, MigHistoryReq req) throws Exception {
         if (req == null) {
             throw new MigException(400, "INVALID_REQUEST", "Request body must not be empty");
@@ -571,6 +596,7 @@ public class MigEngine {
         }
     }
 
+    /** Records a baseline for registered definitions without executing their SQL. */
     public MigExecRes baseline(WayToRun wayToRun, Authed authed, MigBaselineReq req) throws Exception {
         if (req == null) {
             throw new MigException(400, "INVALID_REQUEST", "Request body must not be empty");
@@ -649,6 +675,7 @@ public class MigEngine {
         }
     }
 
+    /** Repairs migration state according to the requested action. */
     public MigExecRes repair(WayToRun wayToRun, Authed authed, MigRepairReq req) throws Exception {
         if (req == null) {
             throw new MigException(400, "INVALID_REQUEST", "Request body must not be empty");
@@ -718,6 +745,7 @@ public class MigEngine {
         }
     }
 
+    /** Removes an expired or explicitly forced migration lease. */
     public MigUnlockRes unlock(WayToRun wayToRun, Authed authed, MigUnlockReq req) throws Exception {
         if (req == null) {
             throw new MigException(400, "INVALID_REQUEST", "Request body must not be empty");

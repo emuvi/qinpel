@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** One migration validation issue, optionally including expected and actual checksums. */
 public class MigValidateIssue implements Data {
 
     public String code;

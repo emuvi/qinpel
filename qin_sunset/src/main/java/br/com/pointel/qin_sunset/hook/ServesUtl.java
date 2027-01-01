@@ -16,10 +16,17 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Registers utility, session, issued-result, and redirect endpoints. */
 public class ServesUtl {
 
     private ServesUtl() {}
 
+    /**
+     * Registers utility routes and redirects configured in the supplied setup.
+     *
+     * @param context servlet context receiving the routes
+     * @param setup server configuration containing the redirect mappings
+     */
     public static void init(ServletContextHandler context, Setup setup) {
         initPing(context);
         initLang(context);

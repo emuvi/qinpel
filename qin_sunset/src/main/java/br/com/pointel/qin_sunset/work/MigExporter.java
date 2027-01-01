@@ -34,6 +34,7 @@ import br.com.pointel.qin_sunset.swap.MigLogEntry;
 import br.com.pointel.wiz_jarch.data.BasedWays;
 import br.com.pointel.wiz_jarch.mage.WizData;
 
+/** Exports migration definitions, state, history, and a manifest to a folder. */
 public class MigExporter {
 
     public static final String MANIFEST_FILE_NAME = "manifest.json";
@@ -46,6 +47,15 @@ public class MigExporter {
     private MigExporter() {
     }
 
+    /**
+     * Exports a configured base using a connection acquired and closed here.
+     *
+     * @param wayToRun server runtime
+     * @param base configured base name
+     * @param targetDir output directory
+     * @return export details and file changes
+     * @throws MigException if validation or export fails
+     */
     public static MigExportRes export(WayToRun wayToRun, String base, Path targetDir) throws MigException {
         var basedWays = MigEngine.resolveBase(wayToRun, base);
         if (targetDir == null) {
@@ -62,6 +72,15 @@ public class MigExporter {
         }
     }
 
+    /**
+     * Exports only if migration tables are initialized; leaves the connection open.
+     *
+     * @param basedWays base configuration
+     * @param conn open JDBC connection
+     * @param targetDir output directory
+     * @return export result, or null if migrations are not initialized
+     * @throws MigException if checking or exporting fails
+     */
     public static MigExportRes exportIfInitialized(BasedWays basedWays, Connection conn, Path targetDir)
             throws MigException {
         String baseName = basedWays != null ? basedWays.getName() : null;
@@ -83,6 +102,15 @@ public class MigExporter {
         return export(basedWays, conn, targetDir);
     }
 
+    /**
+     * Exports using a caller-owned connection, which remains open.
+     *
+     * @param basedWays base configuration
+     * @param conn open JDBC connection
+     * @param targetDir output directory
+     * @return export details and file changes
+     * @throws MigException if validation or export fails
+     */
     public static MigExportRes export(BasedWays basedWays, Connection conn, Path targetDir) throws MigException {
         String baseName = basedWays != null ? basedWays.getName() : null;
         if (baseName == null || baseName.isBlank()) {

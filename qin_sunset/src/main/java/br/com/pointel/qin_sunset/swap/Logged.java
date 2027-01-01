@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Authentication response containing a session token and language. */
 public class Logged implements Data {
 
     public String token;

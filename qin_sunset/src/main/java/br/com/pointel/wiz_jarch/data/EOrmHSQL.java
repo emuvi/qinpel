@@ -2,6 +2,9 @@ package br.com.pointel.wiz_jarch.data;
 
 import java.sql.Connection;
 
+/**
+ * ORM adapter for HSQLDB connections.
+ */
 public class EOrmHSQL extends EOrmBase {
 
     public EOrmHSQL(Connection link) {

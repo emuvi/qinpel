@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Page of migration history entries and its total and pagination values. */
 public class MigHistoryRes implements Data {
 
     public String base;

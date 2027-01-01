@@ -14,10 +14,26 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
+/**
+ * Extracts database objects and their definitions using an existing JDBC
+ * connection. Implementations do not close the supplied connection.
+ */
 public abstract class BasStructureExtractor {
 
+    /**
+     * Returns the kinds this extractor can report.
+     *
+     * @return supported object kinds
+     */
     public abstract Set<BasStructureKind> supportedKinds();
 
+    /**
+     * Reads object definitions from the database.
+     *
+     * @param conn open JDBC connection
+     * @return extracted objects
+     * @throws Exception if extraction fails
+     */
     public abstract List<BasStructureItem> extract(Connection conn) throws Exception;
 
     protected static String normalizeDdl(String sql) {

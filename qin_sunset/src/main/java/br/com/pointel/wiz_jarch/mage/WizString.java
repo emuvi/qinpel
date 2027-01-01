@@ -17,11 +17,7 @@ import org.apache.commons.lang3.StringUtils;
 import br.com.pointel.wiz_jarch.data.Pair;
 
 /**
- * A highly extensive, null-safe utility class for advanced {@link String} manipulation, validation, parsing, and formatting.
- * <p>
- * This class abstracts complex string operations including bounded tokenization, regex-based splitting, Levenshtein distance calculations,
- * and robust environmental variable replacements, entirely insulating against {@code null} pointer exceptions.
- * </p>
+ * Null-safe string manipulation, parsing, formatting, and validation utilities.
  */
 public class WizString {
 

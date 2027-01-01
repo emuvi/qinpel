@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** A single path used in a request or returned by a filesystem operation. */
 public class Where implements Data {
 
     public String path;

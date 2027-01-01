@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Result of exporting migration state and files for a base. */
 public class MigExportRes implements Data {
 
     public String base;

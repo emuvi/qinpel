@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
+/** Extracts HSQLDB structure definitions from system catalogs and JDBC metadata. */
 public class BasStructureHsqlExtractor extends BasStructureExtractor {
 
     private static final Set<BasStructureKind> SUPPORTED = Collections.unmodifiableSet(EnumSet.of(

@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Exported snapshot of migration status, versions, and lock information. */
 public class MigExportState implements Data {
 
     public String base;

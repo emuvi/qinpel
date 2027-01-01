@@ -13,10 +13,16 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Registers command listing and execution endpoints. */
 public class ServesCmd {
 
     private ServesCmd() {}
 
+    /**
+     * Registers {@code GET /list/cmd} and {@code POST /cmd/run}.
+     *
+     * @param context servlet context receiving the routes
+     */
     public static void init(ServletContextHandler context) {
         initList(context);
         initRun(context);

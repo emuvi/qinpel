@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Requests removal of a migration lock, optionally forcing it with a reason. */
 public class MigUnlockReq implements Data {
 
     public String base;

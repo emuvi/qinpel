@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Summary of a migration run, its direction, status, and version range. */
 public class MigExecRes implements Data {
 
     public String runId;

@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.work;
 
 import br.com.pointel.qin_sunset.swap.BasErrorRes;
 
+/** Base-operation failure carrying an HTTP status, error code, and optional base. */
 public class BasException extends Exception {
 
     private static final long serialVersionUID = 1L;
@@ -25,6 +26,11 @@ public class BasException extends Exception {
         this.base = base;
     }
 
+    /**
+     * Converts this failure to its response representation.
+     *
+     * @return error response with the status, code, message, and base
+     */
     public BasErrorRes toErrorRes() {
         return new BasErrorRes(this.httpStatus, this.errorCode, this.getMessage(), this.base);
     }

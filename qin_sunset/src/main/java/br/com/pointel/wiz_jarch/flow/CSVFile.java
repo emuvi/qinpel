@@ -9,11 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * An aggressively strict dynamically formatted mapping bounds layout explicit parsing constraints mapping execution explicit parameters safely formatting tracking limits layout maps natively mapped explicit map layout securely.
- * <p>
- * This class inherently isolates explicitly bounded natively mapped string payload explicit formatting explicitly explicitly bounds explicitly formatting map limits mapping bounds explicitly explicitly format explicitly execution explicitly mapping limit layout {@link CSVRead} explicitly limit layout format mappings natively limits {@link CSVWrite} formatting explicitly bounds layout formats.
- * Implements {@link Closeable} explicitly tracking bounded memory explicitly implicitly formatting layout.
- * </p>
+ * Convenient file-backed wrapper around a {@link CSVRead} or {@link CSVWrite}.
  */
 public class CSVFile implements Closeable {
     private final File file;

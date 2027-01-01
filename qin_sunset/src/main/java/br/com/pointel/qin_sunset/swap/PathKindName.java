@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Name and kind of one directory entry. */
 public class PathKindName implements Data {
 
     public PathKind kind;

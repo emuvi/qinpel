@@ -2,6 +2,7 @@ package br.com.pointel.qin_sunset.swap;
 
 import br.com.pointel.wiz_jarch.data.Data;
 
+/** Origin and destination paths for a file or directory transfer. */
 public class Transfer implements Data {
 
     public String origin;

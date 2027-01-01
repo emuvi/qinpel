@@ -57,7 +57,7 @@ QinSunset is the Java 21 / Maven / Jetty 11 backend of **Qinpel** (*Quick Interf
   * `swap/`: Request/response DTOs and constants
   * `work/`: Execution runners and the migration engine (`MigEngine`, `MigDialect`, `MigLockManager`, `MigRiskAnalyzer`, `MigSqlSplitter`)
 * `src/main/java/br/com/pointel/wiz_jarch/`: Embedded Java architecture utilities (`data/`, `flow/`, `mage/`)
-* `src/test/java/br/com/pointel/qin_sunset/mig/`: JUnit 5 tests (`MigDialectTest`, `MigEngineTest`, `MigSqlSplitterTest`, `ServesMigHttpTest`)
+* `src/test/java/br/com/pointel/`: JUnit 5 tests organized by the corresponding `qin_sunset/` and `wiz_jarch/` production packages
 
 ## Build, Test & Deployment
 

@@ -16,17 +16,7 @@ import java.util.function.Predicate;
 import br.com.pointel.wiz_jarch.data.Pair;
 
 /**
- * A comprehensive utility class for operations on arrays and array-like collections.
- * <p>
- * {@code WizArray} provides static methods for common tasks such as searching,
- * transforming, filtering, and manipulating both primitive and object arrays.
- * It is designed to be null-safe and handles various edge cases gracefully.
- * </p>
- * <p>
- * Additionally, it provides interoperability methods to check and convert
- * collections (like {@link List}, {@link Set}, and {@link Map}) into standard
- * object arrays.
- * </p>
+ * Utility methods for arrays and array-like collections.
  */
 public class WizArray {
     
@@ -66,7 +56,12 @@ public class WizArray {
     public static Object[] get(Object value) {
         if (value == null) return null;
         if (value.getClass().isArray()) {
-            return (Object[]) value;
+            int length = java.lang.reflect.Array.getLength(value);
+            Object[] result = new Object[length];
+            for (int i = 0; i < length; i++) {
+                result[i] = java.lang.reflect.Array.get(value, i);
+            }
+            return result;
         }
         if (WizLang.isChildOf(value.getClass(), List.class)) {
             return List.class.cast(value).toArray();

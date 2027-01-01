@@ -2,6 +2,11 @@ package br.com.pointel.wiz_jarch.data;
 
 import java.util.TreeSet;
 
+/**
+ * A TreeSet implementation that participates in the Data contract.
+ *
+ * @param <T> the element type
+ */
 public class DataSetTree<T> extends TreeSet<T> implements Data {
     
     @Override

@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+/** Extracts portable structure information using JDBC metadata. */
 public class BasStructureGenericExtractor extends BasStructureExtractor {
 
     private static final Set<BasStructureKind> SUPPORTED = Collections.unmodifiableSet(EnumSet.of(

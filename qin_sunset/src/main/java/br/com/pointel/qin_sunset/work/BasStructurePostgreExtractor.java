@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 
+/** Extracts PostgreSQL structure definitions from system catalogs. */
 public class BasStructurePostgreExtractor extends BasStructureExtractor {
 
     private static final Set<BasStructureKind> SUPPORTED = Collections.unmodifiableSet(EnumSet.of(
