@@ -75,15 +75,15 @@ QinSunset is the Java 21 / Maven / Jetty 11 backend of **Qinpel** (*Quick Interf
 
 Run from inside `qin_sunset/`:
 
-* `python put_test.py`: Runs `mvn clean install` and deploys `dist/`, [`setup-test.json`](./setup-test.json) (as `setup.json`), `start.bat`, and `start.sh` to `../dist/test/`.
-* `python put_prod.py`: Runs `mvn clean install` and deploys `dist/`, [`setup-prod.json`](./setup-prod.json) (as `setup.json`), `start.bat`, and `start.sh` to `../dist/prod/`.
+* `python put_test.py`: Runs `mvn clean install` and deploys `dist/`, [`setup-test.json`](./setup-test.json) (as `setup.json`), `qinpel.bat`, and `qinpel.sh` to `../dist/test/`.
+* `python put_prod.py`: Runs `mvn clean install` and deploys `dist/`, [`setup-prod.json`](./setup-prod.json) (as `setup.json`), `qinpel.bat`, and `qinpel.sh` to `../dist/prod/`.
 
 ### Running
 
 Start the server directly or from the deployed `dist/test/` or `dist/prod/` folder:
 
 * `java -jar qin_sunset.jar [options]`
-* `start.bat` (Windows) or `./start.sh` (Linux/macOS), which invoke `../jre/bin/java -jar qin_sunset.jar`
+* `qinpel.bat` (Windows) or `./qinpel.sh` (Linux/macOS), which invoke `../jre/bin/java -jar qin_sunset.jar`
 
 ## License
 
