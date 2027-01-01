@@ -24,6 +24,9 @@ public class BasedWays implements Data {
     /** The maximum total pool size. */
     @FixInt(10)
     public Integer poolMaxTotal;
+    /** The directory where the migration scripts of this base are stored. */
+    @NotFixNulls
+    public String migrationsDir;
 
     /**
      * Creates an empty configuration bundle.
@@ -89,6 +92,42 @@ public class BasedWays implements Data {
     }
 
     /**
+     * Creates a JDBC-backed bundle with explicit pool values and migrations directory.
+     *
+     * @param dataJdbc the JDBC configuration
+     * @param poolMinIdle the minimum idle count
+     * @param poolMaxIdle the maximum idle count
+     * @param poolMaxTotal the maximum total count
+     * @param migrationsDir the directory where migration scripts are stored
+     */
+    public BasedWays(BasedJdbc dataJdbc, Integer poolMinIdle, Integer poolMaxIdle, Integer poolMaxTotal, String migrationsDir) {
+        this.dataJdbc = dataJdbc;
+        this.dataLink = null;
+        this.poolMinIdle = poolMinIdle;
+        this.poolMaxIdle = poolMaxIdle;
+        this.poolMaxTotal = poolMaxTotal;
+        this.migrationsDir = migrationsDir;
+    }
+
+    /**
+     * Creates a link-backed bundle with explicit pool values and migrations directory.
+     *
+     * @param dataLink the link configuration
+     * @param poolMinIdle the minimum idle count
+     * @param poolMaxIdle the maximum idle count
+     * @param poolMaxTotal the maximum total count
+     * @param migrationsDir the directory where migration scripts are stored
+     */
+    public BasedWays(BasedLink dataLink, Integer poolMinIdle, Integer poolMaxIdle, Integer poolMaxTotal, String migrationsDir) {
+        this.dataJdbc = null;
+        this.dataLink = dataLink;
+        this.poolMinIdle = poolMinIdle;
+        this.poolMaxIdle = poolMaxIdle;
+        this.poolMaxTotal = poolMaxTotal;
+        this.migrationsDir = migrationsDir;
+    }
+
+    /**
      * Indicates whether JDBC settings are present.
      *
      * @return {@code true} when JDBC settings are present; otherwise {@code false}
@@ -131,6 +170,15 @@ public class BasedWays implements Data {
      */
     public boolean hasPoolMaxTotal() {
         return this.poolMaxTotal != null;
+    }
+
+    /**
+     * Indicates whether the migrations directory is set.
+     *
+     * @return {@code true} when the value is non-empty; otherwise {@code false}
+     */
+    public boolean hasMigrationsDir() {
+        return this.migrationsDir != null && !this.migrationsDir.isEmpty();
     }
 
     /**
@@ -235,6 +283,27 @@ public class BasedWays implements Data {
      */
     public BasedWays withNoPoolMaxTotal() {
         this.poolMaxTotal = null;
+        return this;
+    }
+
+    /**
+     * Updates the migrations directory and returns this bundle.
+     *
+     * @param migrationsDir the new migrations directory
+     * @return this bundle
+     */
+    public BasedWays withMigrationsDir(String migrationsDir) {
+        this.migrationsDir = migrationsDir;
+        return this;
+    }
+
+    /**
+     * Clears the migrations directory and returns this bundle.
+     *
+     * @return this bundle
+     */
+    public BasedWays withNoMigrationsDir() {
+        this.migrationsDir = null;
         return this;
     }
 
@@ -350,6 +419,29 @@ public class BasedWays implements Data {
     public BasedWays uponNoPoolMaxTotal() {
         var clone = this.clone();
         clone.poolMaxTotal = null;
+        return clone;
+    }
+
+    /**
+     * Returns a cloned bundle with the given migrations directory.
+     *
+     * @param migrationsDir the replacement migrations directory
+     * @return a cloned bundle with the migrations directory updated
+     */
+    public BasedWays uponMigrationsDir(String migrationsDir) {
+        var clone = this.clone();
+        clone.migrationsDir = migrationsDir;
+        return clone;
+    }
+
+    /**
+     * Returns a cloned bundle without a migrations directory.
+     *
+     * @return a cloned bundle with the migrations directory cleared
+     */
+    public BasedWays uponNoMigrationsDir() {
+        var clone = this.clone();
+        clone.migrationsDir = null;
         return clone;
     }
 
