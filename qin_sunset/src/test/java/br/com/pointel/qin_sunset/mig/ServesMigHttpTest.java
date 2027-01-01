@@ -43,6 +43,8 @@ import br.com.pointel.qin_sunset.swap.MigExecRes;
 import br.com.pointel.qin_sunset.swap.MigExportReq;
 import br.com.pointel.qin_sunset.swap.MigExportRes;
 import br.com.pointel.qin_sunset.swap.MigHistoryRes;
+import br.com.pointel.qin_sunset.swap.MigImportReq;
+import br.com.pointel.qin_sunset.swap.MigImportRes;
 import br.com.pointel.qin_sunset.swap.MigInitRes;
 import br.com.pointel.qin_sunset.swap.MigPlanReq;
 import br.com.pointel.qin_sunset.swap.MigPlanRes;
@@ -293,6 +295,8 @@ public class ServesMigHttpTest {
         assertEquals("FORBIDDEN", err.errorCode);
         assertEquals(403, post(client, "/mig/export",
                 new MigExportReq("base_a", "http_mig_exp").toString()).statusCode());
+        assertEquals(403, post(client, "/mig/import",
+                new MigImportReq("base_a", "http_mig_exp", true).toString()).statusCode());
     }
 
     @Test
@@ -360,6 +364,61 @@ public class ServesMigHttpTest {
         assertTrue(expRes2.updatedFiles.isEmpty());
         assertTrue(expRes2.removedFiles.isEmpty());
         assertEquals(expRes.files.size(), expRes2.unchangedFiles.size());
+    }
+
+    @Test
+    void importEndpointEnforcesAuthValidationAndImportsExportedMigrations() throws Exception {
+        startEmbeddedServer(true);
+
+        // Unauthenticated -> 403
+        var anonClient = newClient();
+        assertEquals(403, post(anonClient, "/mig/import",
+                new MigImportReq("base_b", "http_imp_src", true).toString()).statusCode());
+
+        // Non-master viewer -> 403
+        var viewerClient = newClient();
+        login(viewerClient, "viewer", "viewpass");
+        assertEquals(403, post(viewerClient, "/mig/import",
+                new MigImportReq("base_b", "http_imp_src", true).toString()).statusCode());
+
+        // Master setup: init/register/export base_a, init base_b
+        var rootClient = newClient();
+        login(rootClient, "root", "rootpass");
+        assertEquals(201, post(rootClient, "/mig/init", new MigBaseReq("base_a").toString()).statusCode());
+        assertEquals(201, post(rootClient, "/mig/init", new MigBaseReq("base_b").toString()).statusCode());
+
+        // Missing folder -> 404
+        var missResp = post(rootClient, "/mig/import",
+                new MigImportReq("base_b", "missing_dir", true).toString());
+        assertEquals(404, missResp.statusCode());
+        assertEquals("FOLDER_NOT_FOUND", MigErrorRes.fromChars(missResp.body()).errorCode);
+
+        var reg = new MigRegisterReq();
+        reg.base = "base_a";
+        reg.version = "001";
+        reg.name = "create_ledger";
+        reg.upSql = "CREATE TABLE ledger (id INTEGER PRIMARY KEY, amount REAL NOT NULL);";
+        reg.downSql = "DROP TABLE ledger;";
+        assertEquals(201, post(rootClient, "/mig/register", reg.toString()).statusCode());
+        assertEquals(200, post(rootClient, "/mig/export",
+                new MigExportReq("base_a", "http_imp_src").toString()).statusCode());
+
+        // Import into base_b -> 201 Created
+        var impResp = post(rootClient, "/mig/import",
+                new MigImportReq("base_b", "http_imp_src", true).toString());
+        assertEquals(201, impResp.statusCode());
+        var impRes = MigImportRes.fromChars(impResp.body());
+        assertEquals("base_b", impRes.base);
+        assertEquals(1, impRes.importedCount);
+        assertEquals(0, impRes.alreadyExistedCount);
+
+        // Repeat import -> 200 OK (already existed)
+        var impResp2 = post(rootClient, "/mig/import",
+                new MigImportReq("base_b", "http_imp_src", true).toString());
+        assertEquals(200, impResp2.statusCode());
+        var impRes2 = MigImportRes.fromChars(impResp2.body());
+        assertEquals(0, impRes2.importedCount);
+        assertEquals(1, impRes2.alreadyExistedCount);
     }
 
 }

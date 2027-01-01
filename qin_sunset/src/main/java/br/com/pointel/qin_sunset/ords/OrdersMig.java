@@ -13,6 +13,8 @@ import br.com.pointel.qin_sunset.swap.MigExecRes;
 import br.com.pointel.qin_sunset.swap.MigExportRes;
 import br.com.pointel.qin_sunset.swap.MigHistoryReq;
 import br.com.pointel.qin_sunset.swap.MigHistoryRes;
+import br.com.pointel.qin_sunset.swap.MigImportReq;
+import br.com.pointel.qin_sunset.swap.MigImportRes;
 import br.com.pointel.qin_sunset.swap.MigInitRes;
 import br.com.pointel.qin_sunset.swap.MigPlanReq;
 import br.com.pointel.qin_sunset.swap.MigPlanRes;
@@ -26,6 +28,7 @@ import br.com.pointel.qin_sunset.swap.MigValidateRes;
 import br.com.pointel.qin_sunset.work.MigEngine;
 import br.com.pointel.qin_sunset.work.MigException;
 import br.com.pointel.qin_sunset.work.MigExporter;
+import br.com.pointel.qin_sunset.work.MigImporter;
 import br.com.pointel.qin_sunset.work.Utils;
 
 public class OrdersMig {
@@ -107,6 +110,43 @@ public class OrdersMig {
             resolved = Path.of(trimmed);
         }
         return MigExporter.export(wayToRun, base, resolved);
+    }
+
+    public static MigImportRes importFromFolder(
+            WayToRun wayToRun, Authed authed, String base, Path folder, boolean verifyChecksums) throws Exception {
+        return MigImporter.importFromFolder(wayToRun, authed, ENGINE, base, folder, verifyChecksums);
+    }
+
+    public static MigImportRes importFromFolder(
+            WayToRun wayToRun, Authed authed, String base, File folder, boolean verifyChecksums) throws Exception {
+        if (folder == null) {
+            throw new MigException(400, "INVALID_REQUEST", "Source folder must not be empty", base);
+        }
+        return MigImporter.importFromFolder(wayToRun, authed, ENGINE, base, folder.toPath(), verifyChecksums);
+    }
+
+    public static MigImportRes importFromFolder(
+            WayToRun wayToRun, Authed authed, String base, String folder, boolean verifyChecksums) throws Exception {
+        if (folder == null || folder.isBlank()) {
+            throw new MigException(400, "INVALID_REQUEST", "Source folder must not be empty", base);
+        }
+        var trimmed = folder.trim();
+        Path resolved;
+        if (wayToRun != null && wayToRun.airWays != null && wayToRun.airWays.setup != null
+                && wayToRun.airWays.setup.serverFolder != null && !wayToRun.airWays.setup.serverFolder.isBlank()) {
+            resolved = Utils.resolveFile(trimmed, wayToRun.airWays.setup.serverFolder).toPath();
+        } else {
+            resolved = Path.of(trimmed);
+        }
+        return MigImporter.importFromFolder(wayToRun, authed, ENGINE, base, resolved, verifyChecksums);
+    }
+
+    public static MigImportRes importFromFolder(WayToRun wayToRun, Authed authed, MigImportReq req) throws Exception {
+        if (req == null) {
+            throw new MigException(400, "INVALID_REQUEST", "Request body must not be empty");
+        }
+        boolean verify = req.verifyChecksums == null || Boolean.TRUE.equals(req.verifyChecksums);
+        return importFromFolder(wayToRun, authed, req.base, req.folder, verify);
     }
 
 }
