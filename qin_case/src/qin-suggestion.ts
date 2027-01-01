@@ -1,6 +1,7 @@
 import { QinBody } from "qin_soul";
 import { QinChars } from "./qin-chars";
 
+/** Text editor that provides Qinpel-backed suggestions. */
 export class QinSuggestion extends QinChars {
     private _dataList = document.createElement("datalist");
 

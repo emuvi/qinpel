@@ -11,6 +11,12 @@ import { ModuleREG } from "./module-reg";
 import { ModuleUTL } from "./module-utl";
 import { ModuleWAY } from "./module-way";
 
+/**
+ * Entry point for the AbDesk application.
+ *
+ * AbDesk uses the frame-level "Module" option to select one of the supported
+ * administrative modules. Without that option, it installs the launcher menu.
+ */
 const qinFrame = Qine.qinpel.frame;
 
 class AbDesk extends QinPanel {

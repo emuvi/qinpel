@@ -9,6 +9,7 @@ import { QinAsset } from "./qin-assets";
 import { QinIconPick } from "./qin-icon-pick";
 import { QinTitled } from "./qin-titled";
 
+/** Editable key/value collection backed by a DOM table. */
 export class QinMap<K, V> extends QinEdit<Map<K, V>> {
     
     private _actListNewButton = new QinButton({icon: new QinIcon(QinAsset.FaceAdd)});

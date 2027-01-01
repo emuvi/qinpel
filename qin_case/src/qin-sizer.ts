@@ -5,6 +5,7 @@ import { QinIcon } from "./qin-icon";
 import { QinPanel } from "./qin-panel";
 import { QinScroll } from "./qin-scroll";
 
+/** Panel that applies explicit width and height constraints. */
 export class QinSizer extends QinPanel {
     
     private _bodyScroll = new QinScroll();

@@ -6,6 +6,7 @@ import { Qinpel } from "./qinpel";
 
 import { TranslationsPtBR } from "./dics/pt-BR";
 
+/** Root desktop workspace: authentication, frames, language, storage, and API access. */
 export class QinWindow {
     private _divBody = document.createElement("div");
     private _divMenu = document.createElement("div");
@@ -87,6 +88,7 @@ export class QinWindow {
             });
     }
 
+    /** Mounts the desktop workspace into document.body. */
     public putInDocument() {
         document.body.appendChild(this._divBody);
         QinSoul.skin.disableSelection(document.body);
@@ -104,10 +106,16 @@ export class QinWindow {
         return this._divBody.contains(child);
     }
 
+    /** Creates a QinDesk launcher bound to the supplied runtime. */
     public newDesk(qinpel: Qinpel, options?: QinDeskSet): QinDesk {
         return new QinDesk(qinpel, options);
     }
 
+    /**
+     * Creates and installs an application frame.
+     * @param title Display title; duplicate titles receive an automatic suffix.
+     * @param appNameOrAddress Application name or absolute `/app`/`/pub` URL.
+     */
     public newFrame(title: string, appNameOrAddress: string, options?: any): QinFrame {
         let result = new QinFrame(this, title, appNameOrAddress, options);
         result.install();
@@ -115,6 +123,7 @@ export class QinWindow {
         return result;
     }
 
+    /** Finds an open frame by display title. */
     public getFrame(withTitle: string): QinFrame {
         for (const frame of this._frames) {
             if (frame.title === withTitle) {
@@ -142,6 +151,7 @@ export class QinWindow {
         return -1;
     }
 
+    /** Removes a frame from desktop frame tracking. */
     public delFrame(frame: QinFrame) {
         const index = this._frames.indexOf(frame);
         if (index > -1) {
@@ -154,6 +164,7 @@ export class QinWindow {
         return index > -1;
     }
 
+    /** Raises an element and, for frames, refreshes focus order. */
     public showElement(element: HTMLElement) {
         setTimeout(() => {
             element.style.zIndex = String(++this._framesTopZ);
@@ -171,6 +182,7 @@ export class QinWindow {
         }, 360);
     }
 
+    /** Scrolls to the launcher and raises it above open frames. */
     public showMenu() {
         this._divBody.scrollTo(0, 0);
         this.showElement(this._divMenu);
@@ -184,10 +196,12 @@ export class QinWindow {
         return this._divBody.clientHeight;
     }
 
+    /** Reports whether a login token is present in the runtime. */
     public hasToken() {
         return !!this._userToken;
     }
 
+    /** Reports whether the current session needs to authenticate. */
     public async needToEnter(): Promise<boolean> {
         return new Promise<boolean>((resolve) => {
             this.talk.utl
@@ -201,6 +215,7 @@ export class QinWindow {
         });
     }
 
+    /** Builds Axios configuration with Qinpel authentication and language headers. */
     public getAxiosConfig(headers: any) {
         if (!headers) {
             headers = {};
@@ -213,10 +228,12 @@ export class QinWindow {
         return configs;
     }
 
+    /** Persists a desktop setting in localStorage. */
     public saveConfig(key: string, value: string) {
         window.localStorage.setItem(key, value);
     }
 
+    /** Reads a desktop setting, optionally returning a default. */
     public loadConfig(key: string, orDefault?: string): string {
         return window.localStorage.getItem(key) || orDefault;
     }
@@ -225,6 +242,7 @@ export class QinWindow {
         return this._talker;
     }
 
+    /** Authenticates and stores the resulting language and token. */
     public tryEnter(name: string, pass: string): Promise<string> {
         return new Promise((resolve, reject) => {
             this.talk.utl
@@ -239,6 +257,7 @@ export class QinWindow {
         });
     }
 
+    /** Resolves the active language from user, server, or browser preferences. */
     public getLang(): string {
         if (this._userLang) {
             return this._userLang;

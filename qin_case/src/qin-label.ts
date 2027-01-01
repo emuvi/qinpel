@@ -1,6 +1,7 @@
 import { QinHead } from "qin_soul";
 import { QinBase } from "./qin-base";
 
+/** Read-only text label component. */
 export class QinLabel extends QinBase {
     
     public constructor(title?: string, isQindred?: string) {

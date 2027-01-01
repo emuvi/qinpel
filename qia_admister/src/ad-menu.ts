@@ -8,11 +8,15 @@ import { AdModule, AdScope, AdSetup, AdTools } from "./ad-tools";
 export type AdMenuAct = new (module: AdModule, expect: AdExpect) => QinBase;
 
 export type AdMenuItem = {
+    /** Optional titled section for the menu entry. */
     group?: string;
+    /** Module metadata and database target. */
     module: AdModule;
+    /** Component constructor used to open the module. */
     action: AdMenuAct;
 };
 
+/** Grouped launcher that opens one AdMister module per menu button. */
 export class AdMenu extends QinColumn {
     private _lines = new Array<QinTitled>();
 

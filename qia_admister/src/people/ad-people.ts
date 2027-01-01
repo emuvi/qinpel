@@ -10,6 +10,7 @@ export const registry: Registry = { base, tableHead };
 
 export const regBased: AdRegBased = { registry };
 
+/** Master people register for customer, supplier, carrier, and employee identities. */
 export class AdPeople extends AdRegister {
     public constructor(module: AdModule, expect: AdExpect) {
         super(module, expect, regBased);

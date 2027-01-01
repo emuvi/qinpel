@@ -19,6 +19,7 @@ export const regBased: AdRegBased = {
     ],
 };
 
+/** CRUD register for product prices and their effective values. */
 export class AdPrices extends AdRegister {
     public constructor(module: AdModule, expect: AdExpect) {
         super(module, expect, regBased);

@@ -1,3 +1,4 @@
+/** Public runtime exports used by Qinpel applications and Qin case. */
 export { Qinpel } from "./qinpel";
 export { QinWindow } from "./qin-window";
 export { QinFrame, QinFrameDialog, QinFramePopup } from "./qin-frame";

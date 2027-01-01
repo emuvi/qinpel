@@ -8,6 +8,7 @@ export class QinTalkerCmd {
         this._talker = talker;
     }
 
+    /** Lists command names available to the authenticated user. */
     public list(): Promise<string[]> {
         return new Promise<string[]>((resolve, reject) => {
             this._talker
@@ -17,6 +18,7 @@ export class QinTalkerCmd {
         });
     }
 
+    /** Starts a command execution and returns its issued token. */
     public run(execute: Execute): Promise<IssuedToken> {
         return new Promise<string>((resolve, reject) => {
             this._talker

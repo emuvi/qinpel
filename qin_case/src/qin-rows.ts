@@ -2,6 +2,7 @@ import { QinBase } from "./qin-base";
 import { QinColumn } from "./qin-column";
 import { QinPanel, QinPanelSet } from "./qin-panel";
 
+/** Column layout with each child treated as a vertical row. */
 export class QinRows extends QinColumn {
     
     private _panelList: QinPanel[];

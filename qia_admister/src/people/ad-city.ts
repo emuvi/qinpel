@@ -27,6 +27,7 @@ export const regBased: AdRegBased = {
     ],
 };
 
+/** CRUD register for city records, linked to state and nation data. */
 export class AdCity extends AdRegister {
     public constructor(module: AdModule, expect: AdExpect) {
         super(module, expect, regBased);

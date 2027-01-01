@@ -24,6 +24,7 @@ export const regBased: AdRegBased = {
     ],
 };
 
+/** Pre-order register with customer/payment joins, item details, and mobile send action. */
 export class AdSales extends AdRegister {
     private _qinEnviar = new QinButton({ label: new QinLabel("Enviar") });
     private _actEnviar: QinAction = (_) => {

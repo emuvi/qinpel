@@ -5,6 +5,7 @@ import { QinIcon } from "./qin-icon";
 import { QinIconCell } from "./qin-icon-cell";
 import { QinLine } from "./qin-line";
 
+/** Editor that presents Qindesk assets for icon selection. */
 export class QinIconPick extends QinEdit<QinAsset> {
     
     private _readOnly = false;

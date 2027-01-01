@@ -2,6 +2,7 @@ import { QinSkin } from "qin_soul";
 import { QinIcon } from "./qin-icon";
 import { QinPanel } from "./qin-panel";
 
+/** Panel that presents an icon next to associated content. */
 export class QinIconCell extends QinPanel {
     
     private _icon: QinIcon;

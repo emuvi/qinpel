@@ -4,12 +4,17 @@ import { AdField } from "./ad-field";
 import { AdNames } from "./ad-names";
 
 export type AdSetup = {
+    /** Module to open. */
     module: AdModule;
+    /** Permissions and actions made available to the opened module. */
     scopeList: AdScope[];
+    /** Optional query filters supplied by the parent view. */
     filterList?: Filter[];
+    /** Optional values that must remain fixed in the opened view. */
     fixedList?: Valued[];
 };
 
+/** Operations and UI modes that can be enabled for an administration register. */
 export enum AdScope {
     ALL = "ALL",
     INSERT = "INSERT",
@@ -21,9 +26,13 @@ export enum AdScope {
 }
 
 export type AdModule = {
+    /** Qinpel application name used to open a new frame. */
     appName: string;
+    /** Human-readable title shown in menus and frames. */
     title: string;
+    /** Icon used by launcher controls. */
     icon: QinAsset;
+    /** Main database table for this module, when applicable. */
     tableHead?: TableHead;
 };
 

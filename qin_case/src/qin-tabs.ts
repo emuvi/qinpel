@@ -6,6 +6,7 @@ import { QinLabel } from "./qin-label";
 import { QinLine } from "./qin-line";
 import { QinPanel } from "./qin-panel";
 
+/** Tab container that switches between independently mounted pages. */
 export class QinTabs extends QinColumn {
 
     private _buttonsLine = new QinLine();

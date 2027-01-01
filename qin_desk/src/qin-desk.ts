@@ -9,6 +9,11 @@ export class QinDesk {
     private qinpel: Qinpel;
     private options: QinDeskSet;
 
+    /**
+     * Creates an application/configuration launcher.
+     * @param qinpel Runtime bridge used for API and window operations.
+     * @param options Controls which sections and items are shown.
+     */
     public constructor(qinpel: Qinpel, options?: QinDeskSet) {
         this.qinpel = qinpel;
         this.options = options || {};

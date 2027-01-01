@@ -50,6 +50,7 @@ export const regBased: AdRegBased = {
     ],
 };
 
+/** Customer register derived from people with sales-specific joins and fields. */
 export class AdClients extends AdRegister {
     public constructor(module: AdModule, expect: AdExpect) {
         super(module, expect, regBased);

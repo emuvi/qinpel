@@ -5,6 +5,7 @@ import { QinLine } from "./qin-line";
 import { QinPanel } from "./qin-panel";
 import { QinColumn } from "./qin-column";
 
+/** Read-oriented file browser that emits loaded file paths. */
 export class QinFileView extends QinEdit<string[]> {
     
     private _bodyLine = new QinLine();

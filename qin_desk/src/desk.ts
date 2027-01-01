@@ -1,6 +1,8 @@
 import { QinConstants } from "qin_soul";
 import { QinAuthorize, QinDesk } from "./qin-desk";
 import { Qinpel } from "./qinpel";
+
+// The desk page lives inside a frame whose host-window runtime is attached here.
 const qinpel = (window.frameElement as any).qinpel as Qinpel;
 
 qinpel.window.needToEnter().then((need) => {

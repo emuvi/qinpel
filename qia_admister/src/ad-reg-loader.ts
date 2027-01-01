@@ -4,6 +4,7 @@ import { AdRegCalls } from "./ad-reg-calls";
 import { AdRegister } from "./ad-register";
 import { AdSelect } from "./ad-select";
 
+/** Builds register selects and loads table rows or a single refreshed row. */
 export class AdRegLoader {
     private _reg: AdRegister;
 

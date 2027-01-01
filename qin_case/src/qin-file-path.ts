@@ -8,6 +8,7 @@ import { QinIcon } from "./qin-icon";
 import { QinLine } from "./qin-line";
 import { QinChars } from "./qin-chars";
 
+/** Text editor that exposes Qinpel file-path selection helpers. */
 export class QinFilePath extends QinEdit<string> {
     
     private _pathString = new QinChars();

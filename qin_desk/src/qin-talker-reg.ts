@@ -15,6 +15,7 @@ export class QinTalkerReg {
         return this._qinTalkerRegAux;
     }
 
+    /** Lists table heads and registry metadata for a base. */
     public top(base: string): Promise<Heads> {
         return new Promise<Heads>((resolve, reject) => {
             this._talker
@@ -24,6 +25,7 @@ export class QinTalkerReg {
         });
     }
 
+    /** Selects structured table data. */
     public see(registry: Registry): Promise<Table> {
         return new Promise<Table>((resolve, reject) => {
             this._talker
@@ -33,6 +35,7 @@ export class QinTalkerReg {
         });
     }
 
+    /** Checks whether an operation is allowed for the registry. */
     public can(registry: Registry): Promise<AllowReg> {
         return new Promise<AllowReg>((resolve, reject) => {
             this._talker
@@ -42,6 +45,7 @@ export class QinTalkerReg {
         });
     }
 
+    /** Inserts a record. */
     public new(toInsert: ToInsert): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker
@@ -51,6 +55,7 @@ export class QinTalkerReg {
         });
     }
 
+    /** Executes a structured select request. */
     public ask(toSelect: ToSelect): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker
@@ -60,6 +65,7 @@ export class QinTalkerReg {
         });
     }
 
+    /** Updates records. */
     public set(toUpdate: ToUpdate): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker
@@ -69,6 +75,7 @@ export class QinTalkerReg {
         });
     }
 
+    /** Deletes records. */
     public del(toDelete: ToDelete): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker

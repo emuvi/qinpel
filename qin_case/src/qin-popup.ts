@@ -4,6 +4,7 @@ import { QinBase } from "./qin-base";
 import { QinPanel } from "./qin-panel";
 import { Qine } from "./qin-tools";
 
+/** Standalone popup frame with a QinCase body component. */
 export class QinPopup {
     private _qinMain: QinFramePopup;
 

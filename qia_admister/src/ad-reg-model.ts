@@ -6,6 +6,7 @@ import { AdRegCalls } from "./ad-reg-calls";
 import { AdRegister } from "./ad-register";
 import { AdUpdate } from "./ad-update";
 
+/** Owns register fields and translates their values into insert, update, and delete operations. */
 export class AdRegModel {
     private _reg: AdRegister;
     private _fieldList: AdField[] = [];

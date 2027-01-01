@@ -19,6 +19,7 @@ export const regBased: AdRegBased = {
     ],
 };
 
+/** CRUD register for people subgroups linked to a parent group. */
 export class AdPeopleSubGroup extends AdRegister {
     public constructor(module: AdModule, expect: AdExpect) {
         super(module, expect, regBased);

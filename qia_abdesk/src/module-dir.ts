@@ -1,6 +1,12 @@
 import { QinColumn, QinFileView, QinLine, QinChars } from "qin_case";
 import { Module } from "./module";
 
+/**
+ * Authorized server-filesystem browser.
+ *
+ * QinFileView supplies navigation and loading; the text field mirrors the
+ * current folder reported by the file view.
+ */
 export class ModuleDIR extends Module {
     private _bodyColumn = new QinColumn();
     private _actionLine = new QinLine();

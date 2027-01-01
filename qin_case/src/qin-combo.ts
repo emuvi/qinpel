@@ -1,6 +1,7 @@
 import { Nature } from "qin_soul";
 import { QinEdit } from "./qin-edit";
 
+/** Editable selection control backed by a combo box. */
 export class QinCombo extends QinEdit<string> {
     
     private _optGroups = new Array<HTMLOptGroupElement>();

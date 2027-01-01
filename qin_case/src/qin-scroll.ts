@@ -1,6 +1,7 @@
 import { QinBase } from "./qin-base";
 import { QinPanel } from "./qin-panel";
 
+/** Panel variant configured as a scrollable overflow container. */
 export class QinScroll extends QinPanel {
     public constructor(child?: QinBase, isQindred?: string) {
         super(child ? { items: [child] } : undefined, (isQindred ? isQindred + "_" : "") + "scroll");

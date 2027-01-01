@@ -19,6 +19,7 @@ export const register: AdRegBased = {
     ],
 };
 
+/** CRUD register for state records, linked to a nation. */
 export class AdState extends AdRegister {
     public constructor(module: AdModule, expect: AdExpect) {
         super(module, expect, register);

@@ -15,6 +15,12 @@ export class QinFrameDialog {
     private _showing = false;
     private _docNodes: ChildNode[] = [];
 
+    /**
+     * Creates a full-frame dialog that temporarily replaces the iframe body content.
+     * @param qinFrame Host frame.
+     * @param title Dialog title.
+     * @param divContent Dialog content element.
+     */
     public constructor(qinFrame: QinFrame, title: string, divContent: HTMLDivElement) {
         this._qinFrame = qinFrame;
         this._title = title;
@@ -50,6 +56,7 @@ export class QinFrameDialog {
         this._divPack.appendChild(this._divContent);
     }
 
+    /** Replaces the iframe body with the dialog and preserves existing nodes for close(). */
     public show() {
         if (this._showing) {
             return;
@@ -66,6 +73,7 @@ export class QinFrameDialog {
         this._showing = true;
     }
 
+    /** Removes the dialog and restores the iframe body nodes. */
     public close() {
         if (!this._showing) {
             return;

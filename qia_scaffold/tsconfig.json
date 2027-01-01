@@ -6,7 +6,7 @@
     "sourceMap": true,
     "declaration": true,
     "declarationDir": "types",
-    "removeComments": true,
+    "removeComments": false,
     "outDir": "build"
   },
   "files": ["src/index.ts"],

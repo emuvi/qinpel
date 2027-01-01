@@ -1,6 +1,12 @@
 import { QinStyles, QinWaiter, QinWaiters } from "qin_soul";
 import { QinBase } from "./qin-base";
 
+/**
+ * Resizable two-pane layout supporting horizontal or vertical arrangement.
+ *
+ * Side A and Side B contents are kept in separate DOM containers. Dragging the
+ * divider or calling setBalance changes the relative pane size.
+ */
 export class QinSplitter extends QinBase {    
     
     private readonly _elSideA = document.createElement("div");
@@ -227,12 +233,14 @@ export class QinSplitter extends QinBase {
 
 }
 
+/** Initial panes and orientation for QinSplitter. */
 export type QinSplitterSet = {
     sideA?: QinBase;
     sideB?: QinBase;
     horizontal?: boolean;
 };
 
+/** Percentage allocation between the two splitter panes. */
 export type QinSplitterBalance = {
     sideA: number;
     sideB: number;

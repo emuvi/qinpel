@@ -15,6 +15,7 @@ import { QinPassword } from "./qin-password";
 import { QinText } from "./qin-text";
 import { QinValued } from "./qin-valued";
 
+/** Supported kinds of dynamically-created edit controls. */
 export enum QinMutants {
     BOOL = "BOOLEAN",
     INT = "INTEGER",
@@ -32,6 +33,7 @@ export enum QinMutants {
     VALUED = "VALUED",
 }
 
+/** Creates an edit component for a QinMutants kind and option object. */
 function newEdit(kind: QinMutants, options: any): QinEdit<any> {
     switch (kind) {
         case QinMutants.BOOL:
@@ -67,6 +69,7 @@ function newEdit(kind: QinMutants, options: any): QinEdit<any> {
     }
 }
 
+/** Factory surface for creating typed components from QinMutants. */
 export const QinMutantsArm = {
     newEdit,
 };

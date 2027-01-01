@@ -1,6 +1,7 @@
 import { Nature } from "qin_soul";
 import { QinEditNumber, QinNumberSet } from "./qin-edit-number";
 
+/** Editor for 64-bit-style serial numeric values. */
 export class QinBigSerial extends QinEditNumber {
     public constructor(options?: QinNumberSet, isQindred?: string) {
         super(options, (isQindred ? isQindred + "_" : "") + "big-serial");

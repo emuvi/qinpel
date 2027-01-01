@@ -76,14 +76,17 @@ def generate_qin_assets(
         seen_keys[enum_key] = file_name
         enum_members.append(f'    {enum_key} = "{file_name}",')
 
-    ts_content = f"""export enum QinAsset {{
+    ts_content = f"""/** Asset filenames exposed as typed desk resources. */
+export enum QinAsset {{
 {chr(10).join(enum_members)}
 }}
 
+/** Converts a QinAsset enum value to its public desk asset URL. */
 export function getUrlOfAsset(asset: QinAsset): string {{
     return "/pub/qin_desk/assets/" + asset;
 }}
 
+/** Extracts a QinAsset value from a public desk asset URL. */
 export function getAssetOfUrl(url: string): QinAsset {{
     const asset = url.substring(url.lastIndexOf("/") + 1);
     return asset as QinAsset;

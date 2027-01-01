@@ -30,6 +30,7 @@ import type {
 } from "../../qin_desk/types/qin-talker-mig-types";
 import { Module } from "./module";
 
+/** Shared contract between the migration tabs and the top-level migration panel. */
 interface MigContext {
     getBase(): string;
     getStatus(): MigStatusRes | null;
@@ -42,6 +43,7 @@ interface MigContext {
 }
 
 function optionalPositiveInt(val: number | null): number | undefined {
+    // The migration API omits optional numeric values instead of receiving zero.
     if (val === null || val === undefined || isNaN(val)) {
         return undefined;
     }
@@ -49,6 +51,7 @@ function optionalPositiveInt(val: number | null): number | undefined {
 }
 
 function parseTriStateBool(raw: string): boolean | undefined {
+    // Empty and unknown string values represent an unspecified migration flag.
     if (raw === "true") {
         return true;
     }
@@ -151,6 +154,12 @@ function styleStateBadge(label: QinLabel, state?: string): void {
     }
 }
 
+/**
+ * Database schema migration manager.
+ *
+ * Coordinates base selection, migration status, definitions, registration,
+ * execution planning, history, maintenance, and batch ensure operations.
+ */
 export class ModuleMIG extends Module implements MigContext {
     private _rootColumn = new QinColumn();
 

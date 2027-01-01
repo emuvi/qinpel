@@ -3,6 +3,7 @@ import { QinColumn } from "./qin-column";
 import { QinLabel } from "./qin-label";
 import { QinLine } from "./qin-line";
 
+/** Column layout with a title label above its content. */
 export class QinTitled extends QinColumn {
     private _titleLabel: QinLabel;
     private _headLine = new QinLine();

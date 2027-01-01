@@ -1,6 +1,7 @@
 import { Filter, QinWaiters, Valued } from "qin_soul";
 import { AdScope } from "./ad-tools";
 
+/** Runtime restrictions, filters, fixed values, and waiters for a register instance. */
 export class AdExpect {
     private _scopeList: AdScope[];
     private _filterList: Filter[];

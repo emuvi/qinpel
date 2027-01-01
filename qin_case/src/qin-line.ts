@@ -1,6 +1,7 @@
 import { QinBase } from "./qin-base";
 import { QinPanel, QinPanelSet } from "./qin-panel";
 
+/** Panel variant that lays out children in a row. */
 export class QinLine extends QinPanel {
     public constructor(options?: QinPanelSet, isQindred?: string) {
         super(options, (isQindred ? isQindred + "_" : "") + "line");

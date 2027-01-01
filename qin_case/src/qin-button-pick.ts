@@ -4,6 +4,7 @@ import { QinButtonSet } from "./qin-button";
 import { QinIcon } from "./qin-icon";
 import { QinLabel } from "./qin-label";
 
+/** Button group that presents and tracks a selection of choices. */
 export class QinButtonPick extends QinBase {
     private _qinIcon: QinIcon = null;
     private _qinLabel: QinLabel = null;

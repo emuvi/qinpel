@@ -1,3 +1,4 @@
+// Database name and pre-order key are passed by AdSales._actEnviar.
 base = args[0]
 codigoPrePedido = args[1]
 
@@ -5,6 +6,7 @@ import java.text.DecimalFormat
 
 numberFormat = new DecimalFormat('#0.000')
 
+// Normalize SQL values into the fixed-width text format used by .ped files.
 def formatField(fieldValue) {
     if (fieldValue != null) {
         if (fieldValue instanceof BigDecimal) {
@@ -15,8 +17,10 @@ def formatField(fieldValue) {
     return ''
 }
 
+// Resolve the QinSunset database helper from the selected database.
 def helped = giz.getHelp(base)
 
+// Load the pre-order header and reject already-sent orders later.
 def selectPrePedido = '''
 SELECT
   p.emitido_data, p.cliente, clientes.nome, clientes.fantasia,
@@ -55,6 +59,7 @@ if (dataPrePedido.enviado == 'S') {
     throw new Exception('This sales was already sent.')
 }
 
+// Build the mobile .ped payload from the pre-order header and item rows.
 def arquivo = StringBuilder.newInstance()
 arquivo << codigoPrePedido << '\n'
 arquivo << dataPrePedido.emitido_data << '\n'
@@ -70,6 +75,7 @@ arquivo << dataPrePedido.out_desc << '\n'
 arquivo << dataPrePedido.out_acresc << '\n'
 arquivo << dataPrePedido.total << '\n'
 
+// A sales representative must already be linked to a mobile vendor.
 def selectMobVendedor = 'SELECT codigo FROM mobile_vendedores WHERE representante = ?'
 def mobVendedor = helped.selectOne(selectMobVendedor, dataPrePedido.representante)
 
@@ -77,6 +83,7 @@ if (!mobVendedor) {
     throw new Exception('User is NOT registered on mobile sales.')
 }
 
+// Items are ordered by their persisted key to keep .ped output deterministic.
 def selectItens = '''
 SELECT
   i.produto, produtos.nome, produtos.unidade,
@@ -94,6 +101,7 @@ ORDER BY
 
 def resultItens = helped.select(selectItens, codigoPrePedido)
 
+// Sending an empty pre-order is not allowed.
 if (!resultItens) {
     throw new Exception('It is not allowed to send a sales without items.')
 }
@@ -128,6 +136,7 @@ for (item in resultItens) {
 
 arquivo << '</Itens>' << '\n'
 
+// Publish the mobile file and mark the pre-order sent in one transaction.
 try {
     helped.begin()
 

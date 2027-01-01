@@ -1,3 +1,4 @@
+/** Asset filenames exposed as typed desk resources. */
 export enum QinAsset {
     Background = "background.png",
     CaseSizer = "case-sizer.png",
@@ -337,10 +338,12 @@ export enum QinAsset {
     SourceSerifPro = "source-serif-pro.ttf",
 }
 
+/** Converts a QinAsset enum value to its public desk asset URL. */
 export function getUrlOfAsset(asset: QinAsset): string {
     return "/pub/qin_desk/assets/" + asset;
 }
 
+/** Extracts a QinAsset value from a public desk asset URL. */
 export function getAssetOfUrl(url: string): QinAsset {
     const asset = url.substring(url.lastIndexOf("/") + 1);
     return asset as QinAsset;

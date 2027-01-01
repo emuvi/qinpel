@@ -1,5 +1,6 @@
 import { QinBase } from "./qin-base";
 
+/** Text header component. */
 export class QinHeader extends QinBase {
     public constructor(level: number, title?: string, isQindred?: string) {
         super((isQindred ? isQindred + "_" : "") + "label", document.createElement("h" + level));

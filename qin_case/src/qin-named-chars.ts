@@ -5,6 +5,7 @@ import { QinChars } from "./qin-chars";
 import { QinTitled } from "./qin-titled";
 import { QinLabel } from "./qin-label";
 
+/** Text editor associated with a Qinpel named-character value. */
 export class QinNamedChars extends QinEdit<NamedChars> {
     
     private _nameLabel = new QinLabel("Name");

@@ -1,6 +1,7 @@
 import { QinBase } from "./qin-base";
 import { QinPanel, QinPanelSet } from "./qin-panel";
 
+/** Panel that arranges children in a flex stack. */
 export class QinStack extends QinPanel {
     public constructor(options?: QinPanelSet, isQindred?: string) {
         super(options, (isQindred ? isQindred + "_" : "") + "stack");

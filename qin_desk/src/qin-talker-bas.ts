@@ -24,6 +24,7 @@ export class QinTalkerBas {
         return this._aux;
     }
 
+    /** Lists authorized base names. */
     public list(): Promise<string[]> {
         return new Promise<string[]>((resolve, reject) => {
             this._talker
@@ -33,26 +34,35 @@ export class QinTalkerBas {
         });
     }
 
+    /** Loads all persisted base configurations. */
     public getAll(): Promise<BasConfig[]> {
         return this._talker._get<BasConfig[]>("/base");
     }
 
+    /** Loads one base configuration. */
     public get(name: string): Promise<BasConfig> {
         return this.basePath(name).then((path) => this._talker._get<BasConfig>(path));
     }
 
+    /** Creates a base configuration. */
     public create(base: BasConfig): Promise<BasConfig> {
         return this._talker._post<BasConfig>("/base", base);
     }
 
+    /** Replaces an existing base configuration. */
     public update(name: string, base: BasConfig): Promise<BasConfig> {
         return this.basePath(name).then((path) => this._talker._put<BasConfig>(path, base));
     }
 
+    /** Deletes a base configuration. */
     public delete(name: string): Promise<BasConfig> {
         return this.basePath(name).then((path) => this._talker._delete<BasConfig>(path));
     }
 
+    /**
+     * Exports a base structure into a server-side target folder.
+     * Accepts individual arguments or a structured request.
+     */
     public exportStructure(
         baseOrReq: string | BasStructureExportReq,
         folder?: string
@@ -76,6 +86,7 @@ export class QinTalkerBas {
         return this._talker._post<BasStructureExportRes>("/bas/structure", req);
     }
 
+    /** Exports and represents the structure of one base. */
     public represent(base: string): Promise<BasStructureExportRes> {
         if (!base || !base.trim()) {
             return Promise.reject(new Error("Base name must not be empty"));

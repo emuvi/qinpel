@@ -7,6 +7,7 @@ const crypto = {
     sha1,
 };
 
+/** Shared constants, UI helpers, hashing utilities, and translation function. */
 export const QinOurs = {
     soul: { ...QinSoul },
     consts: QinConstants,

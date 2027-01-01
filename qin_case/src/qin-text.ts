@@ -1,6 +1,7 @@
 import { Nature, QinSkin, QinSoul } from "qin_soul";
 import { QinEdit } from "./qin-edit";
 
+/** Multi-line text editor backed by a textarea. */
 export class QinText extends QinEdit<string> {
     public constructor(options?: QinTextSet, isQindred?: string) {
         super(undefined, (isQindred ? isQindred + "_" : "") + "string", document.createElement("textarea"));

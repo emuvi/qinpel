@@ -14,6 +14,7 @@ import { AdRegSearch } from "./ad-reg-search";
 import { AdRegTable } from "./ad-reg-table";
 import { AdModule, AdScope, AdSetup, AdTools } from "./ad-tools";
 
+/** Reusable CRUD/master-detail register with persisted single, vertical, and horizontal views. */
 export class AdRegister extends QinColumn {
     private readonly _module: AdModule;
     private readonly _expect: AdExpect;

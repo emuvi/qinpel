@@ -19,6 +19,7 @@ const regBased: AdRegBased = {
     ],
 };
 
+/** CRUD register for district and neighborhood records. */
 export class AdDistrict extends AdRegister {
     public constructor(module: AdModule, expect: AdExpect) {
         super(module, expect, regBased);

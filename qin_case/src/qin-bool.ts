@@ -3,6 +3,7 @@ import { QinAsset } from "./qin-assets";
 import { QinEdit } from "./qin-edit";
 import { QinIcon } from "./qin-icon";
 
+/** Boolean editor backed by a checkbox-style DOM control. */
 export class QinBool extends QinEdit<boolean> {
     
     private _icon = new QinIcon(QinAsset.FaceCheckRadio);

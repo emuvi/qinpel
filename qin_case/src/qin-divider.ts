@@ -1,5 +1,6 @@
 import { QinBase } from "./qin-base";
 
+/** Horizontal visual separator. */
 export class QinDivider extends QinBase {
     private _isHorizontal = true;
 

@@ -4,6 +4,7 @@ import { MODULE_ICONS, Modules } from "./consts";
 
 const qinWindow = Qine.qinpel.window;
 
+/** Launcher view shown when AbDesk is opened without a module frame option. */
 export class Menu extends QinColumn {
     private _line = new QinLine();
     private _buttonAPP = this.newModuleButton(Modules.APP);

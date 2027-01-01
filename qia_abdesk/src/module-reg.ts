@@ -3,6 +3,12 @@ import { Module } from "./module";
 import { JoinTies, FilterSeems, FilterLikes, FilterTies, Nature } from "qin_soul"
 import { Delete, Filter, Insert, Join, Linked, Order, Select, Table, TableHead, ToGetID, Typed, Update, Valued } from "../../qin_soul/types/qin-type";
 
+/**
+ * Database register explorer and query builder.
+ *
+ * The tabs expose table discovery, metadata inspection, CRUD operations,
+ * permission checks, and JSON object builders backed by QinDesk.
+ */
 export class ModuleREG extends Module {
     private _bodyTabs = new QinTabs();
     private _topREG = new TopREG();
@@ -102,6 +108,7 @@ class SeeREG extends QinColumn {
     }
 
     private makeInsert() {
+        // Convert inspected table fields into a reusable Insert request template.
         const table = JSON.parse(this._resultText.value) as Table;
         const tableHead = table.tableHead;
         const valuedList = this.convertFieldsToValuedList(table);
@@ -111,6 +118,7 @@ class SeeREG extends QinColumn {
     }
 
     private makeSelect() {
+        // Build a Select template from typed fields, foreign joins, filters, and primary-key order.
         const table = JSON.parse(this._resultText.value) as Table;
         const tableHead = table.tableHead;
         const fieldList = this.convertFieldsToTypedList(table);

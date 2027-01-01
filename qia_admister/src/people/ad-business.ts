@@ -10,6 +10,7 @@ export const registry: Registry = { base, tableHead };
 
 export const regBased: AdRegBased = { registry };
 
+/** CRUD register for business-type records. */
 export class AdBusiness extends AdRegister {
     public constructor(module: AdModule, expect: AdExpect) {
         super(module, expect, regBased);

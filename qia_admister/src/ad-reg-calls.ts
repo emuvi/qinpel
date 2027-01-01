@@ -5,6 +5,7 @@ import { AdSelect } from "./ad-select";
 import { AdUpdate } from "./ad-update";
 import { Join, JoinTies, QinBody, ToDelete, ToInsert, ToSelect, ToUpdate } from "qin_soul";
 
+/** Low-level Qin registry transport helpers used by the register framework. */
 export class AdRegCalls {
     public static selectOne(query: AdSelect): Promise<string> {
         return new Promise<string>((resolve, reject) => {

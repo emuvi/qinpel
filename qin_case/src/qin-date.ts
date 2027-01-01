@@ -1,6 +1,7 @@
 import { Nature } from "qin_soul";
 import { QinEdit } from "./qin-edit";
 
+/** Date editor backed by an HTML date input. */
 export class QinDate extends QinEdit<Date> {
     public constructor(options?: QinDateSet, isQindred?: string) {
         super(undefined, (isQindred ? isQindred + "_" : "") + "date", document.createElement("input"));

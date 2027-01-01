@@ -1,6 +1,7 @@
 import { QinFoot } from "qin_soul";
 import { QinEdit } from "./qin-edit";
 
+/** Shared number-input behavior for QinCase numeric components. */
 export abstract class QinEditNumber extends QinEdit<number> {
     
     public constructor(options?: QinNumberSet, isQindred?: string) {
@@ -58,6 +59,7 @@ export abstract class QinEditNumber extends QinEdit<number> {
     }
 }
 
+/** Construction options shared by number edit controls. */
 export type QinNumberSet = {
     initial?: number;
     readOnly?: boolean;

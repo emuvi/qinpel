@@ -3,6 +3,12 @@ import { Allow, Based, BasedJdbc, BasedLink, BasedWays, Group, Nature, Setup, Us
 import type { BasConfig } from "../../qin_desk/types/qin-talker-bas";
 import { Module } from "./module";
 
+/**
+ * Server administration module.
+ *
+ * Provides Get/Set editors for setup, base connections, users, and groups,
+ * including nested connection and permission configuration.
+ */
 export class ModuleWAY extends Module {
 
     private _bodyTabs = new QinTabs();
@@ -94,6 +100,7 @@ class SetupWAY extends QinColumn {
     }
 
     private actGet() {
+        // Read the server setup before replacing values in the editor controls.
         this.qinpel.talk.way
             .getSetup()
             .then(setup => this.viewSetup(setup))

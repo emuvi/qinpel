@@ -9,6 +9,7 @@ import { QinAsset } from "./qin-assets";
 import { QinIconPick } from "./qin-icon-pick";
 import { QinTitled } from "./qin-titled";
 
+/** Editable collection of items presented as a list. */
 export class QinList<T> extends QinEdit<Array<T>> {
     
     private _actListNewButton = new QinButton({icon: new QinIcon(QinAsset.FaceAdd)});

@@ -3,6 +3,7 @@ import { AdField } from "./ad-field";
 import { AdRegister } from "./ad-register";
 import { Filter, FilterLikes, FilterSeems, FilterTies } from "qin_soul";
 
+/** Builds optional filter clauses for register table searches. */
 export class AdRegSearch extends QinScroll {
     private _reg: AdRegister;
     private _lines = new QinColumn();

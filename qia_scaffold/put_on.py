@@ -9,16 +9,19 @@ import packer
 
 
 class Mode(Enum):
+    """Target environment used for builds and publications."""
     TEST = 0
     PROD = 1
 
 
 class Kind(Enum):
+    """Destination category inside the distribution folder."""
     APP = 0
     PUB = 1
 
 
 def install(name: str, mode: Mode, kind: Kind):
+    """Build and publish public/giz artifacts for a named Qinpel subproject."""
     qin_root = "../dist"
     destiny_root = f"{qin_root}/{'prod' if mode == Mode.PROD else 'test'}"
     builder.generate_and_build()

@@ -3,6 +3,13 @@ import { QinAction, QinArms, QinBody, QinSkin } from "qin_soul";
 import { QinBaseStyle } from "./qin-base-style";
 import { Qine } from "./qin-tools";
 
+/**
+ * Foundation for every QinCase visual component.
+ *
+ * A QinBase owns its mounted HTML element, tracks its parent and children,
+ * provides component installation helpers, and forwards shared styling and
+ * input-action operations.
+ */
 export abstract class QinBase extends QinBaseStyle {
     
     private _qindred: string;
@@ -21,8 +28,10 @@ export abstract class QinBase extends QinBaseStyle {
         this.styleAsBase();
     }
 
+    /** Returns the concrete DOM element or nested QinBase exposed by a component. */
     public abstract castedQine(): HTMLElement | QinBase;
 
+    /** Returns the current Qinpel runtime attached to the host frame. */
     public get qinpel(): Qinpel {
         return Qine.qinpel;
     }

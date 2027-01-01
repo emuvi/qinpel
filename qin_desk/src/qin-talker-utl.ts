@@ -16,6 +16,7 @@ export class QinTalkerUtl {
         return this._qinTalkerUtlAux;
     }
 
+    /** Pings the server. */
     public ping(): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._qinTalker
@@ -25,6 +26,7 @@ export class QinTalkerUtl {
         });
     }
 
+    /** Gets the server language identifier. */
     public getLang(): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._qinTalker
@@ -34,6 +36,7 @@ export class QinTalkerUtl {
         });
     }
 
+    /** Authenticates a user; the password is hashed before transmission. */
     public tryEnter(tryAuth: TryAuth): Promise<Logged> {
         tryAuth.pass = QinOurs.crypto.sha1(tryAuth.pass);
         return new Promise<Logged>((resolve, reject) => {
@@ -44,6 +47,7 @@ export class QinTalkerUtl {
         });
     }
 
+    /** Reports whether a user session is currently logged in. */
     public isLogged(): Promise<boolean> {
         return new Promise<boolean>((resolve, reject) => {
             this._qinTalker
@@ -53,6 +57,7 @@ export class QinTalkerUtl {
         });
     }
 
+    /** Returns the logged username or rejects when no session exists. */
     public getLogged(): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._qinTalker
@@ -68,6 +73,7 @@ export class QinTalkerUtl {
         });
     }
 
+    /** Reads a server configuration value. */
     public getConfig(name: string, orDefault: string = ""): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._qinTalker
@@ -77,6 +83,7 @@ export class QinTalkerUtl {
         });
     }
 
+    /** Submits an issued question and awaits its answer. */
     public askIssued(question: IssuedQuestion): Promise<IssuedAnswer> {
         return new Promise<IssuedAnswer>((resolve, reject) => {
             this._qinTalker

@@ -5,6 +5,7 @@ import shutil
 
 
 def clean():
+    """Delete generated output and locally installed dependencies."""
     if os.path.isdir("build"):
         shutil.rmtree("build")
     if os.path.isdir("types"):

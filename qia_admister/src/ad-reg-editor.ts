@@ -2,6 +2,7 @@ import { QinBase, QinColumn, QinLine, QinScroll, QinTabs } from "qin_case";
 import { AdField } from "./ad-field";
 import { AdRegister } from "./ad-register";
 
+/** Scrollable field editor with tabs, lines, and custom toolbar actions. */
 export class AdRegEditor extends QinScroll {
     private _reg: AdRegister;
     private _body = new QinColumn();

@@ -21,6 +21,7 @@ export const regBased: AdRegBased = {
     ],
 };
 
+/** Master-detail CRUD register for products and values belonging to a pre-order. */
 export class AdSalesItems extends AdRegister {
     public constructor(module: AdModule, expect: AdExpect) {
         super(module, expect, regBased);

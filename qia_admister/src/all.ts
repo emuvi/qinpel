@@ -1,3 +1,8 @@
+/**
+ * Public barrel exports for the reusable AdMister administration framework.
+ * Use this module when the application only needs register, field, menu, and
+ * database helper APIs without starting the AdMister entry point.
+ */
 export { AdApprise } from "./ad-apprise";
 export { AdApprised } from "./ad-apprise";
 export { AdDelete } from "./ad-delete";

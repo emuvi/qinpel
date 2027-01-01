@@ -10,6 +10,7 @@ import { QinLine } from "./qin-line";
 import { QinPanel } from "./qin-panel";
 import { QinChars } from "./qin-chars";
 
+/** Control that lets the user choose one or more filesystem paths. */
 export class QinFilePick extends QinEdit<string[]> {
     
     private _upperLine = new QinLine();

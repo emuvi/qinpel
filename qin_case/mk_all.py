@@ -37,6 +37,7 @@ def get_all(source: str) -> list[str]:
 
 
 def mk_all():
+    """Rewrite src/all.ts with sorted exports found in the TypeScript sources."""
     if not os.path.exists('src/all.ts'):
         return
     founds: list[str] = []

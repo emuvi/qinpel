@@ -1,6 +1,7 @@
 import { Nature, QinSkin } from "qin_soul";
 import { QinEdit } from "./qin-edit";
 
+/** Single-line text editor with Qinpel string metadata. */
 export class QinChars extends QinEdit<string> {
     
     public constructor(options?: QinCharsSet, isQindred?: string) {

@@ -8,8 +8,10 @@ import { QinLine } from "./qin-line";
 import { QinTitled } from "./qin-titled";
 import { Qine, QinExpect, QinModule, QinSetup, QinTools } from "./qin-tools";
 
+/** Constructor for the component opened by a menu entry. */
 export type QinMenuAct<T extends QinBase> = new (module: QinModule, expect?: QinExpect) => T;
 
+/** One module entry in a QinMenu, optionally grouped under a title. */
 export type QinMenuItem<T extends QinBase> = {
     group?: string;
     module: QinModule;
@@ -17,6 +19,7 @@ export type QinMenuItem<T extends QinBase> = {
     expect?: QinExpect;
 };
 
+/** A grouped, action-capable menu of Qinpel modules. */
 export class QinMenu extends QinColumn {
     private _lines = new Array<QinTitled>();
 
@@ -64,6 +67,10 @@ export class QinMenu extends QinColumn {
     }
 }
 
+/**
+ * Opens the module requested by the current frame setup, or renders the menu
+ * when no matching module setup is present.
+ */
 export function qinMenuStartUp(menus: QinMenuItem<any>[]): QinBase {
     const qinSetup = Qine.qinpel.frame.getOption(Qine.qinpel.ours.consts.QIN_SETUP) as QinSetup;
     if (qinSetup && qinSetup.module) {

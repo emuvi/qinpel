@@ -1,6 +1,7 @@
 import { Nature } from "qin_soul";
 import { QinEditNumber, QinNumberSet } from "./qin-edit-number";
 
+/** Editor for Qinpel numeric values. */
 export class QinNumeric extends QinEditNumber {
     public constructor(options?: QinNumberSet, isQindred?: string) {
         super(options, (isQindred ? isQindred + "_" : "") + "numeric");

@@ -14,6 +14,11 @@ export class QinFramePopup {
     private _onShow: Array<Function> = null;
     private _onClose: Array<Function> = null;
 
+    /**
+     * Creates a popup attached to a frame's iframe document.
+     * @param qinFrame Host frame.
+     * @param divContent Popup content element.
+     */
     public constructor(qinFrame: QinFrame, divContent: HTMLDivElement) {
         this._qinFrame = qinFrame;
         this._divContent = divContent;
@@ -39,6 +44,7 @@ export class QinFramePopup {
         return QinArms.stopEvent(ev);
     }
 
+    /** Registers a callback invoked after the popup is shown. */
     public addOnShow(func: Function) {
         if (!this._onShow) {
             this._onShow = [];
@@ -46,6 +52,7 @@ export class QinFramePopup {
         this._onShow.push(func);
     }
 
+    /** Removes a show callback. */
     public delOnShow(func: Function) {
         if (this._onShow) {
             let index = this._onShow.indexOf(func);
@@ -55,6 +62,7 @@ export class QinFramePopup {
         }
     }
 
+    /** Registers a callback invoked after the popup closes. */
     public addOnClose(func: Function) {
         if (!this._onClose) {
             this._onClose = [];
@@ -62,6 +70,7 @@ export class QinFramePopup {
         this._onClose.push(func);
     }
 
+    /** Removes a close callback. */
     public delOnClose(func: Function) {
         if (this._onClose) {
             let index = this._onClose.indexOf(func);
@@ -71,6 +80,7 @@ export class QinFramePopup {
         }
     }
 
+    /** Shows the popup at the default top-left position. */
     public show() {
         this.close();
         const iframeBody = this._qinFrame.getIFrameDoc().body;
@@ -86,6 +96,7 @@ export class QinFramePopup {
         this.didShow();
     }
 
+    /** Positions the popup below a parent element. */
     public showOnParent(parent: HTMLElement) {
         this.close();
         this._qinFrame.getIFrameDoc().body.appendChild(this._divMain);
@@ -101,6 +112,7 @@ export class QinFramePopup {
         this.didShow();
     }
 
+    /** Positions and sizes the popup from supplied bounds. */
     public showOnBounds(bounds: QinBounds) {
         this.close();
         this._qinFrame.getIFrameDoc().body.appendChild(this._divMain);
@@ -122,6 +134,7 @@ export class QinFramePopup {
         }
     }
 
+    /** Closes the popup and invokes close callbacks. */
     public close() {
         if (this._qinFrame.getIFrameDoc().body.contains(this._divMain)) {
             this._divMain.focus();
@@ -132,6 +145,7 @@ export class QinFramePopup {
         }
     }
 
+    /** Toggles the popup open or closed. */
     public toggle() {
         if (this._qinFrame.getIFrameDoc().body.contains(this._divMain)) {
             this.close();

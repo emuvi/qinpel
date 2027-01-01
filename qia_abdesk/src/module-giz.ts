@@ -2,6 +2,7 @@ import { QinBool, QinButton, QinColumn, QinCombo, QinLabel, QinLine, QinChars, Q
 import { Module } from "./module";
 import { Execute } from "../../qin_soul/types/qin-type";
 
+/** Groovy (GIZ) script discovery and execution module. */
 export class ModuleGIZ extends Module {
     private _bodyTabs = new QinTabs();
     private _listPanel = new ListGIZ();
@@ -69,6 +70,7 @@ class RunGIZ extends QinColumn {
     }
 
     private getExecute(): Execute {
+        // Text controls store arguments and standard input as individual lines.
         return {
             name: this._nameChars.value,
             argList: this._argsText.getLines(),

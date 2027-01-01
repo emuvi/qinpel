@@ -9,6 +9,7 @@ export class QinTalkerApp {
         this._talker = talker;
     }
 
+    /** Lists application names published by QinSunset. */
     public list(): Promise<string[]> {
         return new Promise<string[]>((resolve, reject) => {
             this._talker
@@ -18,6 +19,7 @@ export class QinTalkerApp {
         });
     }
 
+    /** Loads an application's manifest. */
     public manifest(name: string): Promise<QinManifest> {
         return new Promise<QinManifest>((resolve, reject) => {
             this._talker
@@ -27,6 +29,7 @@ export class QinTalkerApp {
         });
     }
 
+    /** Reads a generic asset or text resource from an application. */
     public asset<T = any>(name: string, asset: string): Promise<T> {
         return new Promise<T>((resolve, reject) => {
             this._talker

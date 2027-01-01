@@ -10,6 +10,7 @@ export const registry: Registry = { base, tableHead };
 
 export const regBased: AdRegBased = { registry };
 
+/** CRUD register for top-level people classification groups. */
 export class AdPeopleGroup extends AdRegister {
     public constructor(module: AdModule, expect: AdExpect) {
         super(module, expect, regBased);

@@ -3,6 +3,7 @@ import { QinBase } from "./qin-base";
 import { QinIcon } from "./qin-icon";
 import { QinLabel } from "./qin-label";
 
+/** Action button that may contain an icon and label. */
 export class QinButton extends QinBase {
     
     private _qinIcon: QinIcon = null;

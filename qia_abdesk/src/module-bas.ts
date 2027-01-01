@@ -84,6 +84,12 @@ function fillWholePane<T extends QinColumn>(comp: T): T {
     return comp;
 }
 
+/**
+ * Database-base configuration and structure browser.
+ *
+ * Keeps a snapshot of the active editor so it can detect unsaved changes,
+ * coordinate save/delete confirmations, and switch to structure operations.
+ */
 export class ModuleBAS extends Module implements BasContext {
     private _body = new QinColumn();
     private _selectLine = new QinLine();

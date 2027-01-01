@@ -21,9 +21,12 @@ import { AdProductsSubGroup } from "./sales/ad-products-subgroup";
 import { AdSales } from "./sales/ad-sales";
 import { AdSalesItems } from "./sales/ad-sales-items";
 
+/** Group label used by the launcher menu for people-oriented modules. */
 const PEOPLE_GROUP = "Pessoas";
+/** Group label used by the launcher menu for sales-oriented modules. */
 const SALES_GROUP = "Vendas";
 
+/** Complete module/action registry rendered by the AdMister launcher. */
 const items: AdMenuItem[] = [
     { group: PEOPLE_GROUP, module: AdModules.BUSINESS, action: AdBusiness },
     { group: PEOPLE_GROUP, module: AdModules.REGION, action: AdRegion },

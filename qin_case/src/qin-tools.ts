@@ -4,16 +4,19 @@ import { QinAsset } from "./qin-assets";
 
 const _mainQinpel = (window.frameElement as any).qinpel as Qinpel;
 
+/** Process-wide access to the Qinpel runtime and shared setup helpers. */
 export const Qine = {
     qinpel: _mainQinpel,
 };
 
+/** Identity and presentation metadata for a Qinpel module. */
 export type QinModule = {
     appName: string;
     title: string;
     icon: QinAsset;
 };
 
+/** Waiters supplied by a module for Qinpel startup coordination. */
 export class QinExpect {
     private _waiters: QinWaiters<any>;
 
@@ -26,10 +29,12 @@ export class QinExpect {
     }
 }
 
+/** Construction options for QinExpect. */
 export type QinExpectSet = {
     waiters?: QinWaiters<any>;
 };
 
+/** Module startup payload stored in the host frame options. */
 export type QinSetup = {
     module: QinModule;
     expect?: QinExpect;
@@ -52,6 +57,7 @@ function newQinSetup(module: QinModule, expect?: QinExpect): QinSetup {
     };
 }
 
+/** Utilities for comparing modules and creating frame setup payloads. */
 export const QinTools = {
     isSameModule,
     newQinSetup,

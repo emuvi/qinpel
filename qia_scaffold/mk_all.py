@@ -37,6 +37,7 @@ def get_all(source: str) -> list[str]:
 
 
 def mk_all():
+    """Create src/all.ts when it exists, exporting all public symbols it finds."""
     if not os.path.exists('src/all.ts'):
         return
     founds: list[str] = []

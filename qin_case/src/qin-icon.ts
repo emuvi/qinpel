@@ -2,6 +2,7 @@ import { QinDimension, QinGrandeur, QinSkin } from "qin_soul";
 import { QinAsset, getUrlOfAsset, getAssetOfUrl } from "./qin-assets";
 import { QinBase } from "./qin-base";
 
+/** Component that renders a Qindesk asset image. */
 export class QinIcon extends QinBase {
     public constructor(asset: QinAsset, size: QinDimension | QinGrandeur = QinGrandeur.SMALL, isQindred?: string) {
         super((isQindred ? isQindred + "_" : "") + "icon", document.createElement("img"));

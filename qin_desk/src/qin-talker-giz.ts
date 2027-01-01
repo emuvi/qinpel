@@ -8,6 +8,7 @@ export class QinTalkerGiz {
         this._talker = talker;
     }
 
+    /** Lists gizmo names available to the authenticated user. */
     public list(): Promise<string[]> {
         return new Promise<string[]>((resolve, reject) => {
             this._talker
@@ -17,6 +18,7 @@ export class QinTalkerGiz {
         });
     }
 
+    /** Runs a gizmo and returns its issued token. */
     public run(execute: Execute): Promise<IssuedToken> {
         return new Promise<string>((resolve, reject) => {
             this._talker

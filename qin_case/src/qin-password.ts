@@ -1,6 +1,7 @@
 import { Nature, QinSkin } from "qin_soul";
 import { QinEdit } from "./qin-edit";
 
+/** Masked single-line password editor. */
 export class QinPassword extends QinEdit<string> {
     public constructor(options?: QinPasswordSet, isQindred?: string) {
         super(undefined, (isQindred ? isQindred + "_" : "") + "string", document.createElement("input"));

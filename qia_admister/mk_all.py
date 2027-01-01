@@ -37,6 +37,7 @@ def get_all(source: str) -> list[str]:
 
 
 def mk_all():
+    """Rebuild src/all.ts with sorted exports found in top-level src modules."""
     if not os.path.exists('src/all.ts'):
         return
     founds: list[str] = []

@@ -1,5 +1,6 @@
 import { QinBase } from "./qin-base";
 
+/** A flex-row container that can install QinBase children. */
 export class QinPanel extends QinBase {
     public constructor(options?: QinPanelSet, isQindred?: string) {
         super((isQindred ? isQindred + "_" : "") + "panel", document.createElement("div"));
@@ -29,6 +30,7 @@ export class QinPanel extends QinBase {
     }
 }
 
+/** Optional initial children for QinPanel. */
 export type QinPanelSet = {
     items?: QinBase[];
 };

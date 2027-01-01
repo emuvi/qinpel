@@ -2,6 +2,12 @@ import { BorderStyle, QinActionableStyles, QinDimension, QinGrandeur, QinSkin, Q
 import { QinAsset, getUrlOfAsset } from "./qin-assets";
 import { QinBase } from "./qin-base";
 
+/**
+ * CSS and skin helpers shared by QinBase components.
+ *
+ * Methods wrap QinSkin operations without exposing direct element mutation at
+ * call sites.
+ */
 export class QinBaseStyle {
     private _el: HTMLElement;
 

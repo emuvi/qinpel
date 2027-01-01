@@ -1,6 +1,7 @@
 
 import { QinAsset } from "qin_case";
 
+/** Module names accepted by the AbDesk frame's `Module` option. */
 export enum Modules {
     APP = "APP",
     BAS = "BAS",

@@ -1,5 +1,6 @@
 import { Qinpel } from "./qinpel";
 
+// The login page runs inside the Qinpel frame and authenticates through the host runtime.
 const qinpel = (window.frameElement as any).qinpel as Qinpel;
 qinpel.frame.statusInfo(qinpel.tr("You must inform your user and pass to enter."), "3d1fb739-d098-4057-a5d3-17bba39ab732");
 const inputUser = document.getElementById("loginUser") as HTMLInputElement;

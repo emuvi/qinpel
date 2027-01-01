@@ -7,6 +7,7 @@ import { Qinpel } from "./qinpel";
 export { QinFrameDialog } from "./qin-frame-dialog";
 export { QinFramePopup } from "./qin-frame-popup";
 
+/** Desktop window for an application iframe, with chrome, status, and persisted bounds. */
 export class QinFrame {
     private _qinWindow: QinWindow;
     private _title: string;
@@ -264,28 +265,34 @@ export class QinFrame {
         return this._qinWindow;
     }
 
+    /** Display title, uniquely suffixed when another frame has the same title. */
     public get title(): string {
         return this._title;
     }
 
+    /** Resolved application name, or an empty name for public URL frames. */
     public get appName(): string {
         return this._appName;
     }
 
+    /** Adds or replaces a frame option. */
     public putOption(name: string, value: any): QinFrame {
         this._options[name] = value;
         return this;
     }
 
+    /** Removes a frame option. */
     public delOption(name: string): QinFrame {
         delete this._options[name];
         return this;
     }
 
+    /** Checks whether a frame option exists. */
     public hasOption(name: string): boolean {
         return Object.prototype.hasOwnProperty.call(this._options, name);
     }
 
+    /** Merges frame options. */
     public putOptions(options: any): QinFrame {
         if (options) {
             Object.assign(this._options, options);
@@ -295,6 +302,7 @@ export class QinFrame {
         return this;
     }
 
+    /** Removes multiple frame options. */
     public delOptions(...names: string[]): QinFrame {
         for (const name of names) {
             delete this._options[name];
@@ -302,47 +310,57 @@ export class QinFrame {
         return this;
     }
 
+    /** Checks whether every named frame option exists. */
     public hasOptions(...names: string[]): boolean {
         return names.every(name => Object.prototype.hasOwnProperty.call(this._options, name));
     }
 
+    /** Clears all frame options. */
     public cleanOptions(): QinFrame {
         this._options = {};
         return this;
     }
 
+    /** Reads a frame option. */
     public getOption(name: string): any {
         return this._options[name];
     }
 
+    /** Registers a result waiter for application-frame messaging. */
     public putWaiter(waiter: QinWaiter<any>): QinFrame {
         this._waiters.put(waiter);
         return this;
     }
 
+    /** Removes a result waiter. */
     public delWaiter(waiter: QinWaiter<any>): QinFrame {
         this._waiters.del(waiter);
         return this;
     }
 
+    /** Checks whether a waiter is registered. */
     public hasWaiter(waiter: QinWaiter<any>): boolean {
         return this._waiters.has(waiter);
     }
 
+    /** Removes all registered waiters. */
     public cleanWaiters(): QinFrame {
         this._waiters.clean();
         return this;
     }
 
+    /** Sends a result to all registered waiters. */
     public sendWaiters(result: any): QinFrame {
         this._waiters.send(result);
         return this;
     }
 
+    /** Returns the DOM identifier of this frame. */
     public getFrameID(): string {
         return this._divFrame.id;
     }
 
+    /** Attaches the frame runtime, mounts it, and starts focus verification. */
     public install() {
         //@ts-ignore
         this._iframeBody.qinpel = new Qinpel(this._qinWindow, this);
@@ -351,6 +369,7 @@ export class QinFrame {
         this.show();
     }
 
+    /** Adds an informational status entry and updates the status bar. */
     public statusInfo(info: any, origin: string) {
         let message = QinHead.getInfoMessage(info, origin);
         this._footStatusText.innerText = this.getDisplayStatusMessage(message);
@@ -361,6 +380,7 @@ export class QinFrame {
         this._statusBody.appendChild(divInfo);
     }
 
+    /** Adds an error status entry and logs the original error. */
     public statusError(error: any, origin: string) {
         let message = QinHead.getErrorMessage(error, origin);
         this._footStatusText.innerText = this.getDisplayStatusMessage(message);
@@ -382,6 +402,7 @@ export class QinFrame {
         }
     }
 
+    /** Persists frame position and dimensions for the active screen size. */
     public saveFrameBounds() {
         let windowSizeStyle = QinSoul.skin.getWindowSizeStyle();
         const windowStyleConfigName = this.getFrameWindowStyleConfigName(windowSizeStyle);
@@ -396,15 +417,18 @@ export class QinFrame {
         this._qinWindow.saveConfig(windowStyleConfigName, frameBounds);
     }
 
+    /** Raises and focuses this frame. */
     public show() {
         this._qinWindow.showElement(this._divFrame);
         this._iframeBody.focus();
     }
 
+    /** Shows the root desktop menu frame. */
     public showWindowMenu() {
         this._qinWindow.showMenu();
     }
 
+    /** Toggles the minimized state. */
     public toggleMinimized() {
         if (this._minimized) {
             this._divFrame.style.width = this._lastWidth + "px";
@@ -429,6 +453,7 @@ export class QinFrame {
         this._qinWindow.showElement(this._divFrame);
     }
 
+    /** Toggles the maximized state. */
     public toggleMaximized() {
         if (this._maximized) {
             this._divFrame.style.width = this._lastWidth + "px";
@@ -447,22 +472,27 @@ export class QinFrame {
         this._qinWindow.showElement(this._divFrame);
     }
 
+    /** Returns the application's iframe element. */
     public getIFrame(): HTMLIFrameElement {
         return this._iframeBody;
     }
 
+    /** Returns the iframe document for popup and dialog operations. */
     public getIFrameDoc(): Document {
         return this._iframeBody.contentWindow.document;
     }
 
+    /** Creates a full-frame dialog. */
     public newDialog(title: string, divContent: HTMLDivElement): QinFrameDialog {
         return new QinFrameDialog(this, title, divContent);
     }
 
+    /** Creates a context popup for the application frame. */
     public newPopup(divContent: HTMLDivElement): QinFramePopup {
         return new QinFramePopup(this, divContent);
     }
 
+    /** Shows a single-button alert popup. */
     public showAlert(message: string) {
         const divBody = document.createElement("div");
         const popup = this.newPopup(divBody);
@@ -486,6 +516,7 @@ export class QinFrame {
         popup.show();
     }
 
+    /** Shows a confirmation popup and resolves with the user's choice. */
     public showDialog(message: string): Promise<boolean> {
         return new Promise((resolve) => {
             const divBody = document.createElement("div");
@@ -523,6 +554,7 @@ export class QinFrame {
         });
     }
 
+    /** Shows a formatted information popup. */
     public showInfo(info: any, origin: string) {
         const divBody = document.createElement("div");
         const popup = this.newPopup(divBody);
@@ -556,6 +588,7 @@ export class QinFrame {
         popup.show();
     }
 
+    /** Shows a formatted error popup. */
     public showError(error: any, origin: string) {
         const divBody = document.createElement("div");
         const popup = this.newPopup(divBody);
@@ -595,10 +628,12 @@ export class QinFrame {
         );
     }
 
+    /** Navigates the frame iframe to a URL. */
     public navigate(url: string) {
         this._iframeBody.src = url;
     }
 
+    /** Persists bounds and removes this frame from the desktop. */
     public close() {
         this.saveFrameBounds();
         this._qinWindow.delChild(this._divFrame);
@@ -606,10 +641,12 @@ export class QinFrame {
         this._wasClosed = true;
     }
 
+    /** Reports whether close() has been called. */
     public get wasClosed() {
         return this._wasClosed;
     }
 
+    /** Registers a callback for iframe focus gain. */
     public addOnFocusGain(func: Function) {
         if (!this._onFocusGain) {
             this._onFocusGain = [];
@@ -617,6 +654,7 @@ export class QinFrame {
         this._onFocusGain.push(func);
     }
 
+    /** Unregisters a focus-gain callback. */
     public delOnFocusGain(func: Function) {
         if (!this._onFocusGain) {
             return;
@@ -627,6 +665,7 @@ export class QinFrame {
         }
     }
 
+    /** Registers a callback for iframe focus loss. */
     public addOnFocusLost(func: Function) {
         if (!this._onFocusLost) {
             this._onFocusLost = [];
@@ -634,6 +673,7 @@ export class QinFrame {
         this._onFocusLost.push(func);
     }
 
+    /** Unregisters a focus-loss callback. */
     public delOnFocusLost(func: Function) {
         if (!this._onFocusLost) {
             return;

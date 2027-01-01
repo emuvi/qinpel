@@ -1,6 +1,7 @@
 import { QinBase, QinEdit, QinLabel, QinMutants, QinMutantsArm, QinRows } from "qin_case";
 import { QinWaiter, Typed, Valued } from "qin_soul";
 
+/** UI and data description for one field in an AdRegister model/editor/search/table. */
 export class AdField {
     private _key: boolean;
     private _title: string;

@@ -1,6 +1,7 @@
 import { QinButton, QinColumn, QinLabel, QinLine, QinChars, QinTabs, QinText, QinTitled } from "qin_case";
 import { Module } from "./module";
 
+/** Application discovery and asset inspection module. */
 export class ModuleAPP extends Module {
     private _bodyTabs = new QinTabs();
     private _listAPP = new ListAPP();
@@ -33,6 +34,7 @@ class ListAPP extends QinColumn {
     }
 
     private actList() {
+        // QinDesk returns application names as a plain array.
         this.qinpel.talk.app.list()
             .then((res) => this._resultText.value = res.join("\n"))
             .catch((err) => this.qinpel.frame.showError(err, "ae4a9aaa-c44f-4fc1-985e-93838e1f2119"))
@@ -58,6 +60,7 @@ class ManifestAPP extends QinColumn {
     }
 
     private actManifest() {
+        // Manifest queries return structured metadata for the named application.
         this.qinpel.talk.app.manifest(this._nameChars.value)
             .then((res) => this._resultText.value = JSON.stringify(res))
             .catch((err) => this.qinpel.frame.showError(err, "c25f4630-3280-470a-bc57-631f4636a437"))
@@ -86,6 +89,7 @@ class AssetAPP extends QinColumn {
     }
 
     private actAsset() {
+        // Asset contents are returned in the same text shape used by the result editor.
         this.qinpel.talk.app.asset<string>(this._nameChars.value, this._assetChars.value)
             .then((res) => this._resultText.value = res)
             .catch((err) => this.qinpel.frame.showError(err, "33f64b39-e40e-412e-94bb-36eb04c75c54"))

@@ -1,7 +1,10 @@
 import { QinScroll } from "./qin-scroll";
 import { Qine } from "./qin-tools";
 
-// | TODO | make the table extends from a QinPanel
+/**
+ * Scrollable table component with configurable headers, rows, selection,
+ * scrolling, and main/midi/menu actions.
+ */
 export class QinTable extends QinScroll {
     private _elTable = document.createElement("table");
     private _elTHead = document.createElement("thead");
@@ -350,13 +353,16 @@ export class QinTable extends QinScroll {
     }
 }
 
+/** Initial table content and selection behavior. */
 export type QinTableSet = {
     head?: string[];
     lines?: string[][];
     singleSelection?: boolean;
 };
 
+/** Callback for an action triggered on a table row. */
 export type QinTableOnLineAct = (row: number, values: string[]) => void;
+/** Callback for an action triggered on a table cell. */
 export type QinTableOnColumnAct = (row: number, column: number, value: string) => void;
 
 const styles = {

@@ -6,6 +6,7 @@ import { QinTitled } from "./qin-titled";
 import { QinLabel } from "./qin-label";
 import { QinCombo } from "./qin-combo";
 
+/** Editor for structured Qinpel valued objects. */
 export class QinValued extends QinEdit<Valued> {
     
     private _nameLabel = new QinLabel("Name");

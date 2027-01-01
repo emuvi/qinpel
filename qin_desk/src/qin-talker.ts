@@ -17,6 +17,7 @@ export * from "./qin-talker-mig-types";
 export { QinTalkerMig } from "./qin-talker-mig";
 export { QinTalkerMigAux } from "./qin-talker-mig-aux";
 
+/** Unified HTTP client that provides typed QinSunset service groups. */
 export class QinTalker {
     private readonly _qinWindow: QinWindow;
     private readonly _qinTalkerApp: QinTalkerApp;

@@ -2,6 +2,7 @@ import { QinBool, QinButton, QinColumn, QinLabel, QinLine, QinNumeric, QinPasswo
 import { Module } from "./module";
 import { IssuedQuestion, TryAuth } from "qin_soul";
 
+/** Server utility, authentication, and asynchronous-issued-task module. */
 export class ModuleUTL extends Module {
     
     private _bodyTabs = new QinTabs();
@@ -97,6 +98,7 @@ class EnterUTL extends QinColumn {
     }
 
     private actEnter() {
+        // Authentication data is sent as a TryAuth value and never stored locally.
         const tryAuth: TryAuth = {
             name: this._nameChars.value,
             pass: this._passPassword.value
@@ -183,6 +185,7 @@ class IssuedUTL extends QinColumn {
     }
 
     private actAsk() {
+        // Boolean flags select exactly which properties are requested from the issued task.
         const question: IssuedQuestion = {
             token: this._tokenChars.value,
             askCreatedAt: this._createdAtBoolean.value,

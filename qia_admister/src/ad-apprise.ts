@@ -1,3 +1,4 @@
+/** A user-facing notification message and whether it should be displayed in a popup. */
 export class AdApprised {
     public message: string;
     public popup: boolean;
@@ -8,6 +9,7 @@ export class AdApprised {
     }
 }
 
+/** Standard register notifications shared across CRUD operations. */
 export class AdApprise {
     public static readonly CANCELED_BY_MUTATIONS = 
             new AdApprised("The user canceled this action to not loose his mutations.", false);

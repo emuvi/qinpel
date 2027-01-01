@@ -8,6 +8,7 @@ export class QinTalkerWay {
         this._talker = talker;
     }
 
+    /** Loads the Qinpel setup configuration. */
     public getSetup(): Promise<Setup> {
         return new Promise<Setup>((resolve, reject) => {
             this._talker
@@ -17,6 +18,7 @@ export class QinTalkerWay {
         });
     }
 
+    /** Saves the Qinpel setup configuration. */
     public setSetup(setup: Setup): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker
@@ -26,6 +28,7 @@ export class QinTalkerWay {
         });
     }
 
+    /** Loads the configured database definitions. */
     public getBases(): Promise<Bases> {
         return new Promise<Bases>((resolve, reject) => {
             this._talker
@@ -35,6 +38,7 @@ export class QinTalkerWay {
         });
     }
 
+    /** Saves database definitions. */
     public setBases(bases: Bases): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker
@@ -44,6 +48,7 @@ export class QinTalkerWay {
         });
     }
 
+    /** Loads platform users. */
     public getUsers(): Promise<Users> {
         return new Promise<Users>((resolve, reject) => {
             this._talker
@@ -53,6 +58,7 @@ export class QinTalkerWay {
         });
     }
 
+    /** Saves platform users. */
     public setUsers(users: Users): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker
@@ -62,6 +68,7 @@ export class QinTalkerWay {
         });
     }
 
+    /** Loads platform groups. */
     public getGroups(): Promise<Groups> {
         return new Promise<Groups>((resolve, reject) => {
             this._talker
@@ -71,6 +78,7 @@ export class QinTalkerWay {
         });
     }
 
+    /** Saves platform groups. */
     public setGroups(groups: Groups): Promise<string> {
         return new Promise<string>((resolve, reject) => {
             this._talker
