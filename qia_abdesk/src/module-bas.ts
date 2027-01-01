@@ -6,9 +6,8 @@ import { EditBasedWays } from "./module-way";
 export class ModuleBAS extends Module {
     private _body = new QinColumn();
     private _selectLine = new QinLine();
-    private _bases = new QinCombo();
-    private _listButton = new QinButton({ label: new QinLabel("List Available") });
-    private _allButton = new QinButton({ label: new QinLabel("List All") });
+    private _listButton = new QinButton({ label: new QinLabel("List") });
+    private _basesCombo = new QinCombo();
     private _openButton = new QinButton({ label: new QinLabel("Open") });
     private _newButton = new QinButton({ label: new QinLabel("New") });
     private _saveButton = new QinButton({ label: new QinLabel("Create") });
@@ -25,19 +24,18 @@ export class ModuleBAS extends Module {
         this._body.styleAsWhole();
         this._body.styled({ overflow: "auto" });
         this._selectLine.styled({ flexWrap: "wrap", alignItems: "end" });
-        new QinTitled({ label: new QinLabel("Base"), items: [this._bases] }).install(this._selectLine);
-        for (const button of [this._listButton, this._allButton, this._openButton,
+        this._listButton.install(this._selectLine);
+        this._basesCombo.install(this._selectLine);
+        for (const button of [this._openButton,
             this._newButton, this._saveButton, this._deleteButton]) {
             button.install(this._selectLine);
         }
         this._selectLine.install(this._body);
         this._modeLabel.install(this._body);
-        new QinLabel("Configuration access requires a master user. Passwords and environment variables are saved as entered.").install(this._body);
         this._editor.install(this._body);
         this._body.install(this);
 
-        this._listButton.addActionMain(() => this.run(() => this.loadAvailable()));
-        this._allButton.addActionMain(() => this.run(() => this.loadAll()));
+        this._listButton.addActionMain(() => this.run(() => this.listAvailable()));
         this._openButton.addActionMain(() => this.run(() => this.openSelected()));
         this._newButton.addActionMain(() => this.run(() => this.newBase()));
         this._saveButton.addActionMain(() => this.run(() => this.save()));
@@ -45,7 +43,7 @@ export class ModuleBAS extends Module {
         this._editor.loadConfig(null);
         this.markSaved();
         this.updateControls();
-        this.run(() => this.loadAvailable());
+        this.run(() => this.listAvailable());
     }
 
     private async run(action: () => Promise<void>): Promise<void> {
@@ -63,12 +61,12 @@ export class ModuleBAS extends Module {
     }
 
     private updateControls(): void {
-        for (const button of [this._listButton, this._allButton, this._openButton,
+        for (const button of [this._listButton, this._openButton,
             this._newButton, this._saveButton]) {
             button.castedQine().disabled = this._busy;
         }
         this._deleteButton.castedQine().disabled = this._busy || this._loadedName === null;
-        this._bases.castedQine().disabled = this._busy;
+        this._basesCombo.castedQine().disabled = this._busy;
         if (this._busy) {
             this._editor.qinedHTML.setAttribute("inert", "");
         } else {
@@ -81,29 +79,19 @@ export class ModuleBAS extends Module {
         this._saveButton.qinLabel.castedQine().innerText = editing ? "Update" : "Create";
     }
 
-    private setNames(names: string[], selected: string = this._bases.value): void {
+    private setNames(names: string[], selected: string = this._basesCombo.value): void {
         this._names = names;
-        const select = this._bases.castedQine();
+        const select = this._basesCombo.castedQine();
         select.replaceChildren();
-        this._bases.addItem({ title: "(select a base)", value: "" });
+        this._basesCombo.addItem({ title: "", value: "" });
         for (const name of names) {
-            this._bases.addSame(name);
+            this._basesCombo.addSame(name);
         }
-        this._bases.value = names.indexOf(selected) !== -1 ? selected : "";
+        this._basesCombo.value = names.indexOf(selected) !== -1 ? selected : "";
     }
 
-    private async loadAvailable(): Promise<void> {
+    private async listAvailable(): Promise<void> {
         this.setNames(await this.qinpel.talk.bas.list());
-    }
-
-    private async loadAll(): Promise<void> {
-        const bases = await this.qinpel.talk.bas.getAll();
-        const names = bases.map((base) => {
-            const name = this.nameOf(base);
-            if (!name) throw new Error("The server returned a base without a name.");
-            return name;
-        });
-        this.setNames(names);
     }
 
     private nameOf(base: BasConfig): string {
@@ -120,7 +108,7 @@ export class ModuleBAS extends Module {
     }
 
     private async openSelected(): Promise<void> {
-        const name = this._bases.value;
+        const name = this._basesCombo.value;
         if (!name) throw new Error("Select a base to open.");
         if (!await this.mayDiscard()) return;
         const base = await this.qinpel.talk.bas.get(name);
