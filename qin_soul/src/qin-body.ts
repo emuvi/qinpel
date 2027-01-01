@@ -1,13 +1,17 @@
+/** Monotonic counter used to create unique Qinpel IDs. */
 let qin_uid = 1;
 
+/** Creates a globally unique Qinpel DOM identifier within the current page. */
 function makeQinUID(): string {
     return "qin_uid_" + (qin_uid++);
 }
 
+/** Prefixes a caller-provided namespace with a new Qinpel UID. */
 function makeQindredUID(qindred: string): string {
     return qindred + "_qindred_" + makeQinUID();
 }
 
+/** Returns the trailing characters, padding the source when it is shorter than `count`. */
 function getLastChars(source: string, count: number, fillWith: string = " ", atEnd: boolean = true): string {
     if (source.length < count) {
         return fillToString(source, count, fillWith, atEnd);
@@ -15,6 +19,7 @@ function getLastChars(source: string, count: number, fillWith: string = " ", atE
     return source.substring(source.length - count);
 }
 
+/** Extends a value as a string until it reaches `tilSize`. */
 function fillToString(value: any, tilSize: number, withStr: string = " ", atEnd: boolean = true): string {
     let result = value.toString();
     while (result.length < tilSize) {
@@ -27,6 +32,7 @@ function fillToString(value: any, tilSize: number, withStr: string = " ", atEnd:
     return result;
 }
 
+/** Splits text into non-empty lines while accepting non-string input. */
 function getTextLines(fromText: any): string[] {
     if (fromText !== null && fromText !== undefined && typeof fromText !== "string") {
         fromText = fromText.toString();
@@ -38,6 +44,7 @@ function getTextLines(fromText: any): string[] {
     }
 }
 
+/** Parses text as CSV, preserving quoted commas and escaped quote characters. */
 function getCSVRows(fromText: any): string[][] {
     let result: string[][] = [];
     let lines = getTextLines(fromText);
@@ -82,6 +89,7 @@ function getCSVRows(fromText: any): string[][] {
     return result;
 }
 
+/** Escapes Qinpel text separators for storage in an unquoted representation. */
 function maskSpecialChars(fromText: string): string {
     return fromText
         .replace("\\", "\\\\")
@@ -90,6 +98,7 @@ function maskSpecialChars(fromText: string): string {
         .replace("\t", "\\t");
 }
 
+/** Restores separators previously encoded by `maskSpecialChars`. */
 function unmaskSpecialChars(fromText: string): string {
     return fromText
         .replace("\\\\", "\\")
@@ -98,6 +107,7 @@ function unmaskSpecialChars(fromText: string): string {
         .replace("\\t", "\t");
 }
 
+/** Parses a space-delimited string, allowing quoted groups to contain spaces. */
 function parseParameters(source: string): string[] {
     let result = [];
     let open = false;
@@ -136,6 +146,7 @@ function parseParameters(source: string): string[] {
     return result;
 }
 
+/** Public string, text, CSV, and identifier utilities. */
 export const QinBody = {
     makeQinUID,
     makeQindredUID,

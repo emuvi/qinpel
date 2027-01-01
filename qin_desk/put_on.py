@@ -1,3 +1,5 @@
+"""Shared build and publication helper for Qinpel subprojects."""
+
 import os
 import shutil
 from enum import Enum

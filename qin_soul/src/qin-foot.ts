@@ -1,5 +1,6 @@
 import { Nature } from "./qin-type";
 
+/** Names for browser storage keys, language settings, and platform constants. */
 export enum QinConstants {
     DEV_TOOLS = "DevTools",
     QIN_BASES = "QinBases",
@@ -8,10 +9,12 @@ export enum QinConstants {
     LANG_PT_BR = "pt-BR",
 }
 
+/** Returns the current browser location. */
 function getLocation() {
     return window.location.href;
 }
 
+/** Reports whether the current location uses localhost or loopback addressing. */
 function isLocalHost() {
     let location = getLocation();
     let start = location.indexOf("://");
@@ -328,6 +331,7 @@ function getObject(value: any) {
     return JSON.parse(String(value || "{}"));
 }
 
+/** Converts an unknown JavaScript value to the requested Qinpel database type. */
 function getValued(type: Nature, data: any, specs?: any): any {
     switch (type) {
         case Nature.Bit: return getBit(data);
@@ -360,6 +364,7 @@ function getValued(type: Nature, data: any, specs?: any): any {
     }
 }
 
+/** Public platform, path, file-kind, and typed-value utilities. */
 export const QinFoot = {
     getLocation,
     isLocalHost,

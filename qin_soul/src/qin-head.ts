@@ -1,19 +1,24 @@
+/** Runtime localization, browser cookies, and console notification helpers. */
 const _dictionary: Map<string, string> = new Map();
 
+/** Returns the localized text for `of`, or `of` itself when no translation exists. */
 function tr(of: string): string {
     return _dictionary.get(of) ?? of;
 }
 
+/** Loads or replaces individual entries in the in-memory translation dictionary. */
 function loadDictionary(dictionary: Record<string, string>) {
     for (const keyOf in dictionary) {
         _dictionary.set(keyOf, dictionary[keyOf]);
     }
 }
 
+/** Removes every entry from the in-memory translation dictionary. */
 function dictionaryForget() {
     _dictionary.clear();
 }
 
+/** Reads a decoded cookie, or returns `orDefault` when the cookie is absent. */
 function getCookie(name: string, orDefault?: string): string {
     let cookies = document.cookie.split(";");
     for (const cookie of cookies) {
@@ -25,6 +30,7 @@ function getCookie(name: string, orDefault?: string): string {
     return orDefault;
 }
 
+/** Writes an encoded cookie using secure and strict SameSite defaults. */
 function setCookie(name: string, value: any, options: any = {}) {
     options = {
         path: "/",
@@ -51,6 +57,7 @@ function setCookie(name: string, value: any, options: any = {}) {
     document.cookie = updatedCookie;
 }
 
+/** Deletes a cookie; options are retained for callers that provide path or domain data. */
 function delCookie(name: string, options: any = {}) {
     let updatedCookie = encodeURIComponent(name) + "=;  expires=Thu, 01 Jan 1970 00:00:00 GMT";
     if (options.expires) {
@@ -66,30 +73,37 @@ function delCookie(name: string, options: any = {}) {
     document.cookie = updatedCookie;
 }
 
+/** Builds and emits an informational, warning, error, or raw log message. */
 function log(message: string) {
     console.log(message);
 }
 
+/** Logs a translated notice with its origin. */
 function logInfo(info: any, origin: string) {
     log(getInfoMessage(info, origin));
 }
 
+/** Formats an informational value for console output. */
 function getInfoMessage(info: any, origin: string) {
     return getTreatMessage(tr("Notice"), info, origin);
 }
 
+/** Logs a translated problem and response details. */
 function logError(error: any, origin: string) {
     log(getErrorMessage(error, origin));
 }
 
+/** Formats an error or HTTP-style response for console output. */
 function getErrorMessage(error: any, origin: string) {
     return getTreatMessage(tr("Problem"), error, origin);
 }
 
+/** Logs a translated attention message. */
 function logWarning(warn: any, origin: string) {
     log(getWarningMessage(warn, origin));
 }
 
+/** Formats a warning value for console output. */
 function getWarningMessage(warn: any, origin: string) {
     return getTreatMessage(tr("Attention"), warn, origin);
 }
@@ -126,6 +140,7 @@ function getMessageOrData(of: any): string {
     }
 }
 
+/** Prevents browser Ctrl-shortcuts and function-key actions for a window. */
 function stopBrowserShortcuts(window: Window) {
     window.document.body.onkeydown = (event) => {
         if (event.ctrlKey) {
@@ -145,6 +160,7 @@ function stopBrowserShortcuts(window: Window) {
     };
 }
 
+/** Public localization, cookie, and notification API. */
 export const QinHead = {
     tr,
     loadDictionary,

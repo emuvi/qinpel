@@ -1,13 +1,16 @@
+/** Shared authentication and process contract types for Qinpel clients and servers. */
 export type TryAuth = {
     name: string;
     pass: string;
 };
 
+/** Successful authentication response. */
 export type Logged = {
     token: string;
     lang: string;
 };
 
+/** Directory listing for a single filesystem path. */
 export type PathList = {
     path: string;
     list: Array<PathKindName>;
@@ -18,6 +21,7 @@ export type PathKindName = {
     name: string;
 }
 
+/** Kind returned for each entry in a filesystem listing. */
 export enum PathKind {
     Folder = "Folder",
     File = "File"
@@ -62,6 +66,7 @@ export type FilesDescriptor = {
     extensions: string[];
 }
 
+/** Command execution request. */
 export type Execute = {
     name: string;
     argList?: string[];
@@ -70,6 +75,7 @@ export type Execute = {
     logLevel?: LogLevel;
 };
 
+/** Severity or verbosity of command output. */
 export enum LogLevel {
     Error = 0,
     Warn = 1,
@@ -80,6 +86,7 @@ export enum LogLevel {
 
 export type IssuedToken = string;
 
+/** Selective status query for an asynchronously issued command. */
 export type IssuedQuestion = {
     token: IssuedToken;
     askCreatedAt?: boolean;
@@ -98,6 +105,7 @@ export type IssuedQuestion = {
     askFinishedAt?: boolean;
 };
 
+/** Status and output snapshot returned for an issued command. */
 export type IssuedAnswer = {
     createdAt?: number;
     outLines?: string;
@@ -113,6 +121,7 @@ export type IssuedAnswer = {
     finishedAt?: number;
 };
 
+/** Long-polling callback options for command status updates. */
 export type AskConstantly = {
     stop?: boolean;
     onReceive?: (received: IssuedAnswer) => void;
@@ -132,6 +141,7 @@ export enum StreamKind {
     Err = "Err",
 }
 
+/** Database insert request bound to a catalog/base name. */
 export type ToInsert = {
     base: string;
     insert: Insert;
@@ -143,6 +153,7 @@ export type Insert = {
     toGetID: ToGetID;
 }
 
+/** Database select request bound to a catalog/base name. */
 export type ToSelect = {
     base: string;
     select: Select;
@@ -158,6 +169,7 @@ export type Select = {
     limit?: number;
 }
 
+/** Database update request bound to a catalog/base name. */
 export type ToUpdate = {
     base: string;
     update: Update;
@@ -170,6 +182,7 @@ export type Update = {
     limit: number;
 }
 
+/** Database delete request bound to a catalog/base name. */
 export type ToDelete = {
     base: string;
     delete: Delete;
@@ -180,6 +193,7 @@ export type Delete = {
     filterList: Array<Filter>;
 }
 
+/** Complete table schema, including fields and keys. */
 export type Table = {
     tableHead: TableHead;
     fieldList: Array<Field>;
@@ -222,6 +236,7 @@ export type Match = {
     outColumn: string;
 }
 
+/** Join definition with tie kind and join filters. */
 export type Join = {
     tableHead: TableHead;
     alias: string;
@@ -237,6 +252,7 @@ export enum JoinTies {
     Cross = "Cross"
 }
 
+/** Predicate used by select, join, update, delete, and permission operations. */
 export type Filter = {
     seems?: FilterSeems;
     likes?: FilterLikes;
@@ -318,6 +334,7 @@ export type Typed = {
     alias?: string;
 }
 
+/** Database and conversion value types shared across Qinpel. */
 export enum Nature {
     Bool = "Bool",
     Bit = "Bit",
@@ -347,6 +364,7 @@ export enum Nature {
     Object = "Object"
 }
 
+/** Server runtime, security, and service configuration. */
 export type Setup = {
     serverName?: string;
     serverLang?: string;
@@ -371,6 +389,7 @@ export type Setup = {
     tokenValidity?: number;
 }
 
+/** Configured database pools and connections. */
 export type Bases = Array<BasedWays>;
 
 export type BasedWays = {
@@ -398,6 +417,7 @@ export type BasedLink = {
     pass: string;
 }
 
+/** Supported database implementations and connection modes. */
 export enum Based {
     SQLiteMemory = "SQLiteMemory",
     SQLiteLocal = "SQLiteLocal",
@@ -413,8 +433,10 @@ export enum Based {
     PostgreClient = "PostgreClient" 
 }
 
+/** Configured server users. */
 export type Users = Array<User>;
 
+/** User identity, home, language, and permissions. */
 export type User = {
     name: string;
     pass: string;
@@ -426,6 +448,7 @@ export type User = {
     group: string;
 }
 
+/** Configured server groups. */
 export type Groups = Array<Group>;
 
 export type Group = {
@@ -437,6 +460,7 @@ export type Group = {
     configMap: Map<string, string>;
 }
 
+/** Aggregate permissions across applications and server capabilities. */
 export type Allow = {
     allowApp: AllowApp;
     allowDir: AllowDir;

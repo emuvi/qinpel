@@ -1,5 +1,6 @@
 import { QinArms } from "./qin-arms";
 
+/** Default Qinpel palette and typography values. */
 export const QinStyles = {
     ColorForeground: "#180027ff",
     ColorBackground: "#fffcf9ff",
@@ -18,6 +19,7 @@ export const QinStyles = {
     FontSize: "16px",
 };
 
+/** Default palette values for color-picker controls. */
 export const QinStylesPicker = {
     ColorPickerForeground: "#180027ff",
     ColorPickerAccentAct: "#0000aeff",
@@ -106,6 +108,7 @@ function styleAsActionable(el: HTMLElement, styles: QinActionableStyles = QinSty
     el.addEventListener("focusout", _styledAsActionableFocusoutEvent);
 }
 
+/** Palette subset required by actionable elements. */
 export type QinActionableStyles = {
     ColorForeground: string;
     ColorInactiveAct: string;
@@ -1591,16 +1594,19 @@ function getDimensionPico(): QinDimension {
     return dimensionPico;
 }
 
+/** Two-dimensional client-coordinate position. */
 export type QinPoint = {
     posX: number;
     posY: number;
 }
 
+/** Pixel width and height pair. */
 export type QinDimension = {
     width: number;
     height: number;
 }
 
+/** Absolute inset bounds for a positioned element. */
 export type QinBounds = {
     posX: number;
     posY: number;
@@ -1608,6 +1614,7 @@ export type QinBounds = {
     height: number;
 }
 
+/** Canonical responsive size scale exposed by QinSkin. */
 export enum QinGrandeur {
     HUGE = "HUGE",
     GRAND = "GRAND",
@@ -1618,6 +1625,7 @@ export enum QinGrandeur {
     PICO = "PICO",
 }
 
+/** CSS border styles accepted by QinSkin. */
 export enum BorderStyle {
     NONE = "none",
     HIDDEN = "hidden",
@@ -1631,6 +1639,7 @@ export enum BorderStyle {
     OUTSET = "outset",
 }
 
+/** Public CSS, geometry, sizing, viewport, and selection helpers. */
 export const QinSkin = {
     styles: QinStyles,
     styleAsBody,

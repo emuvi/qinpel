@@ -1,3 +1,5 @@
+"""Synchronize canonical build scripts into sibling Qinpel subprojects."""
+
 import os
 import shutil
 import sys
@@ -5,12 +7,14 @@ import urllib.request
 
 
 def automagic():
+    """Configure the current subproject when package.json is present."""
     print("Automagic...")
     if os.path.exists("package.json"):
         app_automagic()
 
 
 def app_automagic():
+    """Copy build scripts and generate test and production launchers."""
     print("Configuring an application...")
     shutil.copy("../qin_soul/builder.py", "builder.py")
     shutil.copy("../qin_soul/cleaner.py", "cleaner.py")
@@ -23,6 +27,7 @@ def app_automagic():
 
 
 def app_mk_put_mode(app_name: str, mode: str):
+    """Write a deployment launcher for TEST or PROD mode."""
     kind = 'PUB'
     folder_name = get_folder_name()
     if folder_name.startswith("qia_"):

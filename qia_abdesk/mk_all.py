@@ -1,3 +1,5 @@
+"""Generate src/all.ts from every public TypeScript export in src/."""
+
 import os
 import sys
 
@@ -6,6 +8,7 @@ search_for = ["export class ", "export abstract class ", "export type ", "export
 
 
 def get_exported(line: str) -> str:
+    """Return the exported symbol name from a TypeScript declaration line."""
     line = line.strip()
     for searching in search_for:
         if line.startswith(searching):
@@ -21,6 +24,7 @@ def get_exported(line: str) -> str:
 
 
 def get_all(source: str) -> list[str]:
+    """Return sorted barrel export lines discovered in one TypeScript source."""
     results: list[str] = []
     with open("src/" + source, "r") as file:
         for line in file.readlines():

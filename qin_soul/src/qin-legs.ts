@@ -1,5 +1,6 @@
 import { QinSkin } from "./qin-skin";
 
+/** Creates a flex row from existing elements and optional CSS styles. */
 function newRow(items?: HTMLElement[], styles?: Partial<CSSStyleDeclaration>): HTMLDivElement {
     const result = document.createElement("div");
     result.style.display = "flex";
@@ -13,6 +14,7 @@ function newRow(items?: HTMLElement[], styles?: Partial<CSSStyleDeclaration>): H
     return result;
 }
 
+/** Creates a wrapping flex line from existing elements and optional CSS styles. */
 function newLine(items?: HTMLElement[], styles?: Partial<CSSStyleDeclaration>): HTMLDivElement {
     const result = document.createElement("div");
     result.style.display = "flex";
@@ -27,6 +29,7 @@ function newLine(items?: HTMLElement[], styles?: Partial<CSSStyleDeclaration>): 
     return result;
 }
 
+/** Creates a vertical flex column from existing elements and optional CSS styles. */
 function newColumn(items?: HTMLElement[], styles?: Partial<CSSStyleDeclaration>): HTMLDivElement {
     const result = document.createElement("div");
     result.style.display = "flex";
@@ -40,6 +43,7 @@ function newColumn(items?: HTMLElement[], styles?: Partial<CSSStyleDeclaration>)
     return result;
 }
 
+/** Creates a styled span-like element from text. */
 function newSpan(text: string, styles?: Partial<CSSStyleDeclaration>): HTMLSpanElement {
     const result = document.createElement("div");
     result.innerText = text;
@@ -47,6 +51,7 @@ function newSpan(text: string, styles?: Partial<CSSStyleDeclaration>): HTMLSpanE
     return result;
 }
 
+/** Creates a styled image element. */
 function newImg(src: string, styles?: Partial<CSSStyleDeclaration>): HTMLImageElement {
     const result = document.createElement("img");
     result.src = src;
@@ -54,6 +59,7 @@ function newImg(src: string, styles?: Partial<CSSStyleDeclaration>): HTMLImageEl
     return result;
 }
 
+/** Public lightweight DOM element factories. */
 export const QinLegs = {
     newRow,
     newLine,

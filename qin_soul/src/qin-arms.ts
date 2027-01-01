@@ -1,7 +1,9 @@
 import { QinPoint, QinSkin } from "./qin-skin";
 
+/** Callback invoked with a normalized Qinpel event result. */
 export type QinWaiter<T> = (result: T) => void;
 
+/** Ordered collection of callbacks that can be sent a shared result. */
 export class QinWaiters<T> {
     private _waiters: QinWaiter<T>[];
 
@@ -38,12 +40,14 @@ export class QinWaiters<T> {
     }
 }
 
+/** Input category used to distinguish main, midi, and menu interactions. */
 export enum QinActionKind {
     MAIN = "MAIN",
     MIDI = "MIDI",
     MENU = "MENU",
 }
 
+/** Normalized keyboard, mouse, and touch event with target and gesture helpers. */
 export class QinEvent {
     private _origin: HTMLElement;
     private _start: boolean;
@@ -332,16 +336,19 @@ export class QinEvent {
     }
 }
 
+/** Optional native events used to construct a QinEvent. */
 export type QinEventType = {
     eventKey?: KeyboardEvent;
     eventMouse?: MouseEvent;
     eventTouch?: TouchEvent;
 };
 
+/** Callback contract for an action attached through QinArms. */
 export type QinAction = (event: QinEvent) => void;
 
 type QinPointerCaller = (event?: MouseEvent | TouchEvent) => void | boolean;
 
+/** Optional pointer callbacks for double-click, long-press, and drag gestures. */
 export class QinPointerCalls {
     onDouble?: QinPointerCaller;
     onLong?: QinPointerCaller;
@@ -1179,6 +1186,7 @@ function putOnAllTabStop(el: HTMLElement, actIn: (this: HTMLElement, ev: FocusEv
     }
 }
 
+/** Public keyboard, mouse, touch, drag, resize, scroll, and tab-stop API. */
 export const QinArms = {
     stopEvent,
     getEventPointerPoint,

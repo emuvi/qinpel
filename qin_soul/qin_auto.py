@@ -1,3 +1,5 @@
+"""Bootstrap updates of the shared Qinpel build automation script."""
+
 import shutil
 import urllib.request
 

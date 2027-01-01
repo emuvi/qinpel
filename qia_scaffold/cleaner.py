@@ -1,3 +1,5 @@
+"""Remove generated build and dependency artifacts."""
+
 import os
 import shutil
 
